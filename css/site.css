@@ -75,11 +75,11 @@ main:focus { outline: none; }
 .site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; padding: .45rem 0; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--ink); text-decoration: none; font: 600 1rem/1 var(--mono); letter-spacing: .01em; }
 .brand:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
-.brand svg.ticket { width: 42px; height: 42px; flex: none; }
-.brand span { white-space: nowrap; } /* "Rob Nguyen" stays on one line beside the ticket, even at 320 px */
-/* The ticket logo: fixed colours, the same in light and dark. Anton is loaded for these two letters only. */
-.ticket .tix { fill: #8CCBFA; }
-.ticket .tix-rn { fill: #0B2440; font-family: "Anton", Impact, "Arial Narrow", sans-serif; font-size: 13px; letter-spacing: .6px; }
+.brand svg.mono-mark { width: 36px; height: 36px; flex: none; }
+.brand span { white-space: nowrap; } /* the name stays on one line */
+/* The RN monogram: fixed colours, the same in light and dark. */
+.mono-mark rect { fill: #8CCBFA; }
+.mono-mark text { fill: #0B2440; font: 800 15px/1 var(--sans); letter-spacing: -.5px; }
 .site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 .2rem; }
 .site-nav li { margin: 0; }
 .site-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 .7rem; color: var(--ink); text-decoration: none; font: 600 .9375rem/1 var(--mono); }

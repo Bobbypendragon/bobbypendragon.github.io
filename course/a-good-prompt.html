@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>The anatomy of a good prompt | Robert Nguyen</title>
+<meta name="description" content="Six ingredients, used when they earn their place. Lesson 3 of 6 in a short course on using Claude well, with activities you can try.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The anatomy of a good prompt | Robert Nguyen">
+<meta property="og:description" content="Six ingredients, used when they earn their place. Lesson 3 of 6 in a short course on using Claude well, with activities you can try.">
+<meta property="og:image" content="https://robnguyen.ca/img/social-card.png">
+<meta property="og:image:alt" content="The name Robert Nguyen and the line AI specialist. I design AI tools, test them and help people use them, beside a screenshot of the design competition planner in Demo Hall, a fictional venue.">
+<meta property="og:url" content="https://robnguyen.ca/course/a-good-prompt.html">
+<link rel="canonical" href="https://robnguyen.ca/course/a-good-prompt.html">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/show.css">
+<link rel="stylesheet" href="../css/wide.css" media="(min-width: 900px)">
+<link rel="stylesheet" href="../css/desk.css" media="(min-width: 1024px)">
+<link rel="stylesheet" href="../css/narrow.css" media="(max-width: 760px)">
+<link rel="stylesheet" href="../css/small.css" media="(max-width: 480px)">
+<link rel="stylesheet" href="../css/dark.css" media="(prefers-color-scheme: dark)" id="theme-dark">
+<link rel="stylesheet" href="../css/show-short.css" media="(max-width: 760px) and (max-height: 700px)">
+<link rel="stylesheet" href="../css/show-tiny.css" media="(max-width: 359px) and (max-height: 600px)">
+<link rel="stylesheet" href="../css/show-flat.css" media="(max-height: 500px)">
+<link rel="stylesheet" href="../css/motion.css" media="(prefers-reduced-motion: reduce)">
+<link rel="stylesheet" href="../css/forced.css" media="(forced-colors: active)">
+<link rel="stylesheet" href="../css/print.css" media="print">
+<link rel="stylesheet" href="../css/show-motion.css" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/show-hover.css" media="(hover: hover) and (prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/transitions.css" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/show-vt.css" media="(prefers-reduced-motion: no-preference)">
+<script src="../js/theme.js"></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/show.js" defer></script>
+<link rel="stylesheet" href="../css/course.css">
+<script src="../js/course.js" defer></script>
+</head>
+<body class="show page-course ">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header show-header">
+<div class="wrap">
+<a class="brand" href="../index.html"><svg class="mono-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32"/><text x="16" y="21.4" text-anchor="middle">RN</text></svg><span>Robert Nguyen</span></a>
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="../work.html" aria-current="page">Work</a></li><li><a href="../about.html">About</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+<button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="ico-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div class="page-top"><div class="wrap"><header class="project-head"><p class="eyebrow"><a href="index.html">Claude course</a> / Portfolio work sample</p><h1>The anatomy of a good prompt</h1><p class="lede">Six ingredients, used when they earn their place. Lesson 3 of 6, about 4 minutes.</p></header></div></div><div class="wrap page-body cx-page"><article class="cx-lesson" data-lesson="a-good-prompt"><p>Try the colleague test: if you handed this request to a capable new colleague, could they do it without asking you anything? Whatever they would ask is what the prompt is missing.</p><section class="cx cx-flip" data-cx="flip"><p class="cx-tag">Open each one</p><p>The six ingredients.</p><details><summary>Context</summary><p>What is going on? "Our workshop moved rooms this morning."</p></details><details><summary>Task</summary><p>What do you want? "Write an email telling people."</p></details><details><summary>Audience</summary><p>Who reads it? "About 40 registered attendees, some new to the building."</p></details><details><summary>Format</summary><p>What shape? "Under 90 words, with the new room on its own line."</p></details><details><summary>Tone</summary><p>How should it sound? "Friendly and calm."</p></details><details><summary>Limits</summary><p>What must it avoid? "Use only these details. Leave a blank for anything missing."</p></details><p class="cx-live" aria-live="polite"></p></section><section class="cx cx-builder" data-cx="builder"><p class="cx-tag">Build a prompt</p><h3>Add parts one at a time and watch the prompt and the illustrative reply change.</h3><p class="cx-base">Write an email about a room change.</p><ul><li><span class="cx-part">Context</span><span class="cx-text">Our workshop on Tuesday at 10 a.m. has moved from Room 210 to Room 415.</span><p class="cx-why">Without this, Claude has to guess or leave gaps.</p></li><li><span class="cx-part">Audience</span><span class="cx-text">It is for about 40 registered attendees, some new to the building.</span><p class="cx-why">Now it knows directions matter.</p></li><li><span class="cx-part">Format</span><span class="cx-text">Keep it under 90 words, with the new room on its own line.</span><p class="cx-why">A countable limit beats "keep it short".</p></li><li><span class="cx-part">Limits</span><span class="cx-text">Use only these details. Put [BLANK] where something is missing.</span><p class="cx-why">This stops a helpful guess from becoming a wrong fact.</p></li></ul><div class="cx-reply" data-at="0"><p class="cx-k">Illustrative reply</p><pre class="cx-prompt">Subject: Room change
+
+Hello,
+
+Please note that the room for our upcoming event has changed. The new location is [room]. We apologize for any inconvenience.</pre></div><div class="cx-reply" data-at="2"><p class="cx-k">Illustrative reply</p><pre class="cx-prompt">Subject: Tuesday's workshop has moved to Room 415
+
+Hello,
+
+Our workshop on Tuesday at 10 a.m. is now in Room 415 instead of Room 210. If you are new to the building, please leave a few extra minutes to find us.</pre></div><div class="cx-reply" data-at="4"><p class="cx-k">Illustrative reply</p><pre class="cx-prompt">Subject: New room for Tuesday's workshop
+
+Hello,
+
+Our Tuesday workshop is still at 10 a.m., in a new room:
+
+Room 415 (was Room 210)
+
+New to the building? Leave a few extra minutes. Directions: [BLANK].</pre></div><p class="cx-live" aria-live="polite"></p></section><aside class="cx-note"><h3>When not to bother</h3><p>If writing it yourself takes one minute, write it yourself. A detailed prompt pays off when the job is long, repeated or easy to get wrong.</p></aside><section class="cx cx-quiz" data-cx="quiz"><p class="cx-tag">Quick check</p><h3>Which change would improve "Summarize this report" the most?</h3><ul><li data-ok="1"><span class="cx-opt">Say who will read it and what they need to decide.</span><p class="cx-why">Yes. A reader and a decision tell Claude what to keep and what to drop.</p></li><li data-ok="0"><span class="cx-opt">Say it must be an excellent, professional, detailed summary.</span><p class="cx-why">Fuzzy praise words do not say what to include. Detailed may even make it longer than you want.</p></li><li data-ok="0"><span class="cx-opt">Say that the report is important and accuracy matters a lot.</span><p class="cx-why">That does not give Claude anything to be accurate about. Ask for quoted evidence instead.</p></li></ul><p class="cx-live" aria-live="polite"></p></section><section class="cx cx-try" data-cx="try"><p class="cx-tag">Try it in Claude</p><p>Take a real but harmless task you have this week.</p><pre class="cx-prompt">Context: [what is going on]
+Task: [what you want]
+Audience: [who reads it]
+Format: [length and shape]
+Limits: use only what is here, and put [BLANK] where something is missing</pre><p class="cx-remind">Using real work? Check your organization's rules first: <a href="what-to-share.html">what to share</a>.</p><p class="cx-live" aria-live="polite"></p></section><section class="cx-take"><h2>In three lines</h2><ol><li>Use the colleague test.</li><li>Swap fuzzy words for countable ones.</li><li>Short job? Just write it.</li></ol></section><p class="cx-done-row"><button type="button" class="btn-line cx-done" aria-pressed="false" hidden>Mark as done</button></p><nav class="btn-row" aria-label="Lessons"><a class="btn-line" href="what-to-share.html">Previous</a><a class="btn-stage" href="first-draft.html">Next: The first answer is a draft</a></nav></article></div>
+</main>
+<footer class="site-footer stage-footer">
+<div class="wrap">
+<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><p class="footer-contact-text">Happy to talk about any of this work.</p><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
+<p class="footer-sign"><span class="wordmark">Robert Nguyen</span> AI specialist, Toronto</p>
+<p>A personal portfolio, not an official University of Toronto site. Names and marks in work samples belong to their owners. <a href="../credits.html">Credits and trademarks</a>.</p>
+<p>No cookies, no tracking and no outside requests.</p>
+</div>
+</footer>
+</body>
+</html>

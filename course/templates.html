@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Templates | Robert Nguyen</title>
+<meta name="description" content="Six prompt templates to copy: emails, meeting recaps, documents, planning, shortening and testing an idea.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Templates | Robert Nguyen">
+<meta property="og:description" content="Six prompt templates to copy: emails, meeting recaps, documents, planning, shortening and testing an idea.">
+<meta property="og:image" content="https://robnguyen.ca/img/social-card.png">
+<meta property="og:image:alt" content="The name Robert Nguyen and the line AI specialist. I design AI tools, test them and help people use them, beside a screenshot of the design competition planner in Demo Hall, a fictional venue.">
+<meta property="og:url" content="https://robnguyen.ca/course/templates.html">
+<link rel="canonical" href="https://robnguyen.ca/course/templates.html">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/show.css">
+<link rel="stylesheet" href="../css/wide.css" media="(min-width: 900px)">
+<link rel="stylesheet" href="../css/desk.css" media="(min-width: 1024px)">
+<link rel="stylesheet" href="../css/narrow.css" media="(max-width: 760px)">
+<link rel="stylesheet" href="../css/small.css" media="(max-width: 480px)">
+<link rel="stylesheet" href="../css/dark.css" media="(prefers-color-scheme: dark)" id="theme-dark">
+<link rel="stylesheet" href="../css/show-short.css" media="(max-width: 760px) and (max-height: 700px)">
+<link rel="stylesheet" href="../css/show-tiny.css" media="(max-width: 359px) and (max-height: 600px)">
+<link rel="stylesheet" href="../css/show-flat.css" media="(max-height: 500px)">
+<link rel="stylesheet" href="../css/motion.css" media="(prefers-reduced-motion: reduce)">
+<link rel="stylesheet" href="../css/forced.css" media="(forced-colors: active)">
+<link rel="stylesheet" href="../css/print.css" media="print">
+<link rel="stylesheet" href="../css/show-motion.css" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/show-hover.css" media="(hover: hover) and (prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/transitions.css" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/show-vt.css" media="(prefers-reduced-motion: no-preference)">
+<script src="../js/theme.js"></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/show.js" defer></script>
+<link rel="stylesheet" href="../css/course.css">
+<script src="../js/course.js" defer></script>
+</head>
+<body class="show page-course ">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header show-header">
+<div class="wrap">
+<a class="brand" href="../index.html"><svg class="mono-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32"/><text x="16" y="21.4" text-anchor="middle">RN</text></svg><span>Robert Nguyen</span></a>
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="../work.html" aria-current="page">Work</a></li><li><a href="../about.html">About</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+<button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="ico-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div class="page-top"><div class="wrap"><header class="project-head"><p class="eyebrow"><a href="index.html">Claude course</a> / Portfolio work sample</p><h1>Templates</h1><p class="lede">Copy one, fill in the brackets and check what comes back.</p></header></div></div><div class="wrap page-body cx-page"><div class="cx-templates"><section data-cx="try"><h2>Notes to email</h2><pre class="cx-prompt">Turn the notes below into an email to [audience]. Purpose: [purpose]. Under [number] words. Use only what is in the notes and put [BLANK] where something is missing.
+
+"""
+[notes]
+"""</pre><p><strong>Then:</strong> Read it for any detail you did not supply.</p></section><section data-cx="try"><h2>Meeting recap</h2><pre class="cx-prompt">From the notes below, list decisions, actions and open questions. Give an owner or date only if the notes do. Do not turn a discussion into a decision.
+
+"""
+[notes]
+"""</pre><p><strong>Then:</strong> Check owners and dates against the notes.</p></section><section data-cx="try"><h2>Answer from a document</h2><pre class="cx-prompt">Answer only from the document below. Quote the sentence and give the section. If it is not covered, say "not covered".
+
+Question: [question]
+
+"""
+[document]
+"""</pre><p><strong>Then:</strong> Open the section and find the quote.</p></section><section data-cx="try"><h2>Plan backwards</h2><pre class="cx-prompt">The event is on [date]. Work backwards and list what must happen each week. Mark anything you are assuming. Known details: [details]</pre><p><strong>Then:</strong> Check every date on a calendar.</p></section><section data-cx="try"><h2>Shorten without losing</h2><pre class="cx-prompt">Cut the text below to [number] words for [reader]. Keep every date, number and instruction. Afterwards, list what you removed.
+
+"""
+[text]
+"""</pre><p><strong>Then:</strong> Compare with the original, not only the list.</p></section><section data-cx="try"><h2>Argue the other side</h2><pre class="cx-prompt">Here is my plan: [plan]. Give the strongest case against it, then three questions I should answer before going ahead.</pre><p><strong>Then:</strong> Use it to think. The decision stays with you.</p></section></div></div>
+</main>
+<footer class="site-footer stage-footer">
+<div class="wrap">
+<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><p class="footer-contact-text">Happy to talk about any of this work.</p><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
+<p class="footer-sign"><span class="wordmark">Robert Nguyen</span> AI specialist, Toronto</p>
+<p>A personal portfolio, not an official University of Toronto site. Names and marks in work samples belong to their owners. <a href="../credits.html">Credits and trademarks</a>.</p>
+<p>No cookies, no tracking and no outside requests.</p>
+</div>
+</footer>
+</body>
+</html>

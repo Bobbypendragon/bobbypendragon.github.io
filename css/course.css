@@ -1,0 +1,47 @@
+/* The Claude course pages. Uses the site's tokens, so light and dark follow the switch. No at-rules here. */
+.cx-page { max-width: 46rem; margin-left: auto; margin-right: auto; }
+.page-course .project-head { max-width: 46rem; margin-left: auto; margin-right: auto; }
+.cx-home .project-head h1 { max-width: 18ch; }
+.cx-lesson > p, .cx-lesson > ul { font-size: 1.0625rem; line-height: 1.65; }
+.cx-lessons { list-style: none; margin: 1rem 0 2.5rem; padding: 0; border-top: 1px solid var(--ink); }
+.cx-lessons li { margin: 0; border-bottom: 1px solid var(--grid); }
+.cx-lessons a { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: 1rem 0; color: var(--ink); text-decoration: none; }
+.cx-lessons a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.cx-n { font-size: 1.6rem; font-weight: 800; }
+.cx-t strong, .cx-t span { display: block; }
+.cx-t span, .cx-m { color: var(--ink-2); font-size: .9375rem; }
+.cx-lessons .is-done .cx-m { background: #8CCBFA; color: #0B2440; padding: .15rem .5rem; font-weight: 600; }
+.cx { border: 1px solid var(--ink); padding: 1.1rem 1.2rem; margin: 1.8rem 0; }
+.cx h3 { margin: 0 0 .8rem; font-size: 1.125rem; line-height: 1.4; }
+.cx ul { list-style: none; margin: 0; padding: 0; }
+.cx ul > li { margin: 0; padding: .7rem 0; border-top: 1px solid var(--grid); }
+.cx-tag, .cx-k { font-size: .8125rem; font-weight: 600; color: var(--ink-2); margin: 0 0 .5rem; }
+.cx-k { margin: .9rem 0 .3rem; }
+.cx-btn { min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: 500 .9375rem/1.35 var(--sans); cursor: pointer; text-align: left; }
+.cx-wide { width: 100%; }
+.cx-btn[disabled] { cursor: default; color: var(--ink-2); }
+.cx-btn[aria-pressed="true"], .cx-btn.is-ok { background: #8CCBFA; color: #0B2440; }
+.cx-btn.is-no { text-decoration: line-through; }
+.cx-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; }
+.cx li.is-ok { box-shadow: inset 4px 0 0 #8CCBFA; padding-left: .9rem; }
+.cx li.is-no { box-shadow: inset 4px 0 0 var(--mute); padding-left: .9rem; }
+.cx-why { margin: .5rem 0 0; color: var(--ink-2); line-height: 1.5; }
+.cx-live { margin: .8rem 0 0; font-weight: 600; }
+.cx-live:empty { margin: 0; }
+.cx details { border-top: 1px solid var(--grid); }
+.cx summary { min-height: 44px; padding: .65rem 0; font-weight: 600; cursor: pointer; }
+.cx details p { margin: 0 0 .9rem; color: var(--ink-2); line-height: 1.55; }
+.cx-prompt { margin: 0 0 .8rem; padding: .9rem 1rem; border: 0; background: var(--grid); color: var(--ink); font: 400 .9375rem/1.55 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cx-builder label { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 600; cursor: pointer; }
+.cx-builder input { width: 1.25rem; height: 1.25rem; }
+.cx-source { padding: .8rem 1rem; background: var(--grid); }
+.cx-note { border-left: 4px solid #8CCBFA; padding: .2rem 0 .2rem 1.1rem; margin: 1.8rem 0; }
+.cx-note h3 { margin: 0 0 .3rem; font-size: 1.0625rem; }
+.cx-note p { margin: 0; line-height: 1.6; color: var(--ink-2); }
+.cx-take { border-top: 2px solid var(--ink); margin-top: 2.4rem; padding-top: .4rem; }
+.cx-done[aria-pressed="true"] { background: #8CCBFA; color: #0B2440; }
+.cx-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.2rem; }
+.cx-cards section { border-top: 3px solid var(--ink); }
+.cx-cards h2, .cx-templates h2 { font-size: 1.2rem; margin: .7rem 0 .5rem; }
+.cx-templates section { border-top: 1px solid var(--grid); padding: .5rem 0 1.4rem; }
+.cx [hidden], .cx-progress[hidden] { display: none; }

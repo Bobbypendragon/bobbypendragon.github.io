@@ -257,3 +257,22 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .vet-list li { counter-increment: check; margin: 0; padding: .65rem 0 .65rem 2.2rem; border-bottom: 1px solid var(--grid); position: relative; line-height: 1.6rem; }
 .vet-list li::before { content: counter(check) / ""; position: absolute; left: 0; top: .65rem; font: 600 .875rem/1.6rem var(--mono); color: var(--mute); }
 .vet-example { margin: 1.2rem 0 0; max-width: 46rem; color: var(--ink-2); }
+
+/* ---------- Home: the signature (Nov 29). The name leads; no at-rules, so sizes use clamp and auto-fit. */
+.sig-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem 3rem; align-items: end; padding: clamp(1.8rem, 5vw, 4.5rem) 0 clamp(1.6rem, 4vw, 3rem); border-bottom: 1px solid var(--ink); }
+.sig h1 { margin: 0; font-size: clamp(3.2rem, 1.4rem + 8vw, 7rem); line-height: .95; letter-spacing: -.05em; font-weight: 800; }
+.sig h1 > span { display: block; }
+.sig-dot { color: var(--sig-dot, #1B6FB5); }
+[data-mode="dark"] .sig-dot { color: var(--gold); }
+.sig-role { margin: 0 0 .7rem; font-size: clamp(1.2rem, 1rem + .9vw, 1.6rem); line-height: 1.25; font-weight: 700; letter-spacing: -.015em; max-width: 26ch; }
+.sig-lede { margin: 0; max-width: 36rem; line-height: 1.55; color: var(--ink-2); }
+.sig .btn-row { margin: 1.2rem 0 1rem; }
+.sig-ai { margin: 0; font-size: .9375rem; color: var(--ink-2); }
+
+/* Home: what I can do (Nov 29) */
+.skill-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem 2rem; }
+.skill-grid li { margin: 0; border-top: 2px solid var(--ink); padding-top: .7rem; display: flex; flex-direction: column; }
+.skill-grid h3 { margin: 0 0 .35rem; font-size: 1.2rem; }
+.skill-grid p { margin: 0 0 .4rem; color: var(--ink-2); line-height: 1.5; }
+.skill-grid .skill-links { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+.skill-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ink); }

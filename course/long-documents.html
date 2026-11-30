@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Reliable answers from long documents | Robert Nguyen</title>
+<meta name="description" content="Ask for the sentence, then open the page. Lesson 5 of 6 in a short course on using Claude well, with activities you can try.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reliable answers from long documents | Robert Nguyen">
+<meta property="og:description" content="Ask for the sentence, then open the page. Lesson 5 of 6 in a short course on using Claude well, with activities you can try.">
+<meta property="og:image" content="https://robnguyen.ca/img/social-card.png">
+<meta property="og:image:alt" content="The name Robert Nguyen and the line AI specialist. I design AI tools, test them and help people use them, beside a screenshot of the design competition planner in Demo Hall, a fictional venue.">
+<meta property="og:url" content="https://robnguyen.ca/course/long-documents.html">
+<link rel="canonical" href="https://robnguyen.ca/course/long-documents.html">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/show.css">
+<link rel="stylesheet" href="../css/wide.css" media="(min-width: 900px)">
+<link rel="stylesheet" href="../css/desk.css" media="(min-width: 1024px)">
+<link rel="stylesheet" href="../css/narrow.css" media="(max-width: 760px)">
+<link rel="stylesheet" href="../css/small.css" media="(max-width: 480px)">
+<link rel="stylesheet" href="../css/dark.css" media="(prefers-color-scheme: dark)" id="theme-dark">
+<link rel="stylesheet" href="../css/show-short.css" media="(max-width: 760px) and (max-height: 700px)">
+<link rel="stylesheet" href="../css/show-tiny.css" media="(max-width: 359px) and (max-height: 600px)">
+<link rel="stylesheet" href="../css/show-flat.css" media="(max-height: 500px)">
+<link rel="stylesheet" href="../css/motion.css" media="(prefers-reduced-motion: reduce)">
+<link rel="stylesheet" href="../css/forced.css" media="(forced-colors: active)">
+<link rel="stylesheet" href="../css/print.css" media="print">
+<link rel="stylesheet" href="../css/show-motion.css" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/show-hover.css" media="(hover: hover) and (prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/transitions.css" media="(prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="../css/show-vt.css" media="(prefers-reduced-motion: no-preference)">
+<script src="../js/theme.js"></script>
+<script src="../js/site.js" defer></script>
+<script src="../js/show.js" defer></script>
+<link rel="stylesheet" href="../css/course.css">
+<script src="../js/course.js" defer></script>
+</head>
+<body class="show page-course ">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header show-header">
+<div class="wrap">
+<a class="brand" href="../index.html"><svg class="mono-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32"/><text x="16" y="21.4" text-anchor="middle">RN</text></svg><span>Robert Nguyen</span></a>
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+<nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="../work.html" aria-current="page">Work</a></li><li><a href="../about.html">About</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+<button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="ico-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div class="page-top"><div class="wrap"><header class="project-head"><p class="eyebrow"><a href="index.html">Claude course</a> / Portfolio work sample</p><h1>Reliable answers from long documents</h1><p class="lede">Ask for the sentence, then open the page. Lesson 5 of 6, about 3 minutes.</p></header></div></div><div class="wrap page-body cx-page"><article class="cx-lesson" data-lesson="long-documents"><p>Claude can read a long document quickly. The risk is a summary that sounds right and says slightly more than the document does. Three instructions make it much easier to check.</p><ul><li><strong>Answer only from this document.</strong> That keeps general knowledge out.</li><li><strong>Quote the sentence and name the section.</strong> Now you can find it.</li><li><strong>Say "not covered" if it is not there.</strong> That gives Claude a way out of guessing.</li></ul><section class="cx cx-spot" data-cx="spot"><p class="cx-tag">Spot it</p><h3>The summary below was written from this short source. Select every sentence that says more than the source does.</h3><p class="cx-source">Source: Rooms may be booked up to 60 days ahead. Cancellations should be made two business days before the event. Food is allowed in rooms on the second floor.</p><ul><li data-ok="0"><span class="cx-item">Rooms can be booked up to 60 days ahead.</span><p class="cx-why">Fine: it matches what was given.</p></li><li data-ok="1"><span class="cx-item">Late cancellations will be charged a fee.</span><p class="cx-why">The source never mentions a fee. This one is invented.</p></li><li data-ok="1"><span class="cx-item">You must cancel at least two business days before.</span><p class="cx-why">The source says should. The summary upgraded it to must.</p></li><li data-ok="0"><span class="cx-item">Food is allowed in second-floor rooms.</span><p class="cx-why">Fine: it matches what was given.</p></li><li data-ok="1"><span class="cx-item">Food is not permitted on other floors.</span><p class="cx-why">Likely, but the source does not say it. The summary drew a conclusion.</p></li></ul><p class="cx-live" aria-live="polite"></p></section><h2>Know what it can read</h2><p>For chat uploads, Claude reads both the text and the visuals in PDFs of up to 100 pages. From 101 to 1,000 pages it reads the text only, so a chart or scanned page can be missed. Limits like these change, so check the Help Center.</p><section class="cx cx-quiz" data-cx="quiz"><p class="cx-tag">Quick check</p><h3>Claude quotes a sentence and names section 4. What should you do?</h3><ul><li data-ok="0"><span class="cx-opt">Accept it, since a direct quote cannot be invented.</span><p class="cx-why">It can be altered, or come from another place. Look for it.</p></li><li data-ok="1"><span class="cx-opt">Open section 4 and find that sentence.</span><p class="cx-why">Yes. The quote is what makes checking fast. It does not replace checking.</p></li><li data-ok="0"><span class="cx-opt">Ask Claude to confirm that the quote is word for word.</span><p class="cx-why">The document is right there, and it is the only thing that can confirm it.</p></li></ul><p class="cx-live" aria-live="polite"></p></section><section class="cx cx-try" data-cx="try"><p class="cx-tag">Try it in Claude</p><p>Use this with a document you are allowed to share.</p><pre class="cx-prompt">Answer only from the document below. For each point, quote the sentence and give the section. If it is not covered, say "not covered".
+
+Question: [your question]
+
+"""
+[document]
+"""</pre><p class="cx-remind">Using real work? Check your organization's rules first: <a href="what-to-share.html">what to share</a>.</p><p class="cx-live" aria-live="polite"></p></section><section class="cx-take"><h2>In three lines</h2><ol><li>Only from this document.</li><li>Quote it, and say where.</li><li>Open the page yourself.</li></ol></section><p class="cx-done-row"><button type="button" class="btn-line cx-done" aria-pressed="false" hidden>Mark as done</button></p><nav class="btn-row" aria-label="Lessons"><a class="btn-line" href="first-draft.html">Previous</a><a class="btn-stage" href="check-it.html">Next: Check in proportion to the stakes</a></nav></article></div>
+</main>
+<footer class="site-footer stage-footer">
+<div class="wrap">
+<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><p class="footer-contact-text">Happy to talk about any of this work.</p><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
+<p class="footer-sign"><span class="wordmark">Robert Nguyen</span> AI specialist, Toronto</p>
+<p>A personal portfolio, not an official University of Toronto site. Names and marks in work samples belong to their owners. <a href="../credits.html">Credits and trademarks</a>.</p>
+<p>No cookies, no tracking and no outside requests.</p>
+</div>
+</footer>
+</body>
+</html>
