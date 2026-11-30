@@ -1,2 +1,8 @@
 /* Loaded with media="(max-width: 480px)" from every page. */
 .accent-figure { width: 84px; }
+
+/* Small phones: the name, Menu and the lamp share one line, down to 320 px */
+.site-header .wrap { column-gap: .5rem; }
+.brand { gap: .4rem; font-size: .9375rem; }
+.brand svg.mono-mark { width: 30px; height: 30px; }
+.menu-toggle .menu-icon { display: none; }

@@ -1,3 +1,8 @@
 /* Loaded with media="(prefers-reduced-motion: no-preference)": colour fades on the lightbox buttons only.
    No lifts and no movement (the card lifts and cue lights are retired). */
 .lb-buttons button, .lb-buttons a { transition: background-color .15s ease, color .15s ease; }
+
+/* The lamp's cord springs back; while a finger or mouse is pulling, it follows with no delay. */
+.lamp-cord, .lamp-bob { transition: height .28s cubic-bezier(.3, 1.7, .5, 1); }
+.theme-toggle.is-dragging .lamp-cord { transition: none; }
+.lamp-bulb, .lamp-rays { transition: fill .2s, opacity .2s; }
