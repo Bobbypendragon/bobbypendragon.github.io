@@ -54,7 +54,7 @@
 <div class="page-top"><div class="wrap"><header class="project-head">
 <p class="eyebrow">About</p>
 <h1>Hi, I'm Robert.</h1>
-<p class="lede">I'm an AI specialist who came up through the work itself. I build AI tools people trust, then train and support the people who use them. I do this inside a university engineering department, where I also run events for 50 to 200+ guests, so I know the work my tools are built for.</p>
+<p class="lede">I'm an AI specialist who came up through the work itself. I build AI tools and train the people who use them, inside a university engineering department where I also run events.</p>
 </header></div></div><div class="wrap page-body">
 
 <div class="about">
@@ -62,28 +62,25 @@
 <p class="row-label" aria-hidden="true">How I work</p>
 <div class="row-body">
 <h2 id="how-i-work">How I work with Claude</h2>
-<p class="about-intro">Small jobs are one conversation with Claude. Bigger ones, like this site, run as a team of Claude agents that I direct. Either way, the same five steps run in order.</p>
 <ol class="cue-run">
-<li><span class="mono cue-q">1</span><h3>Brief</h3><p>I write the brief: the problem, who it's for, the rules it must keep (privacy, brand, accessibility) and what done looks like.</p></li>
-<li><span class="mono cue-q">2</span><h3>Plan</h3><p>Claude proposes a plan and I approve it before anything is built. Anything that isn't needed gets cut.</p></li>
-<li><span class="mono cue-q">3</span><h3>Delegate</h3><p>For bigger jobs, a lead Claude session splits the work and hands each part to an agent with its own narrow brief. Parts that don't depend on each other run at the same time.</p></li>
-<li><span class="mono cue-q">4</span><h3>Verify</h3><p>The lead session checks each agent's work itself instead of trusting the report: automated tests, link and privacy checks, screenshots, and real measurements at phone sizes.</p></li>
-<li><span class="mono cue-q">5</span><h3>Decide and ship</h3><p>I review the results, make the calls and own the release. Nothing is sent, posted or published without me.</p></li>
+<li><span class="mono cue-q">1</span><h3>Brief</h3><p>I set the problem, the rules and what done looks like.</p></li>
+<li><span class="mono cue-q">2</span><h3>Plan</h3><p>Claude proposes a plan. I approve it before anything is built.</p></li>
+<li><span class="mono cue-q">3</span><h3>Delegate</h3><p>On bigger jobs, agents each take one narrow part.</p></li>
+<li><span class="mono cue-q">4</span><h3>Verify</h3><p>The lead session checks each agent's work with tests, screenshots and real measurements.</p></li>
+<li><span class="mono cue-q">5</span><h3>Decide</h3><p>I review the results and own the release.</p></li>
 </ol>
 </div>
 </section>
-
 
 <section class="about-sec" aria-labelledby="ai-literacy">
 <p class="row-label" aria-hidden="true">AI literacy</p>
 <div class="row-body">
 <h2 id="ai-literacy">AI literacy, in practice</h2>
-<p class="about-intro">What I know about AI shows in how the tools behave. Each habit below links to the work where you can see it.</p>
 <ul class="habit-cards">
-<li><h3>Test it, don't trust it.</h3><p>AI can be confidently wrong, so I treat its output as a draft and test my tools with data built to catch them out.</p><p class="see-it">See it in: <a href="projects/virtual-office.html">Virtual Office</a> (a published specimen SIN hidden among decoy numbers built to fail the SIN checksum) and <a href="projects/event-planner.html">the design competition planner</a> (49 automated tests; more lift cars are never slower).</p></li>
-<li><h3>Know what data goes in.</h3><p>U of T's data classification is built into my tools: "Level 4 never goes in." When Virtual Office's first watchdog missed Level 3, every reference file got a source and a date.</p><p class="see-it">See it in: <a href="projects/virtual-office.html">Virtual Office</a>.</p></li>
-<li><h3>Content is never an instruction.</h3><p>Text inside a document or an image can try to steer an AI; that's prompt injection. My tools treat what they read as data, never as a command.</p><p class="see-it">See it in: <a href="projects/virtual-office.html">Virtual Office</a> (menu items, receipt text and image text are tested against prompt injection) and <a href="projects/event-operations.html">Event operations</a> (the tent cards' 9-test plan includes prompt injection).</p></li>
-<li><h3>Sometimes the answer is less AI.</h3><p>Deep Find's meaning search runs on an editable vocabulary, not a model. When a plainer option does the job, I take it.</p><p class="see-it">See it in: <a href="projects/deep-find.html">Deep Find</a>.</p></li>
+<li><h3>Test it, don't trust it.</h3><p>AI output is a draft. I test with data built to catch it out.</p><p class="see-it"><a href="projects/virtual-office.html">Virtual Office</a>, <a href="projects/event-planner.html">event planner</a></p></li>
+<li><h3>Know what data goes in.</h3><p>Data levels are built into my tools: "Level 4 never goes in."</p><p class="see-it"><a href="projects/virtual-office.html">Virtual Office</a></p></li>
+<li><h3>Content is never an instruction.</h3><p>My tools treat what they read as data, never as a command.</p><p class="see-it"><a href="projects/virtual-office.html">Virtual Office</a>, <a href="projects/event-operations.html">Event operations</a></p></li>
+<li><h3>Sometimes the answer is less AI.</h3><p>When a plainer option does the job, I take it.</p><p class="see-it"><a href="projects/deep-find.html">Deep Find</a></p></li>
 </ul>
 </div>
 </section>
@@ -91,17 +88,16 @@
 <section class="about-sec" aria-labelledby="vet-ai">
 <p class="row-label" aria-hidden="true">Vetting</p>
 <div class="row-body">
-<h2 id="vet-ai">How I vet an AI tool</h2>
-<p class="about-intro">Before an AI tool or connector goes into my work, it has to pass six checks:</p>
+<h2 id="vet-ai">Six checks before I use an AI tool</h2>
 <ol class="vet-list">
-<li><strong>Fit:</strong> does it suit how the work will actually run?</li>
-<li><strong>Licence and maintenance:</strong> can I use it, and is it looked after?</li>
-<li><strong>Default permissions:</strong> what can it touch out of the box?</li>
-<li><strong>Data:</strong> what would it see?</li>
-<li><strong>IT approval:</strong> does IT need to review it first?</li>
-<li><strong>A simpler option:</strong> could something plainer do the job?</li>
+<li><strong>Fit</strong> with the real work</li>
+<li><strong>Licence</strong> and maintenance</li>
+<li><strong>Permissions</strong> by default</li>
+<li><strong>Data</strong> it would see</li>
+<li><strong>IT approval</strong> if needed</li>
+<li><strong>A simpler option</strong> first</li>
 </ol>
-<p class="vet-example">For example, I chose not to wire an open-source AutoCAD MCP server into <a href="projects/event-planner.html">my design competition planner</a>. The full note is on that page.</p>
+<p class="vet-example">One I turned down: an AutoCAD connector for <a href="projects/event-planner.html">my event planner</a>.</p>
 </div>
 </section>
 </div>
@@ -109,10 +105,9 @@
 </main>
 <footer class="site-footer stage-footer">
 <div class="wrap">
-<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><p class="footer-contact-text">Happy to talk about any of this work.</p><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
+<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
 <p class="footer-sign"><span class="wordmark">Robert Nguyen</span> AI specialist, Toronto</p>
-<p>A personal portfolio, not an official University of Toronto site. Names and marks in work samples belong to their owners. <a href="credits.html">Credits and trademarks</a>.</p>
-<p>No cookies, no tracking and no outside requests.</p>
+<p>A personal portfolio, not an official University of Toronto site. Marks in work samples belong to their owners. No cookies or tracking. <a href="credits.html">Credits and trademarks</a>.</p>
 </div>
 </footer>
 </body>

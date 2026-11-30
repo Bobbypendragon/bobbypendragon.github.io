@@ -274,5 +274,14 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .skill-grid li { margin: 0; border-top: 2px solid var(--ink); padding-top: .7rem; display: flex; flex-direction: column; }
 .skill-grid h3 { margin: 0 0 .35rem; font-size: 1.2rem; }
 .skill-grid p { margin: 0 0 .4rem; color: var(--ink-2); line-height: 1.5; }
-.skill-grid .skill-links { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+.skill-grid .skill-links { margin: 0; display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
 .skill-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ink); }
+
+/* Leaner pages (Nov 29) */
+.lean-calls { list-style: none; margin: 0; padding: 0; }
+.lean-calls li { margin: 0; padding: .5rem 0; border-top: 1px solid var(--grid); font-weight: 600; }
+.beat-text h3 { margin: 1.1rem 0 .4rem; font-size: 1rem; color: var(--ink-2); }
+.ai-did { margin: 0 0 .3rem; }
+.ai-open summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.ai-open summary::after { content: "+"; margin-left: .5rem; }
+.ai-open[open] summary::after { content: "\2212"; }
