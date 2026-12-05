@@ -15,3 +15,13 @@
 .diagram .dg-wide { display: block; }
 .diagram .dg-tall { display: none; }
 .typo-hero-diagram { display: block; }
+/* Home, the smaller three (Dec 5, 2026): one row whose title, sentence, proof, status line and picture rows line up. */
+.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); column-gap: clamp(2rem, 3vw, 3rem); row-gap: 0; }
+.trio .plate { grid-row: span 6; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0; }
+.trio .plate-copy { display: contents; }
+.trio .plate h2 { grid-row: 1; }
+.trio .plate-line { grid-row: 2; }
+.trio .plate-proof { grid-row: 3; align-self: start; }
+.trio .plate-meta { grid-row: 4; align-self: start; }
+.trio .plate-more { grid-row: 5; }
+.trio .plate-media, .trio .plate-try { grid-row: 6; margin-top: 1.5rem; }

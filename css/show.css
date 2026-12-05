@@ -308,6 +308,8 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 /* The role line runs longer than the old H1, so it is set a size down to stay at three or four lines. */
 .lead h1 { font-size: clamp(2.25rem, 1rem + 3.2vw, 3.75rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; max-width: 15ch; margin: 0 0 1.1rem; }
 .lead-line { font-size: clamp(1.1rem, 1rem + .35vw, 1.25rem); line-height: 1.55; color: var(--ink-2); max-width: 30rem; margin: 0; }
+/* The events facts: the same bold ink line as a project's proof, under a hairline. */
+.lead-facts { max-width: 30rem; margin: 1.1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--grid); font-size: 1.0625rem; line-height: 1.5; font-weight: 600; color: var(--ink); }
 .lead .btn-row { margin-top: 1.6rem; }
 .lead-media { margin: 0; }
 .lead-frame { position: relative; border: 1px solid var(--ink); background: #FFFFFF; }
@@ -349,13 +351,26 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .series-run li.is-final .sr-year { font-size: 1.75rem; }
 .plate-run figcaption { margin: .7rem 0 0; font-size: .875rem; line-height: 1.4; color: var(--mute); }
 .pn-body .series-run { margin: 1rem 0 1.6rem; }
+/* The smaller three (Dec 5, 2026): one row on wide screens, stacked on phones, each under a 2 px ink rule like a
+   run-sheet column. Smaller type than the large plates, so the planner and Virtual Office stay first. */
+.trio { display: grid; gap: clamp(3.5rem, 8vw, 4.5rem); }
+.trio .plate { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.trio .plate h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem); }
+.trio .plate-line { font-size: 1.0625rem; }
+.trio .plate-proof { font-size: 1rem; }
+.trio .plate-meta { margin-top: 1rem; }
+.trio .plate-mat { padding: clamp(1rem, 3vw, 1.75rem); }
+.trio .series-run li { grid-template-columns: 3.75rem minmax(0, 1fr); column-gap: .75rem; padding: .6rem 0; font-size: 1rem; }
+.trio .sr-year { font-size: 1.0625rem; }
+.trio .series-run li.is-final { padding: .8rem 0 .75rem; }
+.trio .series-run li.is-final .sr-year { font-size: 1.375rem; }
+.trio .cx { padding: 1rem; }
+.trio .cx .cx-q { font-size: 1.125rem; }
 .series-hero .series-run { max-width: 48rem; border-top: 0; }
 
+/* How I work, in one line (Dec 5, 2026): the five steps live on About. */
 .how { padding: 0; }
-.how h2 { margin: 0 0 1.6rem; }
-.how-steps { list-style: none; counter-reset: how; margin: 0; padding: 0; display: grid; }
-.how-steps li { counter-increment: how; margin: 0; padding: .9rem 0 1rem; border-top: 1px solid var(--grid); }
-.how-steps li::before { content: counter(how); display: block; margin-bottom: .25rem; font-size: .8125rem; color: var(--mute); font-variant-numeric: tabular-nums; }
-.how-steps strong { display: block; font-size: 1.3rem; letter-spacing: -.015em; margin-bottom: .2rem; }
-.how-steps span { display: block; color: var(--ink-2); line-height: 1.5; }
-.how-more { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1.2rem 0 0; }
+.how-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 2rem; padding-top: 1.1rem; border-top: 1px solid var(--grid); }
+.how-line > p:first-child { margin: 0; max-width: 46rem; font-size: 1.125rem; line-height: 1.55; color: var(--ink-2); }
+.how-line strong { color: var(--ink); }
+.how-more { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
