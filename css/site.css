@@ -116,7 +116,7 @@ main:focus { outline: none; }
 .site-footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding: 1.4rem 0 2.6rem; color: var(--ink-2); font-size: .9375rem; background: var(--paper); }
 .site-footer .wrap { display: grid; gap: .8rem; }
 .site-footer p { margin: 0; }
-.site-footer a { color: var(--ink); }
+.site-footer a:not(.btn-stage) { color: var(--ink); }   /* the primary button keeps its navy text on sky in both modes */
 .footer-contact { padding: .4rem 0 1.4rem; border-bottom: 1px solid var(--grid); }
 .footer-contact h2 { font-size: 1.75rem; margin: 0 0 .3rem; }
 .site-footer .footer-contact-text { margin: 0 0 1rem; }
