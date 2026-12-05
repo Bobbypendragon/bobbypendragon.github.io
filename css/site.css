@@ -1,18 +1,23 @@
 /* Rob Nguyen portfolio. Base stylesheet for the D1 "run sheet" design (Nov 13, UX plan stage 2):
-   a coordinator's printed working document. White paper, ink and one gold accent; square corners;
+   a coordinator's printed working document. Programme paper, ink and one amber accent; square corners;
    ruled rows instead of cards. Media-specific rules live in separate files linked with media
    attributes (wide, desk, narrow, small, dark, motion, forced, print and the show-* files).
    No external fonts: mono labels and body text use the device's own fonts; Inter (fonts.css) sets the headings.
    Every text colour pair was checked against WCAG 2.1 AA (4.5:1); see the stage 2 report. */
 
 :root {
-  --paper: #FFFFFF;
+  /* Events identity (Dec 5, 2026): the accent is the amber of the planner's route line, the paper is a printed
+     programme's warm white, and every date is a stamp set like the lecture list's years. Contrast on --paper:
+     ink 14.9, ink-2 8.3, mute 5.1, stamp 6.1; navy on amber 8.2. */
+  --paper: #FBF9F4;    /* programme paper */
   --ink: #13233D;      /* text and rules */
   --ink-2: #3E4C63;    /* secondary text */
   --mute: #5E6B80;     /* small labels */
-  --grid: #D6DEE9;     /* decorative grid lines only, never text */
-  --gold: #8CCBFA;     /* sky: the only accent, the home H1 highlighter and the primary button */
-  --on-gold: #0B2440;  /* text on gold, in both modes */
+  --grid: #E3DDD0;     /* decorative grid lines only, never text */
+  --gold: #F0B132;     /* amber, the planner's route line: the only accent; fills only, never text on paper */
+  --on-gold: #0B2440;  /* text on amber, in both modes */
+  --stamp: #875400;    /* amber dark enough for text: the date stamps and the lecture years */
+  --cue: #D69A00;      /* the 2 px cue rules over a row of work: decoration, never text */
   --go: #1E7A45;       /* the "In use" status dot only */
   --wrap: 72rem;
   --measure: 38rem;    /* running text: about 70 to 78 characters a line at the body size */
@@ -118,14 +123,14 @@ main:focus { outline: none; }
 .site-footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding: 1.4rem 0 2.6rem; color: var(--ink-2); font-size: .9375rem; background: var(--paper); }
 .site-footer .wrap { display: grid; gap: .8rem; }
 .site-footer p { margin: 0; }
-.site-footer a:not(.btn-stage) { color: var(--ink); }   /* the primary button keeps its navy text on sky in both modes */
+.site-footer a:not(.btn-stage) { color: var(--ink); }   /* the primary button keeps its navy text on amber in both modes */
 .footer-contact { padding: .4rem 0 1.4rem; border-bottom: 1px solid var(--grid); }
 .footer-contact h2 { font-size: 1.75rem; margin: 0 0 .9rem; }
 .site-footer .footer-contact-text { margin: 0 0 1rem; }
 .cv-contact { margin: .9rem 0 0; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); max-width: 44rem; }
 .cv-contact a { display: inline-block; min-height: 44px; line-height: 44px; }
 .cv h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; align-items: baseline; margin-top: 1.6rem; }
-.cv-when { font: 500 .9375rem/1.4 var(--sans); color: var(--mute); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.cv-when { font: 700 .9375rem/1.4 var(--head); color: var(--stamp); font-variant-numeric: tabular-nums; letter-spacing: -.005em; }
 .footer-sign { color: var(--ink-2); }
 .wordmark { font: 600 1rem/1.4 var(--mono); color: var(--ink); margin-right: .6rem; }
 
@@ -210,7 +215,7 @@ dialog.lightbox::backdrop { background: rgba(8, 14, 26, .86); }
 .lb-buttons button, .lb-buttons a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 .9rem; border: 2px solid #FFFFFF; border-radius: 0; background: transparent; color: #FFFFFF; font: 600 .875rem/1 var(--mono); cursor: pointer; text-decoration: none; }
 .lb-buttons button:hover, .lb-buttons a:hover { background: #FFFFFF; color: #0E1726; }
 .lb-buttons [hidden] { display: none; }
-dialog.lightbox :focus-visible { outline: 3px solid #8CCBFA; outline-offset: 2px; }
+dialog.lightbox :focus-visible { outline: 3px solid #F0B132; outline-offset: 2px; }
 .lb-figure { margin: 0; padding: .8rem; }
 .lb-figure img { margin: 0 auto; max-width: 100%; height: auto; touch-action: pan-y pinch-zoom; } /* swipes go to the script; pinch-zoom stays with the browser */
 .lb-figure figcaption { max-width: 60rem; margin: .7rem auto 0; font: 400 .95rem/1.5 var(--sans); color: #E8EEF7; }

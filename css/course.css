@@ -10,7 +10,7 @@
 .cx-n { font-size: 1.6rem; font-weight: 800; }
 .cx-t strong, .cx-t span { display: block; }
 .cx-t span, .cx-m { color: var(--ink-2); font-size: .9375rem; }
-.cx-lessons .is-done .cx-m { background: #8CCBFA; color: #0B2440; padding: .15rem .5rem; font-weight: 600; }
+.cx-lessons .is-done .cx-m { background: var(--gold); color: #0B2440; padding: .15rem .5rem; font-weight: 600; }
 .cx { border: 1px solid var(--ink); padding: 1.1rem 1.2rem; margin: 1.8rem 0; }
 .cx .cx-q { margin: 0 0 .8rem; font-size: 1.375rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
 .cx-pane-h { font-size: 1.05rem; font-weight: 600; margin: 1.4em 0 .5em; letter-spacing: -.01em; }
@@ -21,10 +21,10 @@
 .cx-btn { min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: 500 .9375rem/1.35 var(--sans); cursor: pointer; text-align: left; }
 .cx-wide { width: 100%; }
 .cx-btn[disabled] { cursor: default; color: var(--ink-2); }
-.cx-btn[aria-pressed="true"], .cx-btn.is-ok { background: #8CCBFA; color: #0B2440; }
+.cx-btn[aria-pressed="true"], .cx-btn.is-ok { background: var(--gold); color: #0B2440; }
 .cx-btn.is-no { text-decoration: line-through; }
 .cx-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; }
-.cx li.is-ok { box-shadow: inset 4px 0 0 #8CCBFA; padding-left: .9rem; }
+.cx li.is-ok { box-shadow: inset 4px 0 0 var(--gold); padding-left: .9rem; }
 .cx li.is-no { box-shadow: inset 4px 0 0 var(--mute); padding-left: .9rem; }
 .cx-why { margin: .5rem 0 0; color: var(--ink-2); line-height: 1.5; }
 /* Spot it, after checking: a verdict in words on every row; the picks drop to an outline so the verdict leads. */
@@ -40,11 +40,11 @@
 .cx-builder label { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 600; cursor: pointer; }
 .cx-builder input { width: 1.25rem; height: 1.25rem; }
 .cx-source { padding: .8rem 1rem; background: var(--grid); }
-.cx-note { border-left: 4px solid #8CCBFA; padding: .2rem 0 .2rem 1.1rem; margin: 1.8rem 0; }
+.cx-note { border-left: 4px solid var(--gold); padding: .2rem 0 .2rem 1.1rem; margin: 1.8rem 0; }
 .cx-note .cx-q { margin: 0 0 .3rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; }
 .cx-note p { margin: 0; line-height: 1.6; color: var(--ink-2); }
 .cx-take { border-top: 2px solid var(--ink); margin-top: 2.4rem; padding-top: .4rem; }
-.cx-done[aria-pressed="true"] { background: #8CCBFA; color: #0B2440; }
+.cx-done[aria-pressed="true"] { background: var(--gold); color: #0B2440; }
 .cx-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.2rem; }
 .cx-cards section { border-top: 3px solid var(--ink); }
 .cx-cards h2, .cx-templates h2 { font-size: 1.2rem; margin: .7rem 0 .5rem; }

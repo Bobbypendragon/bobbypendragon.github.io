@@ -1,12 +1,15 @@
 /* Loaded with media="(prefers-color-scheme: dark)" from every page: the same run sheet, lights down.
-   Sky and the navy on sky (#0B2440) stay the same in both modes. */
+   Amber and the navy on amber (#0B2440) stay the same in both modes. The paper is a little less blue than before
+   (Dec 5, 2026), a dimmed room rather than a screen. Contrast on --paper: ink 16.0, ink-2 10.3, mute 7.2, stamp 10.2. */
 :root {
-  --paper: #0E1726;
-  --ink: #E8EEF7;
-  --ink-2: #B3C0D3;
-  --mute: #93A3BA;
-  --grid: #22314A;
+  --paper: #10151F;
+  --ink: #EEF0F4;
+  --ink-2: #BCC3CF;
+  --mute: #9AA3B2;
+  --grid: #262E3C;
   --go: #4CC47F;
+  --stamp: #F2B83E;
+  --cue: #E8A800;
 }
 /* On dark paper, ink-on-gold must sit wholly on the band, so the highlighter covers the full height of the type. */
 .mark { color: var(--on-gold); background: linear-gradient(177deg, transparent 0 3%, var(--gold) 5% 95%, transparent 97%); }
