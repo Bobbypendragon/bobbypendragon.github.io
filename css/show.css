@@ -120,8 +120,8 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .glance li + li { border-left: 1px solid var(--grid); padding-left: 1rem; }
 .glance strong { display: block; font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem); line-height: 1.05; font-family: var(--mono); font-weight: 600; letter-spacing: -.02em; }
 .glance li > span { display: block; color: var(--ink-2); margin-top: .3rem; font-size: .95rem; line-height: 1.4; }
-.result-outcome { font-size: 1.15rem; max-width: 46rem; margin: 1rem 0 0; }
-.result-demo { color: var(--ink-2); max-width: 46rem; margin: .4rem 0 0; }
+.result-outcome { font-size: 1.15rem; max-width: var(--measure); margin: 1rem 0 0; }
+.result-demo { color: var(--ink-2); max-width: var(--measure); margin: .4rem 0 0; }
 .result-first h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
 .issue-list { margin: 0; padding-left: 1.4rem; columns: 2 18rem; column-gap: 2rem; max-width: 52rem; }
 .issue-list li { margin: 0 0 .3rem; break-inside: avoid; }
@@ -148,7 +148,7 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 /* More images: three framed thumbnails and "See all (n)" */
 .more-images { margin: 2.2rem 0; padding-top: 1.6rem; border-top: 1px solid var(--grid); }
 .more-images h2 { margin: 0 0 .6rem; }
-.more-images > p { max-width: 46rem; color: var(--ink-2); }
+.more-images > p { max-width: var(--measure); color: var(--ink-2); }
 .thumbs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .thumbs li { margin: 0; }
 .thumbs a.shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--ink); background: var(--paper); }
@@ -236,12 +236,12 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 /* ---------- About: ruled rows for the steps, the log, the habits and the checks */
 .about-sec { margin: 0; padding: 1.8rem 0 2rem; border-bottom: 1px solid var(--grid); }
 .about-sec h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); margin: 0 0 .5rem; }
-.about-intro { font-size: 1.0625rem; max-width: 46rem; margin: 0 0 1.2rem; }
+.about-intro { font-size: 1.0625rem; max-width: var(--measure); margin: 0 0 1.2rem; }
 .cue-run { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
 .cue-run li { margin: 0; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); column-gap: .6rem; padding: .75rem 0; border-bottom: 1px solid var(--grid); }
 .cue-q { font: 600 .875rem/1.6 var(--mono); color: var(--mute); grid-row: span 2; }
 .cue-run h3 { font-size: 1.05rem; line-height: 1.4; margin: 0 0 .15rem; }
-.cue-run p { margin: 0; color: var(--ink-2); max-width: 46rem; }
+.cue-run p { margin: 0; color: var(--ink-2); max-width: var(--measure); }
 .made-log { list-style: none; counter-reset: log; padding: 0; margin: 0; max-width: 50rem; border-top: 1px solid var(--ink); }
 .made-log li { counter-increment: log; position: relative; margin: 0; padding: .7rem 0 .7rem 2.8rem; border-bottom: 1px solid var(--grid); }
 .made-log li::before { content: counter(log) / ""; position: absolute; left: 0; top: .7rem; font: 600 .875rem/1.8 var(--mono); color: var(--mute); }
@@ -251,12 +251,12 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .habit-cards { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
 .habit-cards li { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--grid); }
 .habit-cards h3 { font-size: 1.05rem; line-height: 1.4; margin: 0 0 .3rem; }
-.habit-cards p { margin: 0; color: var(--ink-2); max-width: 46rem; }
+.habit-cards p { margin: 0; color: var(--ink-2); max-width: var(--measure); }
 .habit-cards .see-it { margin-top: .5rem; font-size: .9375rem; color: var(--ink); }
 .vet-list { list-style: none; counter-reset: check; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0 2rem; max-width: 60rem; border-top: 1px solid var(--ink); }
 .vet-list li { counter-increment: check; margin: 0; padding: .65rem 0 .65rem 2.2rem; border-bottom: 1px solid var(--grid); position: relative; line-height: 1.6rem; }
 .vet-list li::before { content: counter(check) / ""; position: absolute; left: 0; top: .65rem; font: 600 .875rem/1.6rem var(--mono); color: var(--mute); }
-.vet-example { margin: 1.2rem 0 0; max-width: 46rem; color: var(--ink-2); }
+.vet-example { margin: 1.2rem 0 0; max-width: var(--measure); color: var(--ink-2); }
 
 /* ---------- Home: the signature (Nov 29). The name leads; no at-rules, so sizes use clamp and auto-fit. */
 .sig-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem 3rem; align-items: end; padding: clamp(1.8rem, 5vw, 4.5rem) 0 clamp(1.6rem, 4vw, 3rem); border-bottom: 1px solid var(--ink); }
@@ -264,7 +264,7 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .sig h1 > span { display: block; }
 .sig-dot { color: var(--sig-dot, #1B6FB5); }
 [data-mode="dark"] .sig-dot { color: var(--gold); }
-.sig-role { margin: 0 0 .7rem; font-size: clamp(1.2rem, 1rem + .9vw, 1.6rem); line-height: 1.25; font-weight: 700; letter-spacing: -.015em; max-width: 26ch; }
+.sig-role { margin: 0 0 .7rem; font-size: clamp(1.2rem, 1rem + .9vw, 1.6rem); line-height: 1.32; font-weight: 700; letter-spacing: -.015em; max-width: 26ch; }
 .sig-lede { margin: 0; max-width: 36rem; line-height: 1.55; color: var(--ink-2); }
 .sig .btn-row { margin: 1.2rem 0 1rem; }
 .sig-ai { margin: 0; font-size: .9375rem; color: var(--ink-2); }

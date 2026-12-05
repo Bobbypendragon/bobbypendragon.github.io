@@ -15,6 +15,7 @@
   --on-gold: #0B2440;  /* text on gold, in both modes */
   --go: #1E7A45;       /* the "In use" status dot only */
   --wrap: 72rem;
+  --measure: 38rem;    /* running text: about 70 to 78 characters a line at the body size */
   --label-w: 9.5rem;   /* the left label column (desk.css) */
   --mono: "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;  /* labels: Inter too, one font site-wide */
   --code: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
@@ -37,8 +38,10 @@ img, video { display: block; }
 h1, h2, h3, h4 { font-family: var(--head); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .5em; color: var(--ink); }
 h1 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); letter-spacing: -.025em; }
 h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); margin-top: 2em; }
-h3 { font-size: 1.2rem; font-weight: 600; margin-top: 1.6em; letter-spacing: -.01em; }
+h3 { font-size: 1.375rem; font-weight: 600; margin-top: 1.6em; letter-spacing: -.01em; }
 h4 { font-size: 1.05rem; font-weight: 600; margin-top: 1.4em; letter-spacing: -.01em; }
+h1, h2, h3, h4 { text-wrap: balance; }   /* no stub last lines on headings */
+p, li, dd, figcaption, blockquote { text-wrap: pretty; }   /* no single word alone on a last line */
 p, ul, ol, dl, table, figure { margin: 0 0 1rem; }
 ul, ol { padding-left: 1.3rem; }
 li { margin: .25rem 0; }
@@ -148,7 +151,7 @@ main:focus { outline: none; }
 .page-body { padding-top: .4rem; }
 
 /* ---------- Prose */
-.prose > :where(p, ul, ol, h2, h3, h4, dl, blockquote) { max-width: 46rem; }
+.prose > :where(p, ul, ol, h2, h3, h4, dl, blockquote) { max-width: var(--measure); }
 .prose > .table-wrap { max-width: 60rem; }
 .prose > .gallery, .prose > .videos:not(.wide), .prose > .pair, .prose > .diagram { max-width: none; }
 .prose > h2:first-child { margin-top: 1.6rem; }

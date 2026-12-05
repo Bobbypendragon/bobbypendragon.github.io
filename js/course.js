@@ -107,7 +107,7 @@
       row.className = 'cx-row';
       box.insertBefore(row, panes[0]);
       var buttons = panes.map(function (p, i) {
-        var b = button(p.querySelector('h4').textContent);
+        var b = button(p.querySelector('.cx-pane-h').textContent);
         row.appendChild(b);
         b.addEventListener('click', function () { show(i); });
         return b;
