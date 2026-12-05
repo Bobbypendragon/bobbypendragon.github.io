@@ -10,3 +10,12 @@
 .habit-cards h3 { grid-row: span 2; margin: 0; }
 .habit-cards li > p { grid-column: 2; }
 /* The light/dark switch fills on hover only on wide screens, so a tap on a phone does not leave it filled. */
+
+/* Home, redesign A: the first screen and the projects side by side */
+.lead-in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; column-gap: clamp(2rem, 4vw, 3.5rem); }
+.plate { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; column-gap: clamp(2rem, 5vw, 4.5rem); }
+.plate-flip { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+.plate-flip .plate-copy { order: 2; }
+.plate-course { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: start; }
+.how-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 1.5rem; }
+.how-steps li { border-top: 2px solid var(--ink); }
