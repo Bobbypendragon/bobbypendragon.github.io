@@ -85,20 +85,47 @@
           b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
         });
       });
+      // The verdict on each row is in words, not only a mark, and the button stays where focus is: it becomes
+      // "Try again", which clears the picks.
+      var VERDICT = { 'true,true': 'Right: this needs checking.', 'false,true': 'Missed: this needs checking.',
+                      'true,false': 'Not this one: it was given.', 'false,false': 'Right: it was given.' };
       var go = button('Check my picks', 'btn-stage');
+      var checked = false;
       box.insertBefore(go, box.querySelector('.cx-live'));
       go.addEventListener('click', function () {
+        if (checked) {
+          items.forEach(function (li) {
+            var b = li.querySelector('button');
+            var v = li.querySelector('.cx-verdict');
+            if (v) { v.remove(); }
+            li.classList.remove('is-ok', 'is-no');
+            li.querySelector('.cx-why').hidden = true;
+            b.disabled = false;
+            b.setAttribute('aria-pressed', 'false');
+          });
+          checked = false;
+          go.textContent = 'Check my picks';
+          say(box, '');
+          return;
+        }
         var right = 0;
         items.forEach(function (li) {
           var b = li.querySelector('button');
-          var ok = (b.getAttribute('aria-pressed') === 'true') === (li.dataset.ok === '1');
+          var picked = b.getAttribute('aria-pressed') === 'true';
+          var needs = li.dataset.ok === '1';
+          var ok = picked === needs;
+          var v = document.createElement('p');
+          v.className = 'cx-verdict';
+          v.textContent = VERDICT[picked + ',' + needs];
           right += ok ? 1 : 0;
           li.classList.add(ok ? 'is-ok' : 'is-no');
+          li.insertBefore(v, li.querySelector('.cx-why'));
           li.querySelector('.cx-why').hidden = false;
           b.disabled = true;
         });
-        go.hidden = true;
-        say(box, right + ' of ' + items.length + ' judged correctly. The reasons are shown under each sentence.');
+        checked = true;
+        go.textContent = 'Try again';
+        say(box, right + ' of ' + items.length + ' judged correctly. Each sentence now says why.');
       });
     },
     compare: function (box) {

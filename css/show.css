@@ -228,10 +228,24 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 
 /* ---------- work.html: the status legend and the plain list */
 .status-legend { margin: 1.4rem 0 0; padding: .7rem 0; max-width: 46rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font: 500 .8125rem/1.65 var(--mono); color: var(--ink-2); }
+.list-blurb { color: var(--ink-2); line-height: 1.5; max-width: 40rem; margin: -.4rem 0 1.1rem; }
 .plain-list { list-style: none; padding: 0; margin: 0 0 1rem; border-top: 1px solid var(--ink); }
 .plain-list li { margin: 0; padding: .7rem 0; border-bottom: 1px solid var(--grid); }
 .plain-list a { font-weight: 700; }
-.plain-status { font: 500 .8125rem/1.4 var(--mono); color: var(--mute); white-space: nowrap; margin-left: .3rem; }
+.plain-status { font: 600 .8125rem/1.4 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.prose > .plain-list { max-width: 60rem; }
+.plain-list li { display: grid; gap: .15rem; }
+.pl-meta { display: flex; flex-wrap: wrap; gap: 0 .8rem; font-size: .8125rem; line-height: 1.4; }
+.pl-when { color: var(--mute); font-variant-numeric: tabular-nums; }
+/* The status key: four definitions under the page rule, above the list they explain (two across on phones). */
+.prose > .status-key { max-width: 60rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem 1.5rem; margin: .4rem 0 0; padding: .8rem 0; border-bottom: 1px solid var(--grid); font-size: .875rem; line-height: 1.4; }
+.status-key div { margin: 0; }
+.status-key dt { font-weight: 600; color: var(--ink); }
+.status-key dd { margin: 0; color: var(--ink-2); }
+/* Jump links to the four groups, under the lede. */
+.jump ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: .9rem 0 0; padding: 0; }
+.jump li { margin: 0; }
+.jump a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
 /* ---------- About: ruled rows for the steps, the log, the habits and the checks */
 .about-sec { margin: 0; padding: 1.8rem 0 2rem; border-bottom: 1px solid var(--grid); }
@@ -290,30 +304,41 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
    projects shown by what they do, then the five steps. No label column and no rules between the projects. */
 .lead { padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(4rem, 9vw, 7rem); }
 .lead-in { display: grid; gap: 1.75rem; }
-.lead h1 { font-size: clamp(2.5rem, 1.2rem + 4.4vw, 4.75rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; max-width: 11ch; margin: 0 0 1.1rem; }
+/* The role line runs longer than the old H1, so it is set a size down to stay at three or four lines. */
+.lead h1 { font-size: clamp(2.25rem, 1rem + 3.2vw, 3.75rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; max-width: 15ch; margin: 0 0 1.1rem; }
 .lead-line { font-size: clamp(1.1rem, 1rem + .35vw, 1.25rem); line-height: 1.55; color: var(--ink-2); max-width: 30rem; margin: 0; }
 .lead .btn-row { margin-top: 1.6rem; }
 .lead-media { margin: 0; }
 .lead-frame { position: relative; border: 1px solid var(--ink); background: #FFFFFF; }
 .lead-frame video { display: block; width: 100%; height: auto; }
-/* home.js adds .is-framed: the recording is cropped to its five floors and the live counter (x 280-995, y 152-752 of 1440 x 900) */
+/* home.js adds .is-framed: the recording is cropped to its five floors and the live counter (x 297-985, y 152-729 of 1440 x 900) */
 .lead-frame.is-framed { aspect-ratio: 715 / 600; overflow: hidden; }
-.lead-frame.is-framed video { position: absolute; left: -39.16%; top: -25.33%; width: 201.4%; height: 150%; max-width: none; object-fit: fill; }
+/* Framed on the five floors at 104%, so the "Roles (click to highlight)" chip at the stage's bottom left stays outside. */
+.lead-frame.is-framed video { position: absolute; left: -43.2%; top: -26.35%; width: 209.46%; height: 156%; max-width: none; object-fit: fill; }
 .lead-toggle { position: absolute; right: .75rem; bottom: .75rem; min-height: 44px; min-width: 64px; padding: 0 1rem; border: 0; border-radius: 0; background: #13233D; color: #FFFFFF; font: 600 .875rem/1 var(--sans); cursor: pointer; }
-.lead-toggle:focus-visible { outline: 3px solid #8CCBFA; outline-offset: 2px; }
+/* The toggle sits on the white recording in both modes, so its navy and white are fixed, not tokens. */
+.lead-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .lead-media figcaption { margin-top: .6rem; font-size: .875rem; line-height: 1.45; color: var(--ink-2); }
 
 .plates { display: grid; gap: clamp(4.5rem, 10vw, 8rem); padding-bottom: clamp(4.5rem, 10vw, 8rem); }
 .plate { display: grid; gap: 1.5rem; }
-.plate h2 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3rem); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 .75rem; }
-.plate h2 a { color: var(--ink); text-decoration: none; }
+.plate h2 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3rem); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 .5rem; }
+.plate h2 a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .plate h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
 .plate-line { font-size: 1.125rem; line-height: 1.55; color: var(--ink-2); max-width: 30rem; margin: 0 0 .8rem; }
-.plate-proof { font-size: 1.0625rem; line-height: 1.5; font-weight: 600; color: var(--ink); max-width: 30rem; margin: 0 0 1rem; }
-.plate-meta { margin: 0; }
-.plate-more { margin: 1.2rem 0 0; }
+.plate-proof { font-size: 1.0625rem; line-height: 1.5; font-weight: 600; color: var(--ink); max-width: 30rem; margin: 0; }
+/* The status line closes each project's copy: a 1 px rule, then status, what it means and when, like a run-sheet row. */
+.plate-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; max-width: 30rem; margin: 1.1rem 0 0; padding-top: .7rem; border-top: 1px solid var(--grid); font-size: .875rem; line-height: 1.4; }
+.plate-meaning { color: var(--ink-2); }
+.plate-when { color: var(--mute); margin-left: auto; font-variant-numeric: tabular-nums; }
+.plate-more { margin: .8rem 0 0; }
+.plate-more a, .how-more a { display: inline-flex; align-items: center; min-height: 44px; }
 .plate-media { margin: 0; }
-.plate-media img { display: block; width: 100%; height: auto; border: 1px solid var(--grid); }
+/* One frame for every picture on the home page: the same 1 px ink line as the planner's recording. */
+.plate-media img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+/* A printed piece sits on a mat, so it reads as an object on the table, not a bright slab. */
+.plate-mat { padding: clamp(1rem, 4vw, 2.5rem); background: var(--grid); border: 1px solid var(--ink); }
+.plate-mat img { border: 0; box-shadow: 0 6px 18px rgb(0 0 0 / .28); }
 .plate-try .cx { margin: 0; }
 
 .how { padding: 0; }
@@ -323,4 +348,4 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .how-steps li::before { content: counter(how); display: block; margin-bottom: .25rem; font-size: .8125rem; color: var(--mute); font-variant-numeric: tabular-nums; }
 .how-steps strong { display: block; font-size: 1.3rem; letter-spacing: -.015em; margin-bottom: .2rem; }
 .how-steps span { display: block; color: var(--ink-2); line-height: 1.5; }
-.how-more { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1.6rem 0 0; }
+.how-more { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1.2rem 0 0; }

@@ -27,6 +27,10 @@
 .cx li.is-ok { box-shadow: inset 4px 0 0 #8CCBFA; padding-left: .9rem; }
 .cx li.is-no { box-shadow: inset 4px 0 0 var(--mute); padding-left: .9rem; }
 .cx-why { margin: .5rem 0 0; color: var(--ink-2); line-height: 1.5; }
+/* Spot it, after checking: a verdict in words on every row; the picks drop to an outline so the verdict leads. */
+.cx-verdict { margin: .5rem 0 0; font-weight: 600; color: var(--ink); }
+.cx-spot li.is-ok, .cx-spot li.is-no { box-shadow: none; padding-left: 0; }
+.cx-spot .cx-btn[disabled][aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 .cx-live { margin: .8rem 0 0; font-weight: 600; }
 .cx-live:empty { margin: 0; }
 .cx details { border-top: 1px solid var(--grid); }

@@ -34,6 +34,8 @@ body {
   overflow-wrap: break-word;
 }
 img, svg, video { max-width: 100%; height: auto; }
+::selection { background: var(--gold); color: var(--on-gold); }
+html { scrollbar-color: var(--mute) var(--paper); }
 img, video { display: block; }
 h1, h2, h3, h4 { font-family: var(--head); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .5em; color: var(--ink); }
 h1 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); letter-spacing: -.025em; }
@@ -81,7 +83,7 @@ main:focus { outline: none; }
 .brand svg.mono-mark { width: 36px; height: 36px; flex: none; }
 .brand span { white-space: nowrap; } /* the name stays on one line */
 /* The RN monogram: fixed colours, the same in light and dark. */
-.mono-mark rect { fill: #8CCBFA; }
+.mono-mark rect { fill: var(--gold); }
 .mono-mark text { fill: #0B2440; font: 800 15px/1 var(--sans); letter-spacing: -.5px; }
 .site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 .2rem; }
 .site-nav li { margin: 0; }
@@ -101,7 +103,7 @@ main:focus { outline: none; }
 .theme-toggle .lamp { transform-origin: 22px -4px; }
 .theme-toggle .rope { position: absolute; left: 0; top: 0; z-index: 0; }
 .rope-line { stroke: var(--ink); }
-.rope-bob rect { fill: #8CCBFA; stroke: var(--ink); }
+.rope-bob rect { fill: var(--gold); stroke: var(--ink); }
 .lamp-grab { position: absolute; left: 0; top: 0; z-index: 2; width: 40px; height: 40px; cursor: grab; touch-action: none; }
 .lamp-grab[hidden] { display: none; }
 .is-dragging, .is-dragging .lamp-grab { cursor: grabbing; }

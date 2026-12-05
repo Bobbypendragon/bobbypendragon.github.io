@@ -16,6 +16,10 @@
 .plate { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; column-gap: clamp(2rem, 5vw, 4.5rem); }
 .plate-flip { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
 .plate-flip .plate-copy { order: 2; }
+.plate-wide { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
 .plate-course { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: start; }
 .how-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 1.5rem; }
 .how-steps li { border-top: 2px solid var(--ink); }
+/* Work: the status and when in a right-hand column, so they can be scanned down the page. */
+.plain-list li { grid-template-columns: minmax(0, 1fr) 17rem; column-gap: 2rem; align-items: baseline; }
+.pl-meta { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0 .8rem; }
