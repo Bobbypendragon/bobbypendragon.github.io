@@ -50,6 +50,8 @@ html { scroll-padding-top: 4.2rem; }
 .stage-stats, .stage-line { margin-bottom: .9rem; }
 /* Buttons share the row, so each is an easy thumb target */
 .sig .btn-row > a, .hire-buttons li, .hire-buttons a, .cx-lesson .btn-row > a { flex: 1 1 8rem; }
+.hire-buttons li { flex-basis: 6rem; }
+.hire-buttons a { white-space: nowrap; padding-left: .5rem; padding-right: .5rem; }
 .hire-buttons li { display: flex; }
 .vet-list { font-size: .95rem; }
 

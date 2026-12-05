@@ -120,8 +120,12 @@ main:focus { outline: none; }
 .site-footer p { margin: 0; }
 .site-footer a:not(.btn-stage) { color: var(--ink); }   /* the primary button keeps its navy text on sky in both modes */
 .footer-contact { padding: .4rem 0 1.4rem; border-bottom: 1px solid var(--grid); }
-.footer-contact h2 { font-size: 1.75rem; margin: 0 0 .3rem; }
+.footer-contact h2 { font-size: 1.75rem; margin: 0 0 .9rem; }
 .site-footer .footer-contact-text { margin: 0 0 1rem; }
+.cv-contact { margin: .9rem 0 0; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); max-width: 44rem; }
+.cv-contact a { display: inline-block; min-height: 44px; line-height: 44px; }
+.cv h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; align-items: baseline; margin-top: 1.6rem; }
+.cv-when { font: 500 .9375rem/1.4 var(--sans); color: var(--mute); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .footer-sign { color: var(--ink-2); }
 .wordmark { font: 600 1rem/1.4 var(--mono); color: var(--ink); margin-right: .6rem; }
 

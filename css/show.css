@@ -267,6 +267,7 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .habit-cards h3 { font-size: 1.05rem; line-height: 1.4; margin: 0 0 .3rem; }
 .habit-cards p { margin: 0; color: var(--ink-2); max-width: var(--measure); }
 .habit-cards .see-it { margin-top: .5rem; font-size: .9375rem; color: var(--ink); }
+.habit-cards .see-it a { display: inline-flex; align-items: center; min-height: 44px; }
 .vet-list { list-style: none; counter-reset: check; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0 2rem; max-width: 60rem; border-top: 1px solid var(--ink); }
 .vet-list li { counter-increment: check; margin: 0; padding: .65rem 0 .65rem 2.2rem; border-bottom: 1px solid var(--grid); position: relative; line-height: 1.6rem; }
 .vet-list li::before { content: counter(check) / ""; position: absolute; left: 0; top: .65rem; font: 600 .875rem/1.6rem var(--mono); color: var(--mute); }
@@ -340,6 +341,15 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 .plate-mat { padding: clamp(1rem, 4vw, 2.5rem); background: var(--grid); border: 1px solid var(--ink); }
 .plate-mat img { border: 0; box-shadow: 0 6px 18px rgb(0 0 0 / .28); }
 .plate-try .cx { margin: 0; }
+/* The lecture series as a printed run: year, topic, the last one marked with a heavier rule and a bigger year. */
+.series-run { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); max-width: 40rem; }
+.series-run li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 1rem; align-items: baseline; margin: 0; padding: .8rem 0; border-bottom: 1px solid var(--grid); font-size: 1.0625rem; line-height: 1.4; color: var(--ink-2); }
+.sr-year { font: 700 1.25rem/1.2 var(--head); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.series-run li.is-final { padding: 1.1rem 0 1rem; border-bottom: 2px solid var(--ink); color: var(--ink); font-weight: 600; }
+.series-run li.is-final .sr-year { font-size: 1.75rem; }
+.plate-run figcaption { margin: .7rem 0 0; font-size: .875rem; line-height: 1.4; color: var(--mute); }
+.pn-body .series-run { margin: 1rem 0 1.6rem; }
+.series-hero .series-run { max-width: 48rem; border-top: 0; }
 
 .how { padding: 0; }
 .how h2 { margin: 0 0 1.6rem; }
