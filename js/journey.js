@@ -49,7 +49,7 @@ const VIEWS = {
 	'hoyts': { target: [ 15.0, 4.6, 2.8 ], scale: 15, pin: [ 15.3, 5.5, 5.4 ], label: 'Hoyts' },
 	'toronto': { target: [ 1.0, 3.4, 4.0 ], scale: 57, landmarks: [ [ [ - 15.4, 13.5, 4.9 ], 'Flatiron' ], [ [ 3.6, 14.4, 3.9 ], 'St Lawrence Market' ], [ [ 16.0, 8.4, 15.6 ], 'CN Tower' ] ] },
 	'george-brown': { target: [ - 13.4, 4.2, 1.8 ], scale: 15, pin: [ - 13.6, 3.7, 4.7 ], label: 'George Brown College' },
-	'the-office': { target: [ - 4.2, 4.6, 1.2 ], scale: 12.5, pin: [ - 4.2, 6.5, 4.1 ], label: 'The office' },
+	'the-office': { target: [ - 4.2, 4.6, 1.2 ], scale: 12.5, pin: [ - 4.2, 6.5, 4.1 ], label: 'ISTEP' },
 	'lecture': { target: [ 4.5, 5.6, 1.2 ], scale: 12.5, pin: [ 4.5, 2.6, 3.4 ], label: 'The lecture' },
 	'rotman': { target: [ 12.0, 4.8, 2.4 ], scale: 13, pin: [ 12.0, 4.4, 5.3 ], label: 'Rotman' },
 	'next': { target: [ 4.5, 3.6, 7.0 ], scale: 62 },

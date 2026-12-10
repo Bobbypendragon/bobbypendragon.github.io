@@ -196,6 +196,15 @@ body.page-line {
 }
 .card p { margin: 0; font-size: 1rem; line-height: 1.55; }
 .card p + p { margin-top: .6rem; }
+.card .card-fact {
+  margin-top: .85rem;
+  padding-top: .7rem;
+  border-top: 1px solid var(--grid);
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.card .card-fact strong { color: var(--ink); font-weight: 700; }
 .card .card-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .card .card-links a { font-size: .9375rem; }
 
