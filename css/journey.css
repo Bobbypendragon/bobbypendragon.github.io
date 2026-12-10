@@ -64,7 +64,9 @@ body.page-line {
 .still { object-fit: contain; object-position: 50% 30%; }
 .scene { display: block; opacity: 0; transition: opacity .6s ease; }
 .has-3d .scene { opacity: 1; }
-.has-3d .still, .has-3d .loading { display: none; }
+/* The still stays under the canvas (which is opaque once faded in): the fade can stall while the first frames are
+   prepared, and the picture keeps the board on screen meanwhile. */
+.has-3d .loading { display: none; }
 .has-3d.is-fetching .loading { display: block; } /* a later station on its way */
 
 .loading {

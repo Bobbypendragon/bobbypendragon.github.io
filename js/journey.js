@@ -314,7 +314,7 @@ async function start() {
 		if ( fetching || ! pending.length ) return;
 		const p = scrollPosition();
 		const reached = pending.filter( ( n ) => p >= startOf( n ) - 4 ).sort( ( a, b ) => startOf( b ) - startOf( a ) );
-		const name = reached[ 0 ] || ( smallLight ? null : pending[ 0 ] );
+		const name = reached[ 0 ] || ( smallLight || ! headStart ? null : pending[ 0 ] );
 		if ( ! name ) return;
 		pending.splice( pending.indexOf( name ), 1 );
 		fetching = true;
@@ -329,6 +329,12 @@ async function start() {
 			loadNear();
 		} );
 	}
+	// Unpacking a station runs on the main thread, so the head start waits until the first board has faded in.
+	let headStart = false;
+	setTimeout( () => {
+		headStart = true;
+		loadNear();
+	}, 3000 );
 	loadNear();
 
 	window.addEventListener( 'scroll', () => {
