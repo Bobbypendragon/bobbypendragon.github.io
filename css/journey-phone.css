@@ -1,0 +1,2 @@
+/* The line on phones (below 37.5em): only the current stop's pin, so labels never pile up on the small overview. */
+.pin:not(.is-active) { display: none; }

@@ -1,0 +1,7 @@
+/* The line, below 60em (journey.css is first): one row of dots on the line map; only the current stop is named
+   (the others keep their names for screen readers). */
+.line-map a { position: relative; }
+.line-map a:not([aria-current]) .name {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.line-map [aria-current] .name { white-space: nowrap; }

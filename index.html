@@ -39,32 +39,175 @@
 <script src="js/site.js" defer></script>
 <script src="js/lamp.js" defer></script>
 <script src="js/show.js" defer></script>
-<link rel="stylesheet" href="css/course.css">
-<script src="js/course.js" defer></script>
-<script src="js/home.js" defer></script>
+<link rel="stylesheet" href="css/journey.css?v=a6abc631">
+<link rel="stylesheet" href="css/journey-wide.css?v=a6abc631" media="(min-width: 60em)">
+<link rel="stylesheet" href="css/journey-narrow.css?v=a6abc631" media="(max-width: 59.99em)">
+<link rel="stylesheet" href="css/journey-phone.css?v=a6abc631" media="(max-width: 37.5em)">
+<link rel="stylesheet" href="css/journey-motion.css" media="(prefers-reduced-motion: no-preference)">
+<script src="js/vendor/three/draco_decoder.js" defer></script>
+<script type="module" src="js/journey.js?v=4e89d27a"></script>
 </head>
-<body class="show page-home">
+<body class="show page-line">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header show-header">
 <div class="wrap">
 <a class="brand" href="index.html"><svg class="mono-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32"/><text x="16" y="21.4" text-anchor="middle">RN</text></svg><span>Robert Nguyen</span></a>
 <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="work.html">Work</a></li><li><a href="about.html">About</a></li><li><a href="#contact">Contact</a></li></ul></nav>
-<button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="lamp" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="lamp-wire" d="M22 -4V8"/><path class="lamp-rays" d="M8 33l-4 4M22 38v4M15 36l-2 4"/><circle class="lamp-bulb" cx="22" cy="26" r="7"/><path class="lamp-shade" d="M18 8h8l9 16H9z"/></svg><svg class="rope" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="rope-line" d="M31 24V76"/><g class="rope-bob" transform="translate(31 76)"><rect x="-5" y="-1" width="10" height="15" rx="5"/></g></svg><span class="lamp-grab" aria-hidden="true"></span></button>
+<nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="index.html" aria-current="page">Journey</a></li><li><a href="work.html">Projects</a></li><li><a href="cv.html">CV &amp; contact</a></li></ul></nav>
+<button class="weather" type="button" aria-pressed="false" hidden>Rain</button><button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="lamp" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="lamp-wire" d="M22 -4V8"/><path class="lamp-rays" d="M8 33l-4 4M22 38v4M15 36l-2 4"/><circle class="lamp-bulb" cx="22" cy="26" r="7"/><path class="lamp-shade" d="M18 8h8l9 16H9z"/></svg><svg class="rope" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="rope-line" d="M31 24V76"/><g class="rope-bob" transform="translate(31 76)"><rect x="-5" y="-1" width="10" height="15" rx="5"/></g></svg><span class="lamp-grab" aria-hidden="true"></span></button>
 </div>
 </header>
+<div class="stage" aria-hidden="true">
+  <img class="still" src="img/singapore-still.webp" alt="The Singapore board at dusk: Toa Payoh flats, the Tiong Bahru hawker centre, Raffles Institution and Orchard Road, with the Merlion and Marina Bay Sands behind." width="1600" height="1000">
+  <canvas class="scene"></canvas>
+  <div class="pins"></div>
+  <p class="loading">Loading Singapore</p>
+</div>
+<nav class="line-map" aria-label="Stops on the line">
+  <ol>
+    <li class="head" data-station="singapore"><a href="#singapore"><span class="dot"></span><span class="name">Singapore</span></a></li>
+    <li data-station="singapore"><a href="#toa-payoh"><span class="dot"></span><span class="name">Toa Payoh</span></a></li>
+    <li data-station="singapore"><a href="#tiong-bahru"><span class="dot"></span><span class="name">Tiong Bahru</span></a></li>
+    <li data-station="singapore"><a href="#raffles"><span class="dot"></span><span class="name">Raffles</span></a></li>
+    <li data-station="singapore"><a href="#orchard-road"><span class="dot"></span><span class="name">Orchard Road</span></a></li>
+    <li class="head" data-station="sydney"><a href="#sydney"><span class="dot"></span><span class="name">Sydney</span></a></li>
+    <li data-station="sydney"><a href="#macquarie"><span class="dot"></span><span class="name">Macquarie</span></a></li>
+    <li data-station="sydney"><a href="#chatswood"><span class="dot"></span><span class="name">Chatswood</span></a></li>
+    <li data-station="sydney"><a href="#bornga"><span class="dot"></span><span class="name">Bornga</span></a></li>
+    <li data-station="sydney"><a href="#doppeltime"><span class="dot"></span><span class="name">Doppeltime</span></a></li>
+    <li data-station="sydney"><a href="#sydney-tower"><span class="dot"></span><span class="name">Sydney Tower</span></a></li>
+    <li data-station="sydney"><a href="#hoyts"><span class="dot"></span><span class="name">Hoyts</span></a></li>
+    <li class="head" data-station="toronto"><a href="#toronto"><span class="dot"></span><span class="name">Toronto</span></a></li>
+    <li data-station="toronto"><a href="#george-brown"><span class="dot"></span><span class="name">George Brown</span></a></li>
+    <li data-station="toronto"><a href="#the-office"><span class="dot"></span><span class="name">The office</span></a></li>
+    <li data-station="toronto"><a href="#lecture"><span class="dot"></span><span class="name">The lecture</span></a></li>
+    <li data-station="toronto"><a href="#rotman"><span class="dot"></span><span class="name">Rotman</span></a></li>
+  </ol>
+</nav>
 <main id="main" tabindex="-1">
-<section class="lead" aria-labelledby="lead-h"><div class="wrap lead-in"><div class="lead-copy"><h1 id="lead-h">I run events and build the AI tools behind them.</h1><p class="lead-line">This one replays every move of a 200-person, five-floor event, finds the bottlenecks and suggests fixes it has already tested. My team uses it.</p><p class="lead-facts">I&#x27;ve planned and run 20+ events for 50 to 200+ guests, including donor events.</p><p class="btn-row"><a class="btn-stage" href="projects/event-planner.html">See how it was built</a><a class="btn-line" href="cv.html">My CV</a></p></div><figure class="lead-media vt-event-planner"><div class="lead-frame"><video class="lead-video" controls preload="none" playsinline muted loop poster="media/event-planner/demo/simulation-frame-15s-poster1440.webp" width="1440" height="900" aria-describedby="lead-cap"><source src="assets/event-planner/demo/simulation.mp4" type="video/mp4"><p>This browser can't play the video. <a href="assets/event-planner/demo/simulation.mp4">Download the MP4</a> (2.4 MB).</p></video></div><figcaption id="lead-cap">The design competition planner, replaying Demo Hall: a fictional building, event and names. Recorded; no sound.</figcaption></figure></div></section><div class="wrap plates"><article class="plate plate-tall" aria-labelledby="plate-virtual-office"><div class="plate-copy"><h2 id="plate-virtual-office"><a href="projects/virtual-office.html">Virtual Office</a></h2><p class="plate-line">A Claude plugin of 16 plain-language skills that turns a university office&#x27;s repetitive admin into checked first drafts.</p><p class="plate-proof">It has U of T&#x27;s data rules built in and a team of cartoon cats as its front door.</p><p class="plate-meta"><span class="status status-in-use"><span class="status-dot" aria-hidden="true"></span>In use</span><span class="plate-meaning">people use it now</span><span class="plate-when">Sept to Nov 2026</span></p></div><figure class="plate-media vt-virtual-office"><picture><source media="(max-width: 600px)" srcset="media/virtual-office/ask-the-office-live-portfolio-plate-m760-c13-26-62-60.webp" width="621" height="612"><img src="media/virtual-office/ask-the-office-live-portfolio-plate1280-c9-4-91-72.webp" srcset="media/virtual-office/ask-the-office-live-portfolio-plate640-c9-4-91-72.webp 640w, media/virtual-office/ask-the-office-live-portfolio-plate1280-c9-4-91-72.webp 1049w" sizes="(max-width: 899px) 100vw, 520px" alt="Ask the Office: a search box asking what it can take off your plate, above a building of cat coworkers, each in a room labelled with a task." width="1049" height="1233" loading="lazy" decoding="async"></picture></figure></article><div class="trio"><article class="plate plate-small" aria-labelledby="plate-event-operations"><div class="plate-copy"><h2 id="plate-event-operations"><a href="projects/event-operations.html">Event operations</a></h2><p class="plate-line">Catering for a three-day workshop: 210 meals for 35 guests, and every invoice checked against the plan before the day.</p><p class="plate-proof">7 issues flagged before the guests arrived, including a lunch set to arrive 4 hours early.</p><p class="plate-meta"><span class="status">Delivered</span><span class="plate-meaning">done for a real event</span><span class="plate-when">Sept to Oct 2026</span></p></div><figure class="plate-media vt-event-operations plate-mat"><picture><img src="media/virtual-office/tent-cards/pages/1-plain-set-p1-plate1280-c8-26-92-49.webp" srcset="media/virtual-office/tent-cards/pages/1-plain-set-p1-plate640-c8-26-92-49.webp 640w, media/virtual-office/tent-cards/pages/1-plain-set-p1-plate1280-c8-26-92-49.webp 1029w" sizes="(max-width: 1079px) 100vw, 400px" alt="A printed food tent card: Brooklyn Pepperoni, with a red Contains Meat label." width="1029" height="361" loading="lazy" decoding="async"></picture></figure></article><article class="plate plate-small" aria-labelledby="plate-fred-kan-lecture"><div class="plate-copy"><h2 id="plate-fred-kan-lecture"><a href="projects/fred-kan-lecture.html">The final Fred Kan Lecture</a></h2><p class="plate-line">The fifth and last lecture in a series on engineering ethics: an evening donor event I helped plan from start to end.</p><p class="plate-proof">I looked after the venue, catering, AV and the speaker&#x27;s arrangements.</p><p class="plate-meta"><span class="status">Delivered</span><span class="plate-meaning">done for a real event</span><span class="plate-when">March 2026</span></p></div><figure class="plate-media plate-run vt-fred-kan-lecture"><ol class="series-run">
-<li><span class="sr-year">2020</span><span class="sr-topic">How to teach engineers ethical decision-making</span></li>
-<li><span class="sr-year">2022</span><span class="sr-topic">Ethics and the future of automated mobility</span></li>
-<li><span class="sr-year">2023</span><span class="sr-topic">Audits and accountability in the age of AI</span></li>
-<li><span class="sr-year">2024</span><span class="sr-topic">Our shared infrastructure</span></li>
-<li class="is-final"><span class="sr-year">2026</span><span class="sr-topic">What inspires ethical research: the final lecture</span></li>
-</ol><figcaption>The five lectures in the series, by year and topic.</figcaption></figure></article><article class="plate plate-small" aria-labelledby="plate-claude-literacy"><div class="plate-copy"><h2 id="plate-claude-literacy"><a href="projects/claude-literacy.html">Claude Literacy</a></h2><p class="plate-line">A browser course that teaches university staff to use Claude well and safely, starting with a 40-minute path called Start here.</p><p class="plate-meta"><span class="status">Built</span><span class="plate-meaning">finished, not yet in daily use</span><span class="plate-when">Nov 2026</span></p><p class="plate-more"><a href="course/index.html">Take the six-lesson course</a></p></div><div class="plate-try"><section class="cx cx-spot" data-cx="spot"><p class="cx-tag">Spot it</p><h3 class="cx-q">You gave Claude only this: workshop on May 6 at 1 p.m., lunch provided. Select every sentence that needs checking because you did not supply it.</h3><p class="cx-k">Illustrative reply:</p><ul><li data-ok="0"><span class="cx-item">The workshop is on May 6 at 1 p.m.</span><p class="cx-why">Fine: it matches what was given.</p></li><li data-ok="1"><span class="cx-item">Doors open at 12:30 p.m.</span><p class="cx-why">A new time that you never gave.</p></li><li data-ok="0"><span class="cx-item">Lunch is provided.</span><p class="cx-why">Fine: it matches what was given.</p></li><li data-ok="1"><span class="cx-item">Vegetarian and halal options are available.</span><p class="cx-why">A promise about food that you never made.</p></li></ul><p class="cx-live" aria-live="polite"></p></section></div></article></div></div><section class="how" aria-labelledby="how-h"><div class="wrap how-line"><p><strong id="how-h">How I work with Claude:</strong> I brief Claude and approve its plan, the work is checked with tests and screenshots, and I make the final call.</p><p class="how-more"><a href="about.html#how-i-work">The five steps</a><a href="work.html">All 10 projects</a></p></div></section>
+  <section class="stop stop-hello" id="hello" data-station="singapore">
+    <div class="card">
+      <h1>Hi, I'm Robert.</h1>
+      <p class="card-lede">I run events and build the AI tools behind them, inside a university engineering department in Toronto.</p>
+      <p>This is the line I took to get here. Scroll to ride it from Singapore, through Sydney, to Toronto.</p>
+      <p class="card-links"><a class="btn-stage" href="work.html">See my projects</a> <a class="btn-line" href="cv.html">CV and contact</a></p>
+    </div>
+  </section>
+  <section class="stop" id="singapore" data-station="singapore">
+    <div class="card">
+      <h2>Singapore</h2>
+      <p>This is where my journey begins.</p>
+    </div>
+  </section>
+  <section class="stop" id="toa-payoh" data-station="singapore">
+    <div class="card">
+      <h2>Toa Payoh</h2>
+      <p>Home was in Toa Payoh.</p>
+    </div>
+  </section>
+  <section class="stop" id="tiong-bahru" data-station="singapore">
+    <div class="card">
+      <h2>Tiong Bahru</h2>
+      <p>My favourite hawker centre.</p>
+    </div>
+  </section>
+  <section class="stop" id="raffles" data-station="singapore">
+    <div class="card">
+      <h2>Raffles Institution</h2>
+      <p>Where I went to school. So many memories.</p>
+    </div>
+  </section>
+  <section class="stop" id="orchard-road" data-station="singapore">
+    <div class="card">
+      <h2>Orchard Road</h2>
+      <p>We hung out at Far East Plaza and caught movies at Cineleisure.</p>
+    </div>
+  </section>
+  <section class="stop" id="sydney" data-station="sydney">
+    <div class="card">
+      <h2>Sydney</h2>
+      <p>Next stop, Sydney. I came for university and stayed on to work.</p>
+    </div>
+  </section>
+  <section class="stop" id="macquarie" data-station="sydney">
+    <div class="card">
+      <h2>Macquarie University</h2>
+      <p>I studied for a Bachelor of Commerce in commercial law, and in 2011 my own uni hired me to advise and enrol new students each term. The job grew into leading a small recruitment team across Southeast Asia: about 2,000 students a semester at the peak, mostly from Vietnam.</p>
+    </div>
+  </section>
+  <section class="stop" id="chatswood" data-station="sydney">
+    <div class="card">
+      <h2>Chatswood</h2>
+      <p>Home was an apartment in Chatswood.</p>
+    </div>
+  </section>
+  <section class="stop" id="bornga" data-station="sydney">
+    <div class="card">
+      <h2>Bornga</h2>
+      <p>My favourite place to eat. Korean barbecue, grilled right at the table.</p>
+    </div>
+  </section>
+  <section class="stop" id="doppeltime" data-station="sydney">
+    <div class="card">
+      <h2>Doppeltime</h2>
+      <p>I led the marketing team for a social media app. The work was challenging but fun, and I usually got home around 7 or 8 at night.</p>
+    </div>
+  </section>
+  <section class="stop" id="sydney-tower" data-station="sydney">
+    <div class="card">
+      <h2>Sydney Tower</h2>
+      <p>The golden top of Sydney Tower, standing over the city centre.</p>
+    </div>
+  </section>
+  <section class="stop" id="hoyts" data-station="sydney">
+    <div class="card">
+      <h2>Hoyts</h2>
+      <p>My favourite place to hang out: the movies at Hoyts.</p>
+    </div>
+  </section>
+  <section class="stop" id="toronto" data-station="toronto">
+    <div class="card">
+      <h2>Toronto</h2>
+      <p>Last stop, Toronto. I came up through the work itself, and today I also train the people who use the tools I build.</p>
+    </div>
+  </section>
+  <section class="stop" id="george-brown" data-station="toronto">
+    <div class="card">
+      <h2>George Brown College</h2>
+      <p>I coached students on their careers and ran workshops, and made event sign-up 20% faster. Then I supported students with accessibility and counselling.</p>
+    </div>
+  </section>
+  <section class="stop" id="the-office" data-station="toronto">
+    <div class="card">
+      <h2>The office</h2>
+      <p>I plan and run events for 50 to 200+ guests, and I build the AI tools my office plans them with.</p>
+      <p class="card-links"><a class="btn-stage" href="projects/event-planner.html">The event planner</a> <a class="btn-line" href="projects/virtual-office.html">Virtual Office</a></p>
+    </div>
+  </section>
+  <section class="stop" id="lecture" data-station="toronto">
+    <div class="card">
+      <h2>The final Fred Kan lecture</h2>
+      <p>The last lecture in the series, March 2026. I helped plan it from start to end: the venue, catering, AV and the speaker's arrangements.</p>
+      <p class="card-links"><a class="btn-stage" href="projects/fred-kan-lecture.html">Read how it came together</a></p>
+    </div>
+  </section>
+  <section class="stop" id="rotman" data-station="toronto">
+    <div class="card">
+      <h2>Rotman</h2>
+      <p>MBA Essentials, a micro-credential from the Rotman School of Management, finished in August 2026.</p>
+    </div>
+  </section>
+  <section class="stop stop-end" id="next" data-station="toronto">
+    <div class="card">
+      <h2>That's the journey so far</h2>
+      <p>Singapore, Sydney, Toronto. The rest is in my projects.</p>
+      <p class="card-links"><a class="btn-stage" href="work.html">See my projects</a> <a class="btn-line" href="cv.html">CV and contact</a></p>
+    </div>
+  </section>
 </main>
 <footer class="site-footer stage-footer">
 <div class="wrap">
-<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="cv.html">My CV</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
+<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="cv.html">CV and contact</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
 <p class="footer-sign"><span class="wordmark">Robert Nguyen</span> Events and AI tools, Toronto</p>
 <p>A personal portfolio, not an official University of Toronto site. Marks in work samples belong to their owners. No cookies or tracking. <a href="credits.html">Credits and trademarks</a>.</p>
 </div>

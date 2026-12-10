@@ -129,6 +129,8 @@ main:focus { outline: none; }
 .site-footer .footer-contact-text { margin: 0 0 1rem; }
 .cv-contact { margin: .9rem 0 0; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); max-width: 44rem; }
 .cv-contact a { display: inline-block; min-height: 44px; line-height: 44px; }
+.cv-reach { margin: 1.4rem 0 .4rem; }   /* CV and contact: Email me and LinkedIn under the lede */
+.cv-note { margin: 0; font-size: .875rem; color: var(--ink-2); }
 .cv h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; align-items: baseline; margin-top: 1.6rem; }
 .cv-when { font: 700 .9375rem/1.4 var(--head); color: var(--stamp); font-variant-numeric: tabular-nums; letter-spacing: -.005em; }
 .footer-sign { color: var(--ink-2); }

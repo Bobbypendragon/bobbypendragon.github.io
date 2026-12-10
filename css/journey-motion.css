@@ -1,0 +1,3 @@
+/* Only when the visitor has not asked for less motion. */
+
+html { scroll-behavior: smooth; }

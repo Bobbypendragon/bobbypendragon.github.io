@@ -1,0 +1,377 @@
+// The line: scroll moves an orthographic camera from stop to stop over a baked 3D station.
+// No fetch, no workers, no WebAssembly, no HTML strings: it runs under the site's strict CSP.
+// The model arrives as a JS module (base64 of a Draco .glb); the lightmap loads as an image.
+
+import {
+	BoxGeometry, Color, InstancedMesh, Matrix4, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
+	TextureLoader, Vector2, Vector3, WebGLRenderer,
+} from './vendor/three/three.module.js';
+import { GLTFLoader } from './vendor/three/GLTFLoader.js';
+import { MainThreadDracoLoader } from './draco-main.js';
+import { createLife } from './life.js';
+import { createWeather } from './weather.js';
+import { createPost, markGlow } from './post.js';
+import { applySurface, initSurfaces, surfaceOf } from './surfaces.js';
+
+const root = document.documentElement;
+const canvas = document.querySelector( '.scene' );
+const pinLayer = document.querySelector( '.pins' );
+const sections = [ ...document.querySelectorAll( '.stop' ) ];
+const navLinks = [ ...document.querySelectorAll( '.line-map a' ) ];
+const navItems = [ ...document.querySelectorAll( '.line-map li' ) ];
+const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+const rainButton = document.querySelector( '.weather' );
+// Phones, small windows and data saver get the 2048 px light map (under half the bytes) and load each later station
+// only as the ride nears it; the 4096 px map is only worth it on a big screen, where its detail shows.
+const smallLight = window.matchMedia( '(max-width: 900px), (max-height: 600px)' ).matches || navigator.connection?.saveData === true;
+
+// Blender works in z-up metres; three.js is y-up. (x, y, z) in Blender is (x, z, -y) here.
+const fromBlender = ( [ x, y, z ] ) => new Vector3( x, z, - y );
+
+// The stations stand side by side along x, each board built around its own centre; between them, the line.
+const BOARDS = { singapore: 0, sydney: 64, toronto: 128 };
+
+// One view per section, in the same order as the page. target and pin are Blender coordinates on that section's
+// board; scale is how many metres of the scene fit across a landscape screen.
+const VIEWS = {
+	'singapore': { target: [ 1.2, 3.0, 3.6 ], scale: 56, landmarks: [ [ [ - 6.2, 12.3, 2.3 ], 'Merlion' ], [ [ 4.4, 14.6, 8.4 ], 'Marina Bay' ] ] },
+	'toa-payoh': { target: [ - 12.0, 3.2, 5.2 ], scale: 19, pin: [ - 12.5, 6.6, 9.6 ], label: 'Toa Payoh' },
+	'tiong-bahru': { target: [ - 2.4, 3.4, 1.4 ], scale: 11.5, pin: [ - 2.5, 5.3, 4.5 ], label: 'Tiong Bahru' },
+	'raffles': { target: [ 6.2, 5.4, 2.4 ], scale: 14, pin: [ 5.8, 8.3, 4.6 ], label: 'Raffles' },
+	'orchard-road': { target: [ 15.0, 4.2, 3.4 ], scale: 15.5, pin: [ 16.1, 6.4, 8.9 ], label: 'Orchard Road' },
+	'sydney': { target: [ 1.0, 3.4, 4.0 ], scale: 57, landmarks: [ [ [ 16.2, 13.6, 3.0 ], 'Opera House' ], [ [ 0.4, 13.55, 4.7 ], 'Queen Victoria Building' ] ] },
+	'macquarie': { target: [ - 12.4, 4.4, 1.8 ], scale: 16, pin: [ - 12.9, 7.8, 4.0 ], label: 'Macquarie University' },
+	'chatswood': { target: [ - 4.0, 4.8, 4.4 ], scale: 17, pin: [ - 4.6, 7.7, 10.9 ], label: 'Chatswood' },
+	'bornga': { target: [ 1.5, 3.9, 1.5 ], scale: 12.5, pin: [ 2.2, 2.7, 4.0 ], label: 'Bornga' },
+	'doppeltime': { target: [ 6.0, 7.6, 5.6 ], scale: 12, pin: [ 5.9, 8.5, 9.0 ], label: 'Doppeltime' },
+	'sydney-tower': { target: [ 8.8, 6.0, 8.0 ], scale: 22, pin: [ 9.0, 7.8, 17.0 ], label: 'Sydney Tower' },
+	'hoyts': { target: [ 15.0, 4.6, 2.8 ], scale: 15, pin: [ 15.3, 5.5, 5.4 ], label: 'Hoyts' },
+	'toronto': { target: [ 1.0, 3.4, 4.0 ], scale: 57, landmarks: [ [ [ - 15.4, 13.5, 4.9 ], 'Flatiron' ], [ [ 3.6, 14.4, 3.9 ], 'St Lawrence Market' ], [ [ 16.0, 8.4, 15.6 ], 'CN Tower' ] ] },
+	'george-brown': { target: [ - 13.4, 4.2, 1.8 ], scale: 15, pin: [ - 13.6, 3.7, 4.7 ], label: 'George Brown College' },
+	'the-office': { target: [ - 4.2, 4.6, 1.2 ], scale: 12.5, pin: [ - 4.2, 6.5, 4.1 ], label: 'The office' },
+	'lecture': { target: [ 4.5, 5.6, 1.2 ], scale: 12.5, pin: [ 4.5, 2.6, 3.4 ], label: 'The lecture' },
+	'rotman': { target: [ 12.0, 4.8, 2.4 ], scale: 13, pin: [ 12.0, 4.4, 5.3 ], label: 'Rotman' },
+	'next': { target: [ 4.5, 3.6, 7.0 ], scale: 62 },
+};
+const shift = ( p, x ) => p && [ p[ 0 ] + x, p[ 1 ], p[ 2 ] ];
+const views = sections.map( ( s ) => {
+	const v = VIEWS[ s.id ] || VIEWS.singapore;
+	const x = BOARDS[ s.dataset.station ] || 0;
+	return { ...v, target: shift( v.target, x ), pin: shift( v.pin, x ), landmarks: ( v.landmarks || [] ).map( ( [ p, l ] ) => [ shift( p, x ), l ] ) };
+} );
+
+// The camera looks down from the front right, as in the Blender renders (tilt 58°, turn 32°).
+const tilt = 58 * Math.PI / 180;
+const turn = 32 * Math.PI / 180;
+const back = fromBlender( [ Math.sin( turn ) * Math.sin( tilt ), - Math.cos( turn ) * Math.sin( tilt ), Math.cos( tilt ) ] );
+
+let renderer;
+try {
+	// No antialias on the canvas itself: post.js draws the board multisampled, then adds the glow and the grade.
+	renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
+} catch ( e ) {
+	root.classList.add( 'no-3d' );
+}
+
+if ( renderer ) start().catch( ( e ) => {
+	console.error( e );
+	root.classList.add( 'no-3d' );
+} );
+
+async function start() {
+
+	renderer.outputColorSpace = SRGBColorSpace;
+	renderer.setClearColor( new Color( '#8C8AA3' ), 1 ); // until the sky (weather.js) is up
+
+	const scene = new Scene();
+	const camera = new OrthographicCamera( - 1, 1, 1, - 1, 0.1, 400 );
+
+	renderer.localClippingEnabled = true; // the train and cars vanish at the edges of the board
+	const post = createPost( renderer );
+	initSurfaces( renderer );
+	const deviceSize = new Vector2();
+	const lives = [];
+
+	// Load a station's board, put it in its place along the line, and bring it to life.
+	async function addBoard( name ) {
+		const mod = await import( `../models/${ name }.model.js` );
+		const [ model, lightMap ] = await Promise.all( [ loadModel( mod ), loadLightMap( mod ) ] );
+		lightMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+		const tintable = [];
+		model.scene.traverse( ( o ) => {
+			if ( ! o.isMesh ) return;
+			const mesh = o.name || o.parent.name;
+			if ( mesh.startsWith( 'mv_' ) ) return; // movers: life.js gives them their materials
+			if ( mesh.endsWith( '-glow' ) ) {
+				o.material = new MeshBasicMaterial( { vertexColors: true, color: new Color( 1.5, 1.5, 1.5 ) } );
+				markGlow( o.material );
+			} else if ( mesh.includes( '-detail' ) ) {
+				o.material = new MeshBasicMaterial( { vertexColors: true } );
+				tintable.push( o.material );
+			} else {
+				// MeshBasicMaterial divides the light map by pi; the bake's intensity is for a plain multiply.
+				o.material = new MeshBasicMaterial( { vertexColors: true, lightMap, lightMapIntensity: lightMap.userData.intensity * Math.PI } );
+				tintable.push( o.material );
+			}
+			const kind = surfaceOf( mesh );
+			if ( kind ) applySurface( o.material, kind );
+		} );
+		const offset = new Vector3( BOARDS[ name ], 0, 0 );
+		model.scene.position.copy( offset );
+		scene.add( model.scene );
+		model.scene.updateMatrixWorld( true );
+		const life = createLife( model, mod.meta.movers || {}, scene, offset );
+		for ( const [ name, info ] of Object.entries( mod.meta.movers || {} ) ) { // lamps that switch: traffic lights, bulbs
+			if ( info.kind !== 'blink' && info.kind !== 'signal' ) continue;
+			const node = model.scene.getObjectByName( 'mv_' + name );
+			if ( node?.material ) markGlow( node.material );
+		}
+		lives.push( life );
+		return { tintable: [ ...tintable, ...life.tintable ], puddles: life.puddles, x: offset.x };
+	}
+
+	const first = await addBoard( 'singapore' );
+	const weather = createWeather( scene, { tintable: first.tintable, puddles: first.puddles, boards: [ first.x ] } );
+	addLine( scene );
+
+	// ---- pins over each place (decorative: the same names are in the cards and the stop list)
+	const pins = [];
+	sections.forEach( ( s, i ) => {
+		const v = views[ i ];
+		const marks = v.pin ? [ [ v.pin, v.label ] ] : v.landmarks; // a stop's own pin, or a station's landmarks
+		for ( const [ at, label ] of marks ) {
+			const el = document.createElement( 'span' );
+			el.className = 'pin';
+			el.textContent = label;
+			pinLayer.appendChild( el );
+			pins.push( { el, at: fromBlender( at ), index: i } );
+		}
+	} );
+
+	// ---- camera state: where scroll says to be, and where we are now (eased towards it)
+	const now = { target: fromBlender( views[ 0 ].target ), scale: views[ 0 ].scale };
+	let width = 0, height = 0, raf = 0, active = - 1, last = 0, clock = 0;
+
+	function resize() {
+		width = window.innerWidth;
+		height = window.innerHeight;
+		renderer.setPixelRatio( Math.min( window.devicePixelRatio || 1, 2 ) );
+		renderer.setSize( width, height, false );
+		renderer.getDrawingBufferSize( deviceSize );
+		post.setSize( deviceSize.x, deviceSize.y );
+	}
+
+	function scrollPosition() {
+		// 0 at the first section, 1 at the second, and so on (every section is one screen tall).
+		const y = window.scrollY;
+		let i = 0;
+		while ( i < sections.length - 1 && sections[ i + 1 ].offsetTop <= y ) i ++;
+		const top = sections[ i ].offsetTop;
+		const next = i < sections.length - 1 ? sections[ i + 1 ].offsetTop : top + 1;
+		return Math.min( sections.length - 1, i + Math.max( 0, Math.min( 1, ( y - top ) / ( next - top ) ) ) );
+	}
+
+	const smooth = ( t ) => t * t * ( 3 - 2 * t );
+
+	function goal() {
+		const p = scrollPosition();
+		if ( reduceMotion.matches ) {
+			const v = views[ Math.round( p ) ];
+			return { target: fromBlender( v.target ), scale: v.scale, p };
+		}
+		const i = Math.min( Math.floor( p ), views.length - 2 );
+		// Rest on each stop for the middle of its section; travel between stops in between.
+		const t = smooth( Math.max( 0, Math.min( 1, ( p - i - 0.3 ) / 0.4 ) ) );
+		const a = views[ i ], b = views[ i + 1 ];
+		return {
+			target: fromBlender( a.target ).lerp( fromBlender( b.target ), t ),
+			scale: a.scale + ( b.scale - a.scale ) * t,
+			p,
+		};
+	}
+
+	function placeCamera() {
+		const wide = width >= 960;
+		const aspect = width / height;
+		let halfW, halfH;
+		if ( aspect >= 1 ) {
+			halfW = now.scale / 2;
+			halfH = halfW / aspect;
+		} else {
+			halfW = now.scale * 0.36;
+			halfH = halfW / aspect;
+		}
+		// Leave room for the card: on wide screens the subject sits right of centre, on narrow ones above it.
+		const sx = wide ? - 0.22 * halfW : 0;
+		const sy = wide ? 0 : - 0.28 * halfH;
+		camera.left = - halfW + sx;
+		camera.right = halfW + sx;
+		camera.top = halfH + sy;
+		camera.bottom = - halfH + sy;
+		camera.position.copy( now.target ).addScaledVector( back, 80 );
+		camera.lookAt( now.target );
+		camera.updateProjectionMatrix();
+		camera.updateMatrixWorld();
+	}
+
+	const v3 = new Vector3();
+	function placePins( stop ) {
+		for ( const pin of pins ) {
+			v3.copy( pin.at ).project( camera );
+			const rawX = ( v3.x * 0.5 + 0.5 ) * width, rawY = ( - v3.y * 0.5 + 0.5 ) * height;
+			// A place out of view gets no label; one near an edge keeps its whole label on screen,
+			const half = pin.el.offsetWidth / 2 + 8;
+			const out = rawX < - 20 || rawX > width + 20 || rawY < - 20 || rawY > height + 20;
+			pin.el.classList.toggle( 'is-away', out );
+			const x = Math.min( width - half, Math.max( half, rawX ) );
+			// and below the top bar, so a tall building's label is not cut off at the top.
+			const y = Math.max( 64 + pin.el.offsetHeight + 10, rawY );
+			pin.el.style.transform = `translate(${ Math.round( x ) }px, ${ Math.round( y ) }px) translate(-50%, calc(-100% - .6rem))`;
+			pin.el.classList.toggle( 'is-active', pin.index === stop );
+		}
+	}
+
+	function markStop( stop ) {
+		if ( stop === active ) return;
+		active = stop;
+		const id = sections[ stop ].id;
+		navLinks.forEach( ( a ) => {
+			if ( a.hash === '#' + id || ( id === 'next' && a.hash === '#rotman' ) || ( id === 'hello' && a.hash === '#singapore' ) ) a.setAttribute( 'aria-current', 'step' );
+			else a.removeAttribute( 'aria-current' );
+		} );
+		// list only this station's stops; the other stations show just their first stop
+		const station = sections[ stop ].dataset.station;
+		navItems.forEach( ( li ) => li.classList.toggle( 'is-other', li.dataset.station !== station && ! li.classList.contains( 'head' ) ) );
+	}
+
+	// ---- weather: a shower every so often, unless the visitor has taken charge with the Rain button
+	let manual = false, nextChange = 25;
+	function autoWeather( dt ) {
+		if ( manual || reduceMotion.matches ) return;
+		nextChange -= dt;
+		if ( nextChange > 0 ) return;
+		const raining = weather.state.target === 0;
+		setRain( raining );
+		nextChange = raining ? 16 + Math.random() * 6 : 40 + Math.random() * 20;
+	}
+	function setRain( raining ) {
+		weather.set( raining );
+		if ( rainButton ) rainButton.setAttribute( 'aria-pressed', String( raining ) );
+	}
+	if ( rainButton ) {
+		rainButton.hidden = false;
+		rainButton.addEventListener( 'click', () => {
+			manual = true;
+			setRain( weather.state.target === 0 );
+			kick();
+		} );
+	}
+
+	function frame( time = performance.now() ) {
+		raf = 0;
+		const still = reduceMotion.matches;
+		const g = goal();
+		// Ease by elapsed time, so a slow or throttled frame catches up instead of lagging behind.
+		const dt = Math.min( 0.1, Math.max( 0, ( time - last ) / 1000 ) );
+		last = time;
+		const k = still ? 1 : 1 - Math.exp( - 9 * dt );
+		now.target.lerp( g.target, k );
+		now.scale += ( g.scale - now.scale ) * k;
+		placeCamera();
+		if ( ! still ) clock += dt;
+		autoWeather( dt );
+		weather.update( dt, still, now, renderer );
+		for ( const life of lives ) life.update( still ? 0 : clock, still ? 0 : dt, weather.state );
+		post.render( scene, camera );
+		const stop = Math.round( g.p );
+		placePins( stop );
+		markStop( stop );
+		// With motion, the board is always alive; without, draw only when something changes.
+		if ( ! still ) raf = requestAnimationFrame( frame );
+	}
+
+	const kick = () => {
+		if ( raf ) return;
+		last = performance.now();
+		raf = requestAnimationFrame( frame );
+	};
+
+	resize();
+	const start = goal();
+	now.target.copy( start.target );
+	now.scale = start.scale;
+	frame();
+	root.classList.add( 'has-3d' );
+
+	// The other stations: on a big screen they load one after another once the first is showing; on a phone (or with
+	// data saver) each loads only as the ride nears it, so a visitor who stops at Singapore never downloads the rest.
+	// Jump ahead with the line map and the station you jumped to loads first.
+	const pending = [ 'sydney', 'toronto' ];
+	const startOf = ( name ) => sections.findIndex( ( s ) => s.dataset.station === name );
+	const loadingNote = document.querySelector( '.loading' );
+	let fetching = false;
+	function loadNear() {
+		if ( fetching || ! pending.length ) return;
+		const p = scrollPosition();
+		const reached = pending.filter( ( n ) => p >= startOf( n ) - 4 ).sort( ( a, b ) => startOf( b ) - startOf( a ) );
+		const name = reached[ 0 ] || ( smallLight ? null : pending[ 0 ] );
+		if ( ! name ) return;
+		pending.splice( pending.indexOf( name ), 1 );
+		fetching = true;
+		if ( loadingNote ) loadingNote.textContent = 'Loading ' + name[ 0 ].toUpperCase() + name.slice( 1 );
+		root.classList.add( 'is-fetching' );
+		addBoard( name ).then( ( more ) => {
+			weather.add( more );
+			kick();
+		} ).catch( ( e ) => console.error( e ) ).finally( () => {
+			fetching = false;
+			root.classList.remove( 'is-fetching' );
+			loadNear();
+		} );
+	}
+	loadNear();
+
+	window.addEventListener( 'scroll', () => {
+		kick();
+		loadNear();
+	}, { passive: true } );
+	window.addEventListener( 'resize', () => {
+		resize();
+		kick();
+	} );
+	reduceMotion.addEventListener( 'change', kick );
+
+}
+
+function loadModel( { glb } ) {
+	const loader = new GLTFLoader();
+	loader.setDRACOLoader( new MainThreadDracoLoader() );
+	const bin = atob( glb );
+	const bytes = new Uint8Array( bin.length );
+	for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
+	return loader.parseAsync( bytes.buffer, '' );
+}
+
+// The line between the boards: a dotted route, as on a transit map, level with the tracks.
+function addLine( scene ) {
+	const xs = Object.values( BOARDS ).sort( ( a, b ) => a - b );
+	const step = 1.1, m = new Matrix4(), at = [];
+	for ( let k = 0; k < xs.length - 1; k ++ ) {
+		const from = xs[ k ] + 21.4, to = xs[ k + 1 ] - 21.4;
+		for ( let x = from; x <= to + 1e-6; x += step ) at.push( x );
+	}
+	const dots = new InstancedMesh( new BoxGeometry( 0.62, 0.22, 0.34 ), new MeshBasicMaterial( { color: new Color( '#8CCBFA' ) } ), at.length );
+	at.forEach( ( x, i ) => dots.setMatrixAt( i, m.makeTranslation( x, 0.1, 8.3 ) ) );
+	scene.add( dots );
+}
+
+function loadLightMap( { meta } ) {
+	const url = smallLight ? meta.lightMap.replace( '-light.webp', '-light-2k.webp' ) : meta.lightMap;
+	return new TextureLoader().loadAsync( url ).then( ( tex ) => {
+		tex.flipY = false; // glTF UVs
+		tex.colorSpace = SRGBColorSpace;
+		tex.channel = 0; // the lightmap UVs are the model's only UVs
+		tex.userData.intensity = meta.lightMapIntensity;
+		return tex;
+	} );
+}

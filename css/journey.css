@@ -1,0 +1,194 @@
+/* The line: the home page, a scroll-driven ride through each place I have lived. It loads after the site's own
+   site.css, so the header, type, buttons and focus rings are the site's; this file adds the dusk stage, the cards,
+   the pins and the line map in the same programme-paper language: square corners, ink rules, one amber accent.
+   Small screens first; journey-wide.css adds the desktop layout. The 3D stage is decoration: every word is in the
+   cards and the stop list. */
+
+:root {
+  --air: #8C8AA3;
+  --dusk: linear-gradient(#2E3C5A, #8C8AA3 55%, #E8BC93);
+  --rule: rgba(19, 35, 61, .18);
+}
+
+/* Each stop is one screen and its card already clears the header, so jumps from the line map land on the stop
+   itself (the site's 5rem scroll offset would push the card under the line map on phones). */
+:root:has(body.page-line) { scroll-padding-top: 0; }
+
+body.page-line {
+  background: var(--air) var(--dusk) fixed;
+  overflow-x: hidden;
+}
+
+/* The site header stays on top of the stage; the Rain toggle sits at its right end. */
+.page-line .site-header { z-index: 20; }
+.weather {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: 0 .85rem 0 .75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 .875rem/1 var(--sans);
+  cursor: pointer;
+}
+.weather[hidden] { display: none; }
+.weather::before { /* a raindrop */
+  content: "";
+  width: .65rem;
+  height: .65rem;
+  border-radius: 0 50% 50% 50%;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+.weather:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.weather[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.weather[aria-pressed="true"]::before { background: var(--gold); }
+
+/* ---- the stage behind everything */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scene, .still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.still { object-fit: contain; object-position: 50% 30%; }
+.scene { display: block; opacity: 0; transition: opacity .6s ease; }
+.has-3d .scene { opacity: 1; }
+.has-3d .still, .has-3d .loading { display: none; }
+.has-3d.is-fetching .loading { display: block; } /* a later station on its way */
+
+.loading {
+  position: absolute;
+  left: 50%;
+  top: 5rem;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: .4rem .8rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font: 600 .8125rem/1.2 var(--sans);
+  color: var(--ink-2);
+}
+.no-3d .loading { display: none; }
+
+.pins { position: absolute; inset: 0; pointer-events: none; }
+
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: .3rem .6rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 .8125rem/1.2 var(--sans);
+  white-space: nowrap;
+  transition: background-color .3s ease, color .3s ease;
+}
+.pin::after { /* the stalk down to the place */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: .6rem;
+  margin-left: -1px;
+  background: inherit;
+}
+.pin.is-active { background: var(--gold); color: var(--on-gold); }
+.pin.is-away { visibility: hidden; }
+
+/* ---- the stop list: a small line map, and the way to jump between stops */
+.line-map {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: .25rem .5rem calc(.25rem + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
+}
+.line-map ol {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 22px / 100% 2px;
+}
+.line-map li { margin: 0; }
+.line-map a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 15px .25rem 0;
+  color: var(--ink-2);
+  text-decoration: none;
+  font: 500 .75rem/1.3 var(--sans);
+}
+.line-map .dot {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.line-map .name { margin-top: .2rem; }
+/* Only the current station's stops are listed; other stations show just their name stop. */
+.line-map li.is-other { display: none; }
+.line-map li.head .name { font-weight: 700; }
+.line-map a:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.line-map [aria-current="step"] { color: var(--ink); font-weight: 700; }
+.line-map [aria-current="step"] .dot { background: var(--gold); }
+
+/* ---- the cards that carry the words */
+.page-line main { position: relative; z-index: 2; }
+
+.stop {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.5rem 1rem 6.5rem;
+}
+
+.card {
+  max-width: 22rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 10px 30px -12px rgba(19, 35, 61, .45);
+}
+.card h1, .card h2 {
+  margin: 0 0 .4rem;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.card p { margin: 0; font-size: 1rem; line-height: 1.55; }
+.card p + p { margin-top: .6rem; }
+.card .card-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.card .card-links a { font-size: .9375rem; }
+
+/* The hello card: who this is, before the ride starts. */
+.stop-hello .card { max-width: 26rem; }
+.stop-hello h1 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem); font-weight: 800; letter-spacing: -.035em; line-height: 1; margin-bottom: .75rem; }
+.card .card-lede { font-size: 1.125rem; font-weight: 600; color: var(--ink); }
+
+/* The footer after the last stop */
+.page-line .site-footer { position: relative; z-index: 4; margin-bottom: 4.5rem; background: var(--paper); }
+
+.no-3d .pins { display: none; }
+
