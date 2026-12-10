@@ -1,13 +1,14 @@
 // The line: scroll moves an orthographic camera from stop to stop over a baked 3D station.
-// No fetch, no workers, no WebAssembly, no HTML strings: it runs under the site's strict CSP.
+// No fetch, no blob: workers, no WebAssembly, no HTML strings: it runs under the site's strict CSP (Draco decoding
+// runs in this site's own worker file, draco-worker.js).
 // The model arrives as a JS module (base64 of a Draco .glb); the lightmap loads as an image.
 
 import {
 	BoxGeometry, Color, InstancedMesh, Matrix4, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
-	TextureLoader, Vector2, Vector3, WebGLRenderer,
+	Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
-import { MainThreadDracoLoader } from './draco-main.js';
+import { WorkerDracoLoader } from './draco-main.js';
 import { createLife } from './life.js';
 import { createWeather } from './weather.js';
 import { createPost, markGlow } from './post.js';
@@ -87,7 +88,7 @@ async function start() {
 	const camera = new OrthographicCamera( - 1, 1, 1, - 1, 0.1, 400 );
 
 	renderer.localClippingEnabled = true; // the train and cars vanish at the edges of the board
-	const post = createPost( renderer );
+	const post = createPost( renderer, { samples: smallLight ? 2 : 4 } );
 	initSurfaces( renderer );
 	const deviceSize = new Vector2();
 	const lives = [];
@@ -118,6 +119,12 @@ async function start() {
 		} );
 		const offset = new Vector3( BOARDS[ name ], 0, 0 );
 		model.scene.position.copy( offset );
+		// Get it ready before it joins the scene, so its first frame doesn't stall the ride: upload the light map and
+		// compile its shaders (in parallel where the browser can).
+		renderer.initTexture( lightMap );
+		try {
+			await renderer.compileAsync( model.scene, camera, scene );
+		} catch ( e ) { /* compiled on first draw instead */ }
 		scene.add( model.scene );
 		model.scene.updateMatrixWorld( true );
 		const life = createLife( model, mod.meta.movers || {}, scene, offset );
@@ -144,7 +151,7 @@ async function start() {
 			el.className = 'pin';
 			el.textContent = label;
 			pinLayer.appendChild( el );
-			pins.push( { el, at: fromBlender( at ), index: i } );
+			pins.push( { el, at: fromBlender( at ), index: i, w: 0, h: 0, css: '', away: null, on: null } );
 		}
 	} );
 
@@ -152,10 +159,47 @@ async function start() {
 	const now = { target: fromBlender( views[ 0 ].target ), scale: views[ 0 ].scale };
 	let width = 0, height = 0, raf = 0, active = - 1, last = 0, clock = 0;
 
+	// Resolution follows how the device copes: start at the screen's density (at most 2), step down while the ride
+	// runs below 60 fps, and back up a step if it stays quick. A steady 30 fps is a capped display (a battery saver),
+	// not a struggling one, and is left alone.
+	const maxRatio = Math.min( window.devicePixelRatio || 1, 2 );
+	const base = 1000 / 60;
+	let ratio = maxRatio, slowFor = 0, quickFor = 0, raised = 0;
+	const intervals = [];
+	function adapt( ms ) {
+		if ( ms <= 0 || ms > 250 ) return; // a hidden tab or a one-off hitch, not the device's pace
+		intervals.push( ms );
+		if ( intervals.length < 30 ) return;
+		const sorted = intervals.slice().sort( ( a, b ) => a - b );
+		intervals.length = 0;
+		const median = sorted[ 15 ];
+		const capped = Math.abs( sorted[ 3 ] - 33.3 ) < 3 && Math.abs( sorted[ 26 ] - 33.3 ) < 3;
+		if ( capped ) return;
+		if ( median > base * 1.45 ) {
+			quickFor = 0;
+			if ( ++ slowFor >= 2 && ratio > 1 ) {
+				ratio = Math.max( 1, Math.round( ( ratio - 0.25 ) * 4 ) / 4 );
+				slowFor = 0;
+				resize();
+			}
+		} else if ( median < base * 1.1 ) {
+			slowFor = 0;
+			if ( ++ quickFor >= 10 && ratio < maxRatio && raised < 2 ) {
+				ratio = Math.min( maxRatio, ratio + 0.25 );
+				quickFor = 0;
+				raised ++;
+				resize();
+			}
+		} else {
+			slowFor = 0;
+			quickFor = 0;
+		}
+	}
+
 	function resize() {
 		width = window.innerWidth;
 		height = window.innerHeight;
-		renderer.setPixelRatio( Math.min( window.devicePixelRatio || 1, 2 ) );
+		renderer.setPixelRatio( ratio );
 		renderer.setSize( width, height, false );
 		renderer.getDrawingBufferSize( deviceSize );
 		post.setSize( deviceSize.x, deviceSize.y );
@@ -214,20 +258,32 @@ async function start() {
 		camera.updateMatrixWorld();
 	}
 
+	// Pin sizes are read once (and after a resize), never inside the frame, so drawing a frame forces no layout.
+	const measurePins = () => {
+		for ( const pin of pins ) {
+			pin.w = pin.el.offsetWidth;
+			pin.h = pin.el.offsetHeight;
+		}
+	};
 	const v3 = new Vector3();
 	function placePins( stop ) {
 		for ( const pin of pins ) {
 			v3.copy( pin.at ).project( camera );
 			const rawX = ( v3.x * 0.5 + 0.5 ) * width, rawY = ( - v3.y * 0.5 + 0.5 ) * height;
 			// A place out of view gets no label; one near an edge keeps its whole label on screen,
-			const half = pin.el.offsetWidth / 2 + 8;
+			const half = pin.w / 2 + 8;
 			const out = rawX < - 20 || rawX > width + 20 || rawY < - 20 || rawY > height + 20;
-			pin.el.classList.toggle( 'is-away', out );
+			if ( out !== pin.away ) pin.el.classList.toggle( 'is-away', pin.away = out );
 			const x = Math.min( width - half, Math.max( half, rawX ) );
 			// and below the top bar, so a tall building's label is not cut off at the top.
-			const y = Math.max( 64 + pin.el.offsetHeight + 10, rawY );
-			pin.el.style.transform = `translate(${ Math.round( x ) }px, ${ Math.round( y ) }px) translate(-50%, calc(-100% - .6rem))`;
-			pin.el.classList.toggle( 'is-active', pin.index === stop );
+			const y = Math.max( 64 + pin.h + 10, rawY );
+			const css = `translate(${ Math.round( x ) }px, ${ Math.round( y ) }px) translate(-50%, calc(-100% - .6rem))`;
+			if ( css !== pin.css ) pin.el.style.transform = pin.css = css;
+			const on = pin.index === stop;
+			if ( on !== pin.on ) {
+				pin.el.classList.toggle( 'is-active', pin.on = on );
+				pin.w = pin.el.offsetWidth; // the active pin's weight can change its width
+			}
 		}
 	}
 
@@ -267,10 +323,22 @@ async function start() {
 		} );
 	}
 
+	// When the camera has settled and nobody is scrolling, the board only needs its slow life (people, traffic, rain),
+	// so it redraws at 30 fps on phones and 60 elsewhere: less heat, so no thermal slowdown later in the ride.
+	const idleStep = smallLight ? 1000 / 30 : 1000 / 60;
+	let lastScroll = 0, lastDraw = 0;
+
 	function frame( time = performance.now() ) {
 		raf = 0;
 		const still = reduceMotion.matches;
 		const g = goal();
+		const settled = now.target.distanceTo( g.target ) < 0.01 && Math.abs( now.scale - g.scale ) < 0.01 && time - lastScroll > 400;
+		if ( ! still && settled && time - lastDraw < idleStep - 2 ) {
+			raf = requestAnimationFrame( frame );
+			return;
+		}
+		if ( ! settled ) adapt( time - lastDraw );
+		lastDraw = time;
 		// Ease by elapsed time, so a slow or throttled frame catches up instead of lagging behind.
 		const dt = Math.min( 0.1, Math.max( 0, ( time - last ) / 1000 ) );
 		last = time;
@@ -297,6 +365,7 @@ async function start() {
 	};
 
 	resize();
+	measurePins();
 	const start = goal();
 	now.target.copy( start.target );
 	now.scale = start.scale;
@@ -309,13 +378,19 @@ async function start() {
 	const pending = [ 'sydney', 'toronto' ];
 	const startOf = ( name ) => sections.findIndex( ( s ) => s.dataset.station === name );
 	const loadingNote = document.querySelector( '.loading' );
-	let fetching = false;
+	let fetching = false, pauseTimer = 0;
 	function loadNear() {
 		if ( fetching || ! pending.length ) return;
 		const p = scrollPosition();
 		const reached = pending.filter( ( n ) => p >= startOf( n ) - 4 ).sort( ( a, b ) => startOf( b ) - startOf( a ) );
 		const name = reached[ 0 ] || ( smallLight || ! headStart ? null : pending[ 0 ] );
 		if ( ! name ) return;
+		// On a phone, a station that is near but not yet reached starts in a pause between scrolls.
+		if ( smallLight && p < startOf( name ) - 0.5 && performance.now() - lastScroll < 600 ) {
+			clearTimeout( pauseTimer );
+			pauseTimer = setTimeout( loadNear, 650 );
+			return;
+		}
 		pending.splice( pending.indexOf( name ), 1 );
 		fetching = true;
 		if ( loadingNote ) loadingNote.textContent = 'Loading ' + name[ 0 ].toUpperCase() + name.slice( 1 );
@@ -338,20 +413,24 @@ async function start() {
 	loadNear();
 
 	window.addEventListener( 'scroll', () => {
+		lastScroll = performance.now();
 		kick();
 		loadNear();
 	}, { passive: true } );
 	window.addEventListener( 'resize', () => {
 		resize();
+		measurePins();
 		kick();
 	} );
 	reduceMotion.addEventListener( 'change', kick );
 
 }
 
+const draco = new WorkerDracoLoader().preload();
+
 function loadModel( { glb } ) {
 	const loader = new GLTFLoader();
-	loader.setDRACOLoader( new MainThreadDracoLoader() );
+	loader.setDRACOLoader( draco );
 	const bin = atob( glb );
 	const bytes = new Uint8Array( bin.length );
 	for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
@@ -371,13 +450,28 @@ function addLine( scene ) {
 	scene.add( dots );
 }
 
-function loadLightMap( { meta } ) {
+// The light map is decoded off the main thread (createImageBitmap) before it reaches the GPU, so uploading it is a
+// plain copy, not a decode in the middle of the ride. An <img> loads it (fetch is blocked by the CSP).
+async function loadLightMap( { meta } ) {
 	const url = smallLight ? meta.lightMap.replace( '-light.webp', '-light-2k.webp' ) : meta.lightMap;
-	return new TextureLoader().loadAsync( url ).then( ( tex ) => {
-		tex.flipY = false; // glTF UVs
-		tex.colorSpace = SRGBColorSpace;
-		tex.channel = 0; // the lightmap UVs are the model's only UVs
-		tex.userData.intensity = meta.lightMapIntensity;
-		return tex;
-	} );
+	let tex = null;
+	if ( typeof createImageBitmap === 'function' ) {
+		try {
+			const img = new Image();
+			img.decoding = 'async';
+			img.src = url;
+			await img.decode();
+			const bitmap = await createImageBitmap( img, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } );
+			tex = new Texture( bitmap );
+			tex.needsUpdate = true;
+		} catch ( e ) {
+			tex = null; // an older browser: the plain loader below
+		}
+	}
+	if ( ! tex ) tex = await new TextureLoader().loadAsync( url );
+	tex.flipY = false; // glTF UVs (an ImageBitmap is never flipped)
+	tex.colorSpace = SRGBColorSpace;
+	tex.channel = 0; // the lightmap UVs are the model's only UVs
+	tex.userData.intensity = meta.lightMapIntensity;
+	return tex;
 }

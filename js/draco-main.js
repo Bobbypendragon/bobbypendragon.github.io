@@ -1,8 +1,8 @@
-// Draco decoding on the main thread, for a page whose Content-Security-Policy allows no workers, no
-// WebAssembly and no fetch. three.js's DRACOLoader decodes in a Web Worker built from a blob: URL and loads
-// its decoder with fetch; both are blocked here. This subclass keeps everything else DRACOLoader does and
-// replaces only the decode step, using the plain-JavaScript Draco decoder (draco_decoder.js), which the page
-// loads as an ordinary script before this module.
+// Draco decoding for a page whose Content-Security-Policy allows no blob: workers, no WebAssembly and no fetch.
+// three.js's DRACOLoader decodes in a Web Worker built from a blob: URL and loads its decoder with fetch; both are
+// blocked here. WorkerDracoLoader keeps everything else DRACOLoader does and sends the decode step to this site's own
+// worker file (draco-worker.js), so unpacking a station never freezes scrolling. If a worker can't start, it falls
+// back to decoding on the main thread with the plain-JavaScript decoder (draco_decoder.js), added as a script then.
 //
 // The decode functions below are adapted from three.js examples/jsm/loaders/DRACOLoader.js (MIT licence,
 // copyright three.js authors), where they live inside the worker.
@@ -14,11 +14,13 @@ let modulePending = null;
 function dracoModule() {
 	if ( ! modulePending ) {
 		modulePending = new Promise( ( resolve, reject ) => {
-			if ( typeof window.DracoDecoderModule !== 'function' ) {
-				reject( new Error( 'Draco decoder script is missing' ) );
-				return;
-			}
-			window.DracoDecoderModule( { onModuleLoaded: ( draco ) => resolve( { draco } ) } );
+			const ready = () => window.DracoDecoderModule( { onModuleLoaded: ( draco ) => resolve( { draco } ) } );
+			if ( typeof window.DracoDecoderModule === 'function' ) return ready();
+			const script = document.createElement( 'script' );
+			script.src = new URL( './vendor/three/draco_decoder.js', import.meta.url ).href;
+			script.onload = ready;
+			script.onerror = () => reject( new Error( 'Draco decoder script is missing' ) );
+			document.head.appendChild( script );
 		} );
 	}
 	return modulePending.then( ( m ) => m.draco );
@@ -99,6 +101,55 @@ export class MainThreadDracoLoader extends DRACOLoader {
 
 	dispose() {
 		return this;
+	}
+
+}
+
+// One worker, started on first use; tasks are answered in order. Falls back to MainThreadDracoLoader's decode.
+let worker = null, workerFailed = false, nextId = 0;
+const waiting = new Map();
+
+function startWorker() {
+	if ( worker || workerFailed ) return worker;
+	try {
+		worker = new Worker( new URL( './draco-worker.js', import.meta.url ) );
+		worker.onmessage = ( { data } ) => {
+			const task = waiting.get( data.id );
+			waiting.delete( data.id );
+			if ( ! task ) return;
+			if ( data.error ) task.reject( new Error( data.error ) );
+			else task.resolve( data.geometry );
+		};
+		worker.onerror = ( e ) => {
+			e.preventDefault();
+			workerFailed = true;
+			worker = null;
+			for ( const task of waiting.values() ) task.retry();
+			waiting.clear();
+		};
+	} catch ( e ) {
+		workerFailed = true;
+		worker = null;
+	}
+	return worker;
+}
+
+export class WorkerDracoLoader extends MainThreadDracoLoader {
+
+	preload() {
+		startWorker();
+		return this;
+	}
+
+	decodeGeometry( buffer, taskConfig ) {
+		const w = startWorker();
+		if ( ! w ) return super.decodeGeometry( buffer, taskConfig );
+		const copy = buffer.slice( 0 ); // kept for the main-thread fallback if the worker fails
+		return new Promise( ( resolve, reject ) => {
+			const id = nextId ++;
+			waiting.set( id, { resolve, reject, retry: () => super.decodeGeometry( copy, taskConfig ).then( resolve, reject ) } );
+			w.postMessage( { id, buffer, config: taskConfig }, [ buffer ] );
+		} ).then( ( geometry ) => geometry.isBufferGeometry ? geometry : this._createGeometry( geometry ) );
 	}
 
 }

@@ -72,10 +72,10 @@ void main() {
 	#include <colorspace_fragment>
 }`;
 
-export function createPost( renderer ) {
+export function createPost( renderer, { samples = 4 } = {} ) {
 	const ext = renderer.extensions;
 	const type = ext.has( 'EXT_color_buffer_float' ) || ext.has( 'EXT_color_buffer_half_float' ) ? HalfFloatType : UnsignedByteType;
-	const board = new WebGLRenderTarget( 1, 1, { samples: 4, type } );
+	const board = new WebGLRenderTarget( 1, 1, { samples, type } ); // phones: 2 (their screens are dense anyway)
 	const a = new WebGLRenderTarget( 1, 1, { type, depthBuffer: false } );
 	const b = new WebGLRenderTarget( 1, 1, { type, depthBuffer: false } );
 

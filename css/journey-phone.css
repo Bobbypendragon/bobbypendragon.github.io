@@ -1,2 +1,6 @@
 /* The line on phones (below 37.5em): only the current stop's pin, so labels never pile up on the small overview. */
 .pin:not(.is-active) { display: none; }
+
+/* The hello card a little tighter, so the board shows above it on the first screen. */
+.stop-hello h1 { font-size: 2.125rem; margin-bottom: .5rem; }
+.card .card-lede { font-size: 1.0625rem; line-height: 1.45; }

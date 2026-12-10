@@ -15,7 +15,7 @@
 :root:has(body.page-line) { scroll-padding-top: 0; }
 
 body.page-line {
-  background: var(--air) var(--dusk) fixed;
+  background: var(--air);
   overflow-x: hidden;
 }
 
@@ -48,10 +48,11 @@ body.page-line {
 .weather[aria-pressed="true"]::before { background: var(--gold); }
 
 /* ---- the stage behind everything */
-.stage {
+.stage { /* the dusk sits on the fixed stage, not as a fixed page background, which phones repaint on every scroll */
   position: fixed;
   inset: 0;
   overflow: hidden;
+  background: var(--dusk);
 }
 
 .scene, .still {
@@ -61,7 +62,21 @@ body.page-line {
   height: 100%;
 }
 
-.still { object-fit: contain; object-position: 50% 30%; }
+/* The still is sized to its own shape (like contain) and its edges fade into the dusk, so a tall phone screen shows
+   no band where the picture's sky meets the stage's. */
+.still {
+  inset: auto;
+  left: 50%;
+  top: 30%;
+  width: min(100%, 160svh);
+  height: auto;
+  aspect-ratio: 8 / 5;
+  transform: translate(-50%, -30%);
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
 .scene { display: block; opacity: 0; transition: opacity .6s ease; }
 .has-3d .scene { opacity: 1; }
 /* The still stays under the canvas (which is opaque once faded in): the fade can stall while the first frames are
