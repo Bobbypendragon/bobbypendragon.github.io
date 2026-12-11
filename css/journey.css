@@ -196,6 +196,30 @@ body.page-line {
 }
 .card p { margin: 0; font-size: 1rem; line-height: 1.55; }
 .card p + p { margin-top: .6rem; }
+.card .card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 1rem 0 .9rem;
+  padding: .8rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--grid);
+}
+.card .card-stats strong {
+  display: block;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+.card .card-stats span {
+  display: block;
+  margin-top: .2rem;
+  font-size: .8125rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
 .card .card-fact {
   margin-top: .85rem;
   padding-top: .7rem;
