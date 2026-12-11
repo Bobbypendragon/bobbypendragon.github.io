@@ -165,7 +165,13 @@ body.page-line {
 .line-map .name { margin-top: .2rem; }
 /* Only the current station's stops are listed; other stations show just their name stop. */
 .line-map li.is-other { display: none; }
-.line-map li.head .name { font-weight: 700; }
+/* Cities are the main stops: a big interchange ring and a bold name. The places in a city are small dots under it.
+   Dot sizes and paddings keep every centre on the line (22px from the top here, 22px from the left on wide). */
+.line-map li.head a { padding-top: 11px; color: var(--ink); font-weight: 700; }
+.line-map li.head .dot { width: 22px; height: 22px; border-width: 4px; }
+.line-map li:not(.head) a { padding-top: 17px; }
+.line-map li:not(.head) .dot { width: 10px; height: 10px; border-width: 2px; }
+.line-map li.is-here .dot { background: var(--ink); }
 .line-map a:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
 .line-map [aria-current="step"] { color: var(--ink); font-weight: 700; }
 .line-map [aria-current="step"] .dot { background: var(--gold); }

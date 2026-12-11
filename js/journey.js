@@ -297,7 +297,11 @@ async function start() {
 		} );
 		// list only this station's stops; the other stations show just their first stop
 		const station = sections[ stop ].dataset.station;
-		navItems.forEach( ( li ) => li.classList.toggle( 'is-other', li.dataset.station !== station && ! li.classList.contains( 'head' ) ) );
+		navItems.forEach( ( li ) => {
+			const head = li.classList.contains( 'head' ), here = li.dataset.station === station;
+			li.classList.toggle( 'is-other', ! here && ! head );
+			li.classList.toggle( 'is-here', here && head ); // the city you are in, even while at one of its places
+		} );
 	}
 
 	// ---- weather: a shower every so often, unless the visitor has taken charge with the Rain button

@@ -36,5 +36,8 @@
   font-size: .8125rem;
 }
 .line-map .name { margin-top: 0; }
+.line-map li.head a { padding: 0 .6rem 0 11px; font-size: .9375rem; }
+.line-map li.head:not(:first-child) { margin-top: .5rem; }
+.line-map li:not(.head) a { padding: 0 .6rem 0 17px; gap: 1.1rem; }
 
 .page-line .site-footer { margin-bottom: 0; }
