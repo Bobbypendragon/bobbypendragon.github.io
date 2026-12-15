@@ -249,3 +249,6 @@ dialog.lightbox :focus-visible { outline: 3px solid #F0B132; outline-offset: 2px
 .dg-arrow { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
 .dg-head { fill: var(--ink-2); }
 .diagram figcaption { margin-top: .8rem; }
+
+/* CV: a small label above each group of bullets in a role (Dec 14) */
+.cv .cv-group { margin: 1rem 0 .2rem; font-size: .875rem; font-weight: 700; letter-spacing: .02em; color: var(--ink-2); }
