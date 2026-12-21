@@ -77,6 +77,8 @@ export function createLife( model, movers, scene, offset = new Vector3() ) {
 		} else if ( part.kind === 'cloud' ) {
 			node.material = new MeshBasicMaterial( { vertexColors: true, transparent: true, depthWrite: false } );
 			node.renderOrder = 2;
+			const c = node.geometry.attributes.color; // evening clouds: softer and a little rosy, not noon white
+			for ( let i = 0; i < c.count; i ++ ) c.setXYZ( i, Math.min( 0.8, c.getX( i ) ) * 0.92, Math.min( 0.72, c.getY( i ) ) * 0.88, Math.min( 0.74, c.getZ( i ) ) * 0.98 );
 			tintable.push( node.material );
 		} else {
 			node.material = plain;

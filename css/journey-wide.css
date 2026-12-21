@@ -1,5 +1,7 @@
 /* Desktop: the card sits on the left, the line map runs down the right edge. */
 
+.still { left: 0; top: 50%; width: 100%; }
+
 .stop {
   align-items: center;
   padding: 2rem 3rem;

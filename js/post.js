@@ -6,7 +6,7 @@
 
 import {
 	BufferGeometry, Float32BufferAttribute, HalfFloatType, Mesh, OrthographicCamera, ShaderMaterial, UnsignedByteType,
-	Vector2, WebGLRenderTarget,
+	Vector2, Vector3, WebGLRenderTarget,
 } from './vendor/three/three.module.js';
 
 export function markGlow( material ) {
@@ -54,22 +54,41 @@ void main() {
 	gl_FragColor = vec4( c, 1.0 );
 }`;
 
-// The board plus its glow, then the grade: a touch more colour, a gentle S-curve, the corners a shade darker.
+// The board plus its glow, softened towards the top and bottom like a photo of a miniature; then the grade: a touch
+// more colour, warm lights and cool shadows, a gentle S-curve, darker corners, and a grain too fine to see that
+// keeps the sky from showing bands.
 const FINISH = `
 uniform sampler2D board;
 uniform sampler2D glow;
+uniform sampler2D soft;
+uniform vec3 focus; // the sharp band: its middle, its half height, and how much blur lies beyond it
 uniform float strength;
 varying vec2 vUv;
 void main() {
-	vec3 c = texture2D( board, vUv ).rgb + texture2D( glow, vUv ).rgb * strength;
+	vec3 c = texture2D( board, vUv ).rgb;
+	if ( focus.z > 0.0 ) {
+		float away = smoothstep( focus.y, focus.y + 0.3, abs( vUv.y - focus.x ) ) * focus.z;
+		if ( away > 0.004 ) c = mix( c, texture2D( soft, vUv ).rgb, away );
+	}
+	c += texture2D( glow, vUv ).rgb * strength;
 	c = clamp( c, 0.0, 1.0 );
 	float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
 	c = clamp( mix( vec3( l ), c, 1.07 ), 0.0, 1.0 );
 	c = mix( c, c * c * ( 3.0 - 2.0 * c ), 0.1 );
+	c *= mix( vec3( 0.965, 0.985, 1.05 ), vec3( 1.025, 1.0, 0.97 ), smoothstep( 0.05, 0.6, l ) );
 	vec2 d = vUv - 0.5;
-	c *= 1.0 - 0.18 * dot( d, d );
+	c *= 1.0 - 0.3 * dot( d, d );
 	gl_FragColor = vec4( c, 1.0 );
 	#include <colorspace_fragment>
+	gl_FragColor.rgb += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5 ) / 255.0;
+}`;
+
+// Quarter size, for the soft top and bottom.
+const SHRINK = `
+uniform sampler2D tex;
+varying vec2 vUv;
+void main() {
+	gl_FragColor = vec4( min( texture2D( tex, vUv ).rgb, vec3( 1.5 ) ), 1.0 );
 }`;
 
 export function createPost( renderer, { samples = 4 } = {} ) {
@@ -78,13 +97,18 @@ export function createPost( renderer, { samples = 4 } = {} ) {
 	const board = new WebGLRenderTarget( 1, 1, { samples, type } ); // phones: 2 (their screens are dense anyway)
 	const a = new WebGLRenderTarget( 1, 1, { type, depthBuffer: false } );
 	const b = new WebGLRenderTarget( 1, 1, { type, depthBuffer: false } );
+	const s = new WebGLRenderTarget( 1, 1, { type, depthBuffer: false } );
+	let lens = true;
 
 	const shader = ( fragmentShader, uniforms ) => new ShaderMaterial( {
 		uniforms, vertexShader: VERTEX, fragmentShader, depthTest: false, depthWrite: false,
 	} );
 	const pick = shader( PICK, { tex: { value: null }, texel: { value: new Vector2() } } );
 	const blur = shader( BLUR, { tex: { value: null }, dir: { value: new Vector2() } } );
-	const finish = shader( FINISH, { board: { value: board.texture }, glow: { value: a.texture }, strength: { value: 0.7 } } );
+	const shrink = shader( SHRINK, { tex: { value: null } } );
+	const finish = shader( FINISH, {
+		board: { value: board.texture }, glow: { value: a.texture }, soft: { value: s.texture }, strength: { value: 0.7 }, focus: { value: new Vector3( 0.5, 0.3, 0 ) },
+	} );
 
 	// One triangle that covers the screen.
 	const geometry = new BufferGeometry();
@@ -107,11 +131,27 @@ export function createPost( renderer, { samples = 4 } = {} ) {
 			const w = Math.max( 1, Math.round( width / 4 ) ), h = Math.max( 1, Math.round( height / 4 ) );
 			a.setSize( w, h );
 			b.setSize( w, h );
+			s.setSize( w, h );
 			size.set( w, h );
 		},
-		render( scene, camera ) {
+		// a struggling device gives up the lens before it gives up sharpness
+		get lens() { return lens; },
+		set lens( on ) { lens = on; },
+		render( scene, camera, focusY = 0.5, amount = 0 ) {
 			renderer.setRenderTarget( board );
 			renderer.render( scene, camera );
+
+			finish.uniforms.focus.value.set( focusY, 0.27, lens ? amount : 0 );
+			if ( lens && amount > 0.01 ) {
+				shrink.uniforms.tex.value = board.texture;
+				pass( shrink, s );
+				blur.uniforms.tex.value = s.texture;
+				blur.uniforms.dir.value.set( 1 / size.x, 0 );
+				pass( blur, b );
+				blur.uniforms.tex.value = b.texture;
+				blur.uniforms.dir.value.set( 0, 1 / size.y );
+				pass( blur, s );
+			}
 
 			pick.uniforms.tex.value = board.texture;
 			pick.uniforms.texel.value.set( 1 / ( size.x * 4 ), 1 / ( size.y * 4 ) );

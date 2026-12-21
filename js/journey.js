@@ -4,13 +4,15 @@
 // The model arrives as a JS module (base64 of a Draco .glb); the lightmap loads as an image.
 
 import {
-	BoxGeometry, Color, InstancedMesh, Matrix4, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
+	Color, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
 	Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 import { WorkerDracoLoader } from './draco-main.js';
 import { createLife } from './life.js';
 import { createWeather } from './weather.js';
+import { createSky } from './sky.js';
+import { createLink } from './link.js';
 import { createPost, markGlow } from './post.js';
 import { applySurface, initSurfaces, surfaceOf } from './surfaces.js';
 
@@ -33,32 +35,32 @@ const fromBlender = ( [ x, y, z ] ) => new Vector3( x, z, - y );
 const BOARDS = { singapore: 0, sydney: 64, toronto: 128 };
 
 // One view per section, in the same order as the page. target and pin are Blender coordinates on that section's
-// board; scale is how many metres of the scene fit across a landscape screen.
+// board; me is where I stand there (personal.py); scale is how many metres of the scene fit across a landscape screen.
 const VIEWS = {
-	'singapore': { target: [ 1.2, 3.0, 3.6 ], scale: 56, landmarks: [ [ [ - 6.2, 12.3, 2.3 ], 'Merlion' ], [ [ 4.4, 14.6, 8.4 ], 'Marina Bay' ] ] },
-	'toa-payoh': { target: [ - 12.0, 3.2, 5.2 ], scale: 19, pin: [ - 12.5, 6.6, 9.6 ], label: 'Toa Payoh' },
-	'tiong-bahru': { target: [ - 2.4, 3.4, 1.4 ], scale: 11.5, pin: [ - 2.5, 5.3, 4.5 ], label: 'Tiong Bahru' },
-	'raffles': { target: [ 6.2, 5.4, 2.4 ], scale: 14, pin: [ 5.8, 8.3, 4.6 ], label: 'Raffles' },
-	'orchard-road': { target: [ 15.0, 4.2, 3.4 ], scale: 15.5, pin: [ 16.1, 6.4, 8.9 ], label: 'Orchard Road' },
-	'sydney': { target: [ 1.0, 3.4, 4.0 ], scale: 57, landmarks: [ [ [ 16.2, 13.6, 3.0 ], 'Opera House' ], [ [ 0.4, 13.55, 4.7 ], 'Queen Victoria Building' ] ] },
-	'macquarie': { target: [ - 12.4, 4.4, 1.8 ], scale: 16, pin: [ - 12.9, 7.8, 4.0 ], label: 'Macquarie University' },
-	'chatswood': { target: [ - 4.0, 4.8, 4.4 ], scale: 17, pin: [ - 4.6, 7.7, 10.9 ], label: 'Chatswood' },
-	'bornga': { target: [ 1.5, 3.9, 1.5 ], scale: 12.5, pin: [ 2.2, 2.7, 4.0 ], label: 'Bornga' },
-	'doppeltime': { target: [ 6.0, 7.6, 5.6 ], scale: 12, pin: [ 5.9, 8.5, 9.0 ], label: 'Doppeltime' },
-	'sydney-tower': { target: [ 8.8, 6.0, 8.0 ], scale: 22, pin: [ 9.0, 7.8, 17.0 ], label: 'Sydney Tower' },
-	'hoyts': { target: [ 15.0, 4.6, 2.8 ], scale: 15, pin: [ 15.3, 5.5, 5.4 ], label: 'Hoyts' },
-	'toronto': { target: [ 1.0, 3.4, 4.0 ], scale: 57, landmarks: [ [ [ - 15.4, 13.5, 4.9 ], 'Flatiron' ], [ [ 3.6, 14.4, 3.9 ], 'St Lawrence Market' ], [ [ 16.0, 8.4, 15.6 ], 'CN Tower' ] ] },
-	'george-brown': { target: [ - 13.4, 4.2, 1.8 ], scale: 15, pin: [ - 13.6, 3.7, 4.7 ], label: 'George Brown College' },
-	'the-office': { target: [ - 4.2, 4.6, 1.2 ], scale: 12.5, pin: [ - 4.2, 6.5, 4.1 ], label: 'ISTEP' },
-	'lecture': { target: [ 4.5, 5.6, 1.2 ], scale: 12.5, pin: [ 4.5, 2.6, 3.4 ], label: 'The lecture' },
-	'rotman': { target: [ 12.0, 4.8, 2.4 ], scale: 13, pin: [ 12.0, 4.4, 5.3 ], label: 'Rotman' },
+	'singapore': { target: [ 1.2, 3.0, 3.6 ], scale: 64, landmarks: [ [ [ - 6.2, 12.3, 2.3 ], 'Merlion' ], [ [ 4.4, 14.6, 8.4 ], 'Marina Bay' ] ] },
+	'toa-payoh': { target: [ - 12.0, 3.2, 5.2 ], scale: 23, pin: [ - 12.5, 6.6, 9.6 ], label: 'Toa Payoh', me: [ -11.95, 1.05, 1.22 ] },
+	'tiong-bahru': { target: [ - 2.4, 3.4, 1.4 ], scale: 13.5, pin: [ - 2.5, 5.3, 4.5 ], label: 'Tiong Bahru', me: [ -1.3, 0.42, 1.22 ] },
+	'raffles': { target: [ 6.2, 5.4, 2.4 ], scale: 15.5, pin: [ 5.8, 8.3, 4.6 ], label: 'Raffles', me: [ 5, 1.15, 1.22 ] },
+	'orchard-road': { target: [ 15.0, 4.2, 3.4 ], scale: 19, pin: [ 16.1, 6.4, 8.9 ], label: 'Orchard Road', me: [ 15, 1.25, 1.22 ] },
+	'sydney': { target: [ 1.0, 3.4, 4.0 ], scale: 64, landmarks: [ [ [ 16.2, 13.6, 3.0 ], 'Opera House' ], [ [ 0.4, 13.55, 4.7 ], 'Queen Victoria Building' ] ] },
+	'macquarie': { target: [ - 12.4, 4.4, 1.8 ], scale: 17.5, pin: [ - 12.9, 7.8, 4.0 ], label: 'Macquarie University', me: [ -13.3, 4.55, 1.22 ] },
+	'chatswood': { target: [ - 4.0, 4.8, 4.4 ], scale: 21, pin: [ - 4.6, 7.7, 10.9 ], label: 'Chatswood', me: [ -3.55, 5.25, 1.22 ] },
+	'bornga': { target: [ 1.5, 3.9, 1.5 ], scale: 12.5, pin: [ 2.2, 2.7, 4.0 ], label: 'Bornga', me: [ 0.25, 1.35, 1.22 ] },
+	'doppeltime': { target: [ 6.0, 7.6, 5.6 ], scale: 16, pin: [ 5.9, 8.5, 11.4 ], label: 'Doppeltime' },
+	'sydney-tower': { target: [ 8.8, 6.0, 8.0 ], scale: 29, pin: [ 9.0, 7.8, 17.0 ], label: 'Sydney Tower' },
+	'hoyts': { target: [ 15.0, 4.6, 2.8 ], scale: 17, pin: [ 15.3, 5.5, 5.4 ], label: 'Hoyts', me: [ 14.35, 3.25, 1.22 ] },
+	'toronto': { target: [ 1.0, 3.4, 4.0 ], scale: 64, landmarks: [ [ [ - 15.4, 13.5, 4.9 ], 'Flatiron' ], [ [ 3.6, 14.4, 3.9 ], 'St Lawrence Market' ], [ [ 16.0, 8.4, 15.6 ], 'CN Tower' ] ] },
+	'george-brown': { target: [ - 13.4, 4.2, 1.8 ], scale: 15, pin: [ - 13.6, 3.7, 4.7 ], label: 'George Brown College', me: [ -13, 2.55, 1.22 ] },
+	'the-office': { target: [ - 4.2, 4.6, 1.2 ], scale: 13.5, pin: [ - 4.2, 6.5, 4.1 ], label: 'ISTEP', me: [ -3.65, 1.75, 1.22 ] },
+	'lecture': { target: [ 4.5, 5.6, 1.2 ], scale: 12.5, pin: [ 4.5, 2.6, 3.4 ], label: 'The lecture', me: [ 6.35, 1.75, 1.22 ] },
+	'rotman': { target: [ 12.0, 4.8, 2.4 ], scale: 13, pin: [ 12.0, 4.4, 5.3 ], label: 'Rotman', me: [ 13.45, 2.2, 1.22 ] },
 	'next': { target: [ 4.5, 3.6, 7.0 ], scale: 62 },
 };
 const shift = ( p, x ) => p && [ p[ 0 ] + x, p[ 1 ], p[ 2 ] ];
 const views = sections.map( ( s ) => {
 	const v = VIEWS[ s.id ] || VIEWS.singapore;
 	const x = BOARDS[ s.dataset.station ] || 0;
-	return { ...v, target: shift( v.target, x ), pin: shift( v.pin, x ), landmarks: ( v.landmarks || [] ).map( ( [ p, l ] ) => [ shift( p, x ), l ] ) };
+	return { ...v, target: shift( v.target, x ), pin: shift( v.pin, x ), me: shift( v.me, x ), landmarks: ( v.landmarks || [] ).map( ( [ p, l ] ) => [ shift( p, x ), l ] ) };
 } );
 
 // The camera looks down from the front right, as in the Blender renders (tilt 58°, turn 32°).
@@ -82,7 +84,7 @@ if ( renderer ) start().catch( ( e ) => {
 async function start() {
 
 	renderer.outputColorSpace = SRGBColorSpace;
-	renderer.setClearColor( new Color( '#8C8AA3' ), 1 ); // until the sky (weather.js) is up
+	renderer.setClearColor( new Color( '#8C8AA3' ), 1 ); // until the sky (sky.js) is up
 
 	const scene = new Scene();
 	const camera = new OrthographicCamera( - 1, 1, 1, - 1, 0.1, 400 );
@@ -91,6 +93,7 @@ async function start() {
 	const post = createPost( renderer, { samples: smallLight ? 2 : 4 } );
 	initSurfaces( renderer );
 	const deviceSize = new Vector2();
+	const sky = createSky( scene );
 	const lives = [];
 
 	// Load a station's board, put it in its place along the line, and bring it to life.
@@ -133,25 +136,33 @@ async function start() {
 			const node = model.scene.getObjectByName( 'mv_' + name );
 			if ( node?.material ) markGlow( node.material );
 		}
-		lives.push( life );
-		return { tintable: [ ...tintable, ...life.tintable ], puddles: life.puddles, x: offset.x };
+		lives.push( { life, x: offset.x } );
+		const train = model.scene.getObjectByName( 'mv_train' );
+		return {
+			tintable: [ ...tintable, ...life.tintable ], puddles: life.puddles, x: offset.x,
+			light: sky.hours[ Object.keys( BOARDS ).indexOf( name ) ].light,
+			train, trainLength: mod.meta.movers?.train?.length,
+		};
 	}
 
 	const first = await addBoard( 'singapore' );
-	const weather = createWeather( scene, { tintable: first.tintable, puddles: first.puddles, boards: [ first.x ] } );
-	addLine( scene );
+	const weather = createWeather( scene, { tintable: first.tintable, puddles: first.puddles, boards: [ first.x ], light: first.light } );
+	const link = createLink( scene, Object.values( BOARDS ) );
+	if ( first.train ) link.setTrain( first.train, first.trainLength );
+	weather.add( { tintable: link.tintable, puddles: [], light: sky.hours[ 1 ].light } );
 
 	// ---- pins over each place (decorative: the same names are in the cards and the stop list)
 	const pins = [];
 	sections.forEach( ( s, i ) => {
 		const v = views[ i ];
-		const marks = v.pin ? [ [ v.pin, v.label ] ] : v.landmarks; // a stop's own pin, or a station's landmarks
-		for ( const [ at, label ] of marks ) {
+		const marks = v.pin ? [ [ v.pin, v.label ] ] : [ ...v.landmarks ]; // a stop's own pin, or a station's landmarks
+		if ( v.me ) marks.push( [ v.me, 'Me', true ] );
+		for ( const [ at, label, me ] of marks ) {
 			const el = document.createElement( 'span' );
-			el.className = 'pin';
+			el.className = me ? 'pin pin-me' : 'pin';
 			el.textContent = label;
 			pinLayer.appendChild( el );
-			pins.push( { el, at: fromBlender( at ), index: i, w: 0, h: 0, css: '', away: null, on: null } );
+			pins.push( { el, at: fromBlender( at ), index: i, station: s.dataset.station, own: !! v.pin && ! me, me: !! me, w: 0, h: 0, css: '', away: null, on: null } );
 		}
 	} );
 
@@ -177,7 +188,10 @@ async function start() {
 		if ( capped ) return;
 		if ( median > base * 1.45 ) {
 			quickFor = 0;
-			if ( ++ slowFor >= 2 && ratio > 1 ) {
+			if ( ++ slowFor >= 2 && post.lens ) {
+				post.lens = false; // the soft edges go first, then resolution
+				slowFor = 0;
+			} else if ( slowFor >= 2 && ratio > 1 ) {
 				ratio = Math.max( 1, Math.round( ( ratio - 0.25 ) * 4 ) / 4 );
 				slowFor = 0;
 				resize();
@@ -234,6 +248,13 @@ async function start() {
 		};
 	}
 
+	// The hour follows the ride: it holds in each city and turns on the way to the next.
+	function hourAt( x ) {
+		const b = Object.values( BOARDS );
+		for ( let i = 0; i < b.length - 1; i ++ ) if ( x < b[ i + 1 ] ) return i + smooth( Math.max( 0, Math.min( 1, ( x - b[ i ] - 18 ) / ( b[ i + 1 ] - b[ i ] - 32 ) ) ) );
+		return b.length - 1;
+	}
+
 	function placeCamera() {
 		const wide = width >= 960;
 		const aspect = width / height;
@@ -242,7 +263,7 @@ async function start() {
 			halfW = now.scale / 2;
 			halfH = halfW / aspect;
 		} else {
-			halfW = now.scale * 0.36;
+			halfW = now.scale * 0.33;
 			halfH = halfW / aspect;
 		}
 		// Leave room for the card: on wide screens the subject sits right of centre, on narrow ones above it.
@@ -258,31 +279,57 @@ async function start() {
 		camera.updateMatrixWorld();
 	}
 
-	// Pin sizes are read once (and after a resize), never inside the frame, so drawing a frame forces no layout.
+	// Sizes are read once (and after a resize), never inside the frame, so drawing a frame forces no layout.
+	const lineMap = document.querySelector( '.line-map' );
+	let mapBox = null, cardBoxes = [];
 	const measurePins = () => {
 		for ( const pin of pins ) {
 			pin.w = pin.el.offsetWidth;
 			pin.h = pin.el.offsetHeight;
 		}
+		const m = lineMap?.getBoundingClientRect();
+		mapBox = m && [ m.left, m.top, m.right, m.bottom ];
+		cardBoxes = sections.map( ( s ) => {
+			const c = s.querySelector( '.card' )?.getBoundingClientRect();
+			return c && [ c.left, c.top + window.scrollY, c.right, c.bottom + window.scrollY ];
+		} );
 	};
 	const v3 = new Vector3();
+	const taken = [];
+	const hits = ( x0, y0, x1, y1, b, gap ) => b && x0 < b[ 2 ] + gap && x1 > b[ 0 ] - gap && y0 < b[ 3 ] + gap && y1 > b[ 1 ] - gap;
+	// At a place, only its own label shows. Over a whole city its places are named, then its landmarks, and a label that
+	// would cover another, the card or the line map stays away.
 	function placePins( stop ) {
+		const close = !! views[ stop ].pin, station = sections[ stop ].dataset.station;
+		const cardBox = cardBoxes[ stop ], scroll = window.scrollY;
+		taken.length = 0;
 		for ( const pin of pins ) {
-			v3.copy( pin.at ).project( camera );
-			const rawX = ( v3.x * 0.5 + 0.5 ) * width, rawY = ( - v3.y * 0.5 + 0.5 ) * height;
-			// A place out of view gets no label; one near an edge keeps its whole label on screen,
-			const half = pin.w / 2 + 8;
-			const out = rawX < - 20 || rawX > width + 20 || rawY < - 20 || rawY > height + 20;
-			if ( out !== pin.away ) pin.el.classList.toggle( 'is-away', pin.away = out );
-			const x = Math.min( width - half, Math.max( half, rawX ) );
-			// and below the top bar, so a tall building's label is not cut off at the top.
-			const y = Math.max( 64 + pin.h + 10, rawY );
-			const css = `translate(${ Math.round( x ) }px, ${ Math.round( y ) }px) translate(-50%, calc(-100% - .6rem))`;
-			if ( css !== pin.css ) pin.el.style.transform = pin.css = css;
+			const wanted = pin.index === stop || ( ! close && pin.own && pin.station === station );
+			let away = true;
+			if ( wanted ) {
+				v3.copy( pin.at ).project( camera );
+				const rawX = ( v3.x * 0.5 + 0.5 ) * width, rawY = ( - v3.y * 0.5 + 0.5 ) * height;
+				away = rawX < - 20 || rawX > width + 20 || rawY < - 20 || rawY > height + 20;
+				// one near an edge keeps its whole label on screen, below the top bar
+				const half = pin.w / 2 + 8;
+				const x = Math.min( width - half, Math.max( half, rawX ) );
+				const y = Math.max( 64 + pin.h + 14, rawY );
+				if ( ( ! close || pin.me ) && ! away && pin.w ) {
+					const x0 = x - pin.w / 2, x1 = x + pin.w / 2, y1 = y - 10, y0 = y1 - pin.h;
+					away = hits( x0, y0, x1, y1, mapBox, 6 )
+						|| ( cardBox && hits( x0, y0 + scroll, x1, y1 + scroll, cardBox, 6 ) )
+						|| taken.some( ( b ) => hits( x0, y0, x1, y1, b, 5 ) );
+					if ( ! away ) taken.push( [ x0, y0, x1, y1 ] );
+				}
+				const css = `translate(${ Math.round( x ) }px, ${ Math.round( y ) }px) translate(-50%, calc(-100% - .6rem))`;
+				if ( css !== pin.css ) pin.el.style.transform = pin.css = css;
+			}
+			if ( away !== pin.away ) pin.el.classList.toggle( 'is-away', pin.away = away );
 			const on = pin.index === stop;
 			if ( on !== pin.on ) {
 				pin.el.classList.toggle( 'is-active', pin.on = on );
-				pin.w = pin.el.offsetWidth; // the active pin's weight can change its width
+				pin.w = pin.el.offsetWidth; // on phones a label has no size until its stop comes up
+				pin.h = pin.el.offsetHeight;
 			}
 		}
 	}
@@ -352,9 +399,14 @@ async function start() {
 		placeCamera();
 		if ( ! still ) clock += dt;
 		autoWeather( dt );
-		weather.update( dt, still, now, renderer );
-		for ( const life of lives ) life.update( still ? 0 : clock, still ? 0 : dt, weather.state );
-		post.render( scene, camera );
+		const hour = hourAt( now.target.x );
+		weather.update( dt, still, now, Math.max( 0, 1 - hour * 0.75 ) );
+		sky.update( hour, weather.state.rain, still ? 0 : clock, now.target.x, width, height );
+		link.update( now.target.x );
+		// only the cities in view need to live; the others pick up where the clock is when you arrive
+		const reach = now.scale * 0.75 + 24;
+		for ( const { life, x } of lives ) if ( Math.abs( x - now.target.x ) < reach ) life.update( still ? 0 : clock, still ? 0 : dt, weather.state );
+		post.render( scene, camera, width >= 960 ? 0.5 : 0.62, 0.85 );
 		const stop = Math.round( g.p );
 		placePins( stop );
 		markStop( stop );
@@ -439,19 +491,6 @@ function loadModel( { glb } ) {
 	const bytes = new Uint8Array( bin.length );
 	for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
 	return loader.parseAsync( bytes.buffer, '' );
-}
-
-// The line between the boards: a dotted route, as on a transit map, level with the tracks.
-function addLine( scene ) {
-	const xs = Object.values( BOARDS ).sort( ( a, b ) => a - b );
-	const step = 1.1, m = new Matrix4(), at = [];
-	for ( let k = 0; k < xs.length - 1; k ++ ) {
-		const from = xs[ k ] + 21.4, to = xs[ k + 1 ] - 21.4;
-		for ( let x = from; x <= to + 1e-6; x += step ) at.push( x );
-	}
-	const dots = new InstancedMesh( new BoxGeometry( 0.62, 0.22, 0.34 ), new MeshBasicMaterial( { color: new Color( '#8CCBFA' ) } ), at.length );
-	at.forEach( ( x, i ) => dots.setMatrixAt( i, m.makeTranslation( x, 0.1, 8.3 ) ) );
-	scene.add( dots );
 }
 
 // The light map is decoded off the main thread (createImageBitmap) before it reaches the GPU, so uploading it is a

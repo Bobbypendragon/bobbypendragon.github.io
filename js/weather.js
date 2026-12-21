@@ -2,45 +2,26 @@
 // puddles form, umbrellas go up (life.js), and when it clears a rainbow shows for a while before the puddles dry.
 
 import {
-	BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4,
-	Mesh, MeshBasicMaterial, Object3D, Quaternion, RingGeometry, SRGBColorSpace, TorusGeometry, Vector3,
+	BufferAttribute, BufferGeometry, CircleGeometry, Color, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4,
+	Mesh, MeshBasicMaterial, Object3D, Quaternion, RingGeometry, TorusGeometry, Vector3,
 } from './vendor/three/three.module.js';
 
 const DROPS = 1400;
 const SPLASHES = 90;
-// the sky behind the boards: a dusk gradient (top, middle, bottom), the same as the renders, greyed in the rain
-const DUSK = [ '#2E3C5A', '#8C8AA3', '#E8BC93' ].map( ( c ) => new Color( c ) );
-const DUSK_RAIN = [ '#3B4556', '#7D8492', '#AEAAAA' ].map( ( c ) => new Color( c ) );
 const TINT_RAIN = new Color( 0.74, 0.79, 0.88 );
-const WHITE = new Color( 1, 1, 1 );
+const tint = new Color();
 const clamp01 = ( v ) => Math.max( 0, Math.min( 1, v ) );
 const approach = ( v, target, rate, dt ) => v + ( target - v ) * ( 1 - Math.exp( - rate * dt ) );
 
 // boards: the x of each board's centre, so the rainbow shows behind whichever is in view. More boards (and their
 // tintable materials and puddles) can join later with add().
-export function createWeather( scene, { tintable, puddles, boards = [ 0 ] } ) {
+// light: the evening's own light on each board (sky.js), before any rain dims it.
+export function createWeather( scene, { tintable, puddles, boards = [ 0 ], light } ) {
+
+	const lit = [ { tintable, light } ];
+	const onBoard = ( x, z ) => z > - 15.6 && z < 10 && boards.some( ( b ) => Math.abs( x - b ) < 18.3 );
 
 	const state = { rain: 0, target: 0, wet: 0, rainbow: 0, sinceRain: Infinity };
-
-	// ---- the sky: a tall thin canvas drawn as the scene's background, repainted only when the rain changes it
-	const skyCanvas = document.createElement( 'canvas' );
-	skyCanvas.width = 4;
-	skyCanvas.height = 256;
-	const skyPaint = skyCanvas.getContext( '2d' );
-	const sky = new CanvasTexture( skyCanvas );
-	sky.colorSpace = SRGBColorSpace;
-	scene.background = sky;
-	let skyRain = - 1;
-	function paintSky( r ) {
-		if ( Math.abs( r - skyRain ) < 0.01 ) return;
-		skyRain = r;
-		const g = skyPaint.createLinearGradient( 0, 0, 0, skyCanvas.height );
-		[ 0, 0.55, 1 ].forEach( ( at, i ) => g.addColorStop( at, '#' + DUSK[ i ].clone().lerp( DUSK_RAIN[ i ], r ).getHexString() ) );
-		skyPaint.fillStyle = g;
-		skyPaint.fillRect( 0, 0, skyCanvas.width, skyCanvas.height );
-		sky.needsUpdate = true;
-	}
-	paintSky( 0 );
 
 	// ---- rain: short slanted streaks that fall through a box around wherever the camera looks
 	const pos = new Float32Array( DROPS * 6 );
@@ -107,7 +88,7 @@ export function createWeather( scene, { tintable, puddles, boards = [ 0 ] } ) {
 		seeded = true;
 	}
 
-	function update( dt, still, view, renderer ) {
+	function update( dt, still, view, day = 1 ) {
 		state.rain = still ? state.target : approach( state.rain, state.target, state.target > state.rain ? 0.7 : 0.45, dt );
 		const r = state.rain;
 		if ( r > 0.5 ) state.sinceRain = 0; else state.sinceRain += dt;
@@ -116,9 +97,11 @@ export function createWeather( scene, { tintable, puddles, boards = [ 0 ] } ) {
 		const bowWant = state.sinceRain > 2 && state.sinceRain < 22 ? 1 : 0;
 		state.rainbow = still ? 0 : approach( state.rainbow, bowWant, 0.6, dt );
 
-		// light and sky
-		for ( const m of tintable ) m.color.copy( WHITE ).lerp( TINT_RAIN, r );
-		paintSky( r );
+		// the light on the boards
+		for ( const l of lit ) {
+			tint.copy( l.light ).lerp( TINT_RAIN, r );
+			for ( const m of l.tintable ) m.color.copy( tint );
+		}
 
 		// rain streaks, kept in a box around the view and wrapped as the camera moves
 		const half = view.scale * 0.75, top = view.target.y + view.scale * 0.7;
@@ -132,7 +115,7 @@ export function createWeather( scene, { tintable, puddles, boards = [ 0 ] } ) {
 				const j = i * 3;
 				let x = drops[ j ] + drift, y = drops[ j + 1 ] - fall, z = drops[ j + 2 ];
 				if ( y < 0 ) { // landed: maybe splash, then start again at the top
-					if ( i % 3 === 0 ) {
+					if ( i % 3 === 0 && onBoard( x, z ) ) {
 						const s = splashState[ nextSplash ];
 						s.x = x; s.z = z; s.age = 0;
 						nextSplash = ( nextSplash + 1 ) % SPLASHES;
@@ -173,11 +156,11 @@ export function createWeather( scene, { tintable, puddles, boards = [ 0 ] } ) {
 			p.visible = state.wet > 0.01;
 		}
 
-		bow.visible = state.rainbow > 0.01;
+		bow.visible = state.rainbow * day > 0.01; // no rainbows after dark
 		let near = boards[ 0 ];
 		for ( const b of boards ) if ( Math.abs( b - view.target.x ) < Math.abs( near - view.target.x ) ) near = b;
 		bow.position.x = near;
-		for ( const m of bowMats ) m.opacity = 0.42 * state.rainbow;
+		for ( const m of bowMats ) m.opacity = 0.42 * state.rainbow * day;
 	}
 
 	return {
@@ -187,9 +170,9 @@ export function createWeather( scene, { tintable, puddles, boards = [ 0 ] } ) {
 			state.target = raining ? 1 : 0;
 		},
 		add( more ) {
-			tintable.push( ...more.tintable );
+			lit.push( { tintable: more.tintable, light: more.light } );
 			more.puddles.forEach( makePuddle );
-			boards.push( more.x );
+			if ( more.x !== undefined ) boards.push( more.x );
 		},
 	};
 
