@@ -1,0 +1,28 @@
+/* The Projects page's building (Dec 2026; _tools/building.py, js/building.js). The stage and card are night.css; phones: building-narrow.css. */
+.page-projects main { max-width: none; padding: 0; margin: 0; }
+.house .night-card h1 { font-size: clamp(1.45rem, 1rem + 1.05vw, 1.95rem); }
+.house .night-card h2 { margin: 0 0 .7rem; font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2rem); line-height: 1.12; }
+.house .night-card h2:focus { outline: none; }
+.house-hint { display: none; font-weight: 600; }
+.has-3d .house-hint { display: block; }
+.house-windows { position: absolute; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+.has-3d .house-windows { visibility: visible; }
+.has-3d.is-open .house-windows { visibility: hidden; }
+.house-window { position: absolute; top: 0; left: 0; min-width: 44px; min-height: 44px; pointer-events: auto; color: #fff; text-decoration: none; }
+.house-window:hover, .house-window:focus-visible { outline: 3px solid #F0B132; outline-offset: 2px; z-index: 2; }
+.house-window span { position: absolute; left: 50%; bottom: -.35rem; transform: translateX(-50%); padding: .35rem .55rem; background: #0B1226; font: 700 .8125rem/1.1 var(--sans); white-space: nowrap; }
+.house-window:hover span, .house-window:focus-visible span { background: #F0B132; color: #0B1226; }
+.house-steps { display: flex; gap: 1.1rem; margin-top: .8rem; padding-top: .3rem; border-top: 1px solid var(--grid); }
+.house-step { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 .9375rem/1 var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.house-step:last-child { margin-left: auto; }
+.all-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 0; font-size: .9375rem; }
+.all-meta .when { color: var(--ink-2); }
+.all { padding-top: clamp(3rem, 6vw, 5rem); }
+.all h2 { margin: 0 0 1.2rem; }
+.all-list { margin: 0; padding: 0; list-style: none; }
+.all-list > li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto; gap: .3rem 2rem; align-items: baseline; margin: 0; padding: 1.05rem 0; border-top: 1px solid var(--grid); }
+.all-list > li:last-child { border-bottom: 1px solid var(--grid); }
+.all-list h3 { margin: 0; font-size: 1.1875rem; }
+.all-list h3 a { display: inline-block; padding: .6rem 0; margin: -.6rem 0; }
+.all-line { margin: 0; color: var(--ink-2); }
+.all-play { display: inline-block; padding: .7rem 0; margin: -.7rem 0; font-weight: 600; }

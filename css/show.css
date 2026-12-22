@@ -239,7 +239,7 @@ h2.row-label { font: 500 .8125rem/1.4 var(--mono); letter-spacing: 0; color: var
 /* A date stamp, set like the lecture list's years: bold Inter, tabular figures, amber ink (Dec 5, 2026). */
 .pl-when, .plate-when, .meta-line .stamp { font-family: var(--head); font-weight: 700; color: var(--stamp); font-variant-numeric: tabular-nums; letter-spacing: -.005em; }
 /* The status key: four definitions under the page rule, above the list they explain (two across on phones). */
-.prose > .status-key { max-width: 60rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .6rem 1.5rem; margin: .4rem 0 0; padding: .8rem 0; border-bottom: 1px solid var(--grid); font-size: .875rem; line-height: 1.4; }
+.prose > .status-key { max-width: 60rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .6rem 1.5rem; margin: .4rem 0 0; padding: .8rem 0; border-bottom: 1px solid var(--grid); font-size: .875rem; line-height: 1.4; }
 .status-key div { margin: 0; }
 .status-key dt { font-weight: 600; color: var(--ink); }
 .status-key dd { margin: 0; color: var(--ink-2); }
