@@ -1,0 +1,42 @@
+/* The Rehearsal's chart, slider and labels, on top of night.css. Phone sizes are in rehearsal-narrow.css. */
+.night-scene { cursor: grab; }
+.night-scene:active { cursor: grabbing; }
+.night-clock.is-late { background: #C22A22; color: #fff; }
+.night-tag { transition: opacity .25s; will-change: transform; font-variant-numeric: tabular-nums; }
+.night-tag.is-gone { opacity: 0; }
+.night-tag::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-bottom-width: 0; border-top-color: #0B2440; }
+.night-tag.is-hot::after { border-top-color: #C22A22; }
+.night-tag.is-good::after { border-top-color: #17683A; }
+.night-tag.is-gold::after, .night-tag.is-stairs::after { border-top-color: #FFC247; }
+.night-tag.is-lift::after { border-top-color: #8FC8FF; }
+.night-tag.is-hot { background: #C22A22; }
+.night-tag.is-good { background: #17683A; }
+.night-tag.is-gold, .night-tag.is-stairs { background: #FFC247; color: #13233D; }
+.night-tag.is-lift { background: #8FC8FF; color: #13233D; }
+.reh-chart { display: block; width: 100%; height: auto; margin: 0 0 .5rem; overflow: visible; color: var(--stamp); }
+.reh-chart text { fill: var(--mute); font: 600 12px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.reh-chart .reh-goal-name { fill: var(--ink); font-weight: 700; }
+.reh-chart .reh-tip { fill: currentColor; font-size: 14px; font-weight: 800; }
+.reh-chart.is-good { color: var(--reh-good, #1E7A45); } /* dark.css sets lighter ones */
+.reh-chart.is-bad { color: var(--reh-bad, #C22A22); }
+.reh-late { fill: #D0342C; opacity: .08; }
+.reh-rule { stroke: var(--grid); }
+.reh-axis { stroke: var(--mute); }
+.reh-goal { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.reh-past { fill: none; stroke: var(--mute); stroke-width: 1.5; opacity: .6; }
+.reh-line { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+.reh-area { fill: currentColor; opacity: .16; }
+.reh-dot { fill: currentColor; }
+.reh-status { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .5rem; }
+.reh-status .reh-look { padding: 0 1.1rem; }
+.night-card .reh-status .reh-count { margin: 0; }
+.night-card .reh-count { margin: 0 0 .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.reh-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+.reh-look { min-height: 44px; padding: 0 .3rem; border: 1px solid var(--mute); background: var(--paper); color: var(--ink); font: 600 .9375rem/1 var(--sans); cursor: pointer; }
+.reh-look[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.reh-range { display: grid; margin-bottom: .5rem; font-weight: 600; }
+.reh-range output { margin-left: .2rem; color: var(--stamp); font-weight: 800; font-variant-numeric: tabular-nums; }
+.reh-range input { width: 100%; height: 44px; margin: 0; accent-color: #D69A00; cursor: pointer; }
+.reh-lessons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: step; }
+.reh-lessons li { margin: 0; padding: .7rem .75rem; background: #FFF0B8; color: #13233D; font-weight: 700; line-height: 1.25; counter-increment: step; }
+.reh-lessons li::before { content: counter(step); display: block; margin-bottom: .2rem; color: #875400; font-size: .875rem; }

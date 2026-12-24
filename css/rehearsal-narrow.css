@@ -1,0 +1,11 @@
+/* The Rehearsal on phones: a shorter chart and a tighter card, so the model keeps most of the screen. */
+.night { min-height: 30rem; }
+.night-card { max-height: 66%; }
+.reh-chart { margin-bottom: .25rem; }
+.night-card .reh-count { margin-bottom: .5rem; }
+.reh-range { margin-bottom: .1rem; }
+.reh-range input { height: 44px; }
+.night-options { gap: .45rem; }
+.reh-lessons { gap: .4rem; margin-bottom: .7rem; }
+.reh-lessons li { display: flex; gap: .5rem; padding: .55rem .6rem; font-size: .9375rem; }
+.reh-lessons li::before { margin: 0; }

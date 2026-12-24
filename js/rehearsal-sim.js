@@ -37,7 +37,7 @@ export const stairPath = ( s ) => { // a switchback: two flights a floor
 	return p;
 };
 
-// plan: { stairs: share sent by the stairs, second: both stairs open, waves: two groups, first: the lift is kept for those who need it }
+// plan: { stairs: share sent by the stairs, second: both stairs open, waves: two groups, first: the lift is kept for those who need it, lifts: how many work }
 export function rehearse( plan = {} ) {
 	const R = RULES, rnd = dice( 7 ), n = R.guests, pace = R.walk / R.metres;
 	const order = [ ...Array( n ).keys() ].map( ( i ) => ( { i, d: ( i % 20 ) * - 0.02 + rnd() } ) ).sort( ( a, b ) => a.d - b.d ).map( ( q ) => q.i );
@@ -48,22 +48,24 @@ export function rehearse( plan = {} ) {
 	const byStairs = new Set( ! plan.stairs ? [] : [ ...( plan.first ? [] : forced ), ...list ].slice( 0, Math.round( n * plan.stairs ) ) );
 	const people = [ ...Array( n ).keys() ].map( ( i ) => ( {
 		i, p: hallSeat( i ).slice(), route: [], next: null, state: 'sits', since: 0, waited: 0, needs: NEEDS.includes( i ), size: SIZE[ i ] || 1,
-		stairs: byStairs.has( i ), pace: pace * ( 0.88 + rnd() * 0.24 ) * ( NEEDS.includes( i ) ? 0.85 : 1 ), off: ( rnd() - 0.5 ) * 0.05, seat: 0, face: - 1, climb: false, tired: 0,
+		stairs: byStairs.has( i ), pace: pace * ( 0.88 + rnd() * 0.24 ) * ( NEEDS.includes( i ) ? 0.85 : 1 ), off: ( rnd() - 0.5 ) * 0.05, seat: 0, face: - 1, climb: false, wave: 0,
 	} ) );
 	const wave = ( i ) => plan.waves && hallSeat( i )[ 1 ] > 0.15 ? 1 : 0;
+	for ( const a of people ) a.wave = wave( a.i );
 	const leaving = [ [], [] ];
 	for ( const i of plan.first ? [ ...NEEDS, ...order.filter( ( q ) => ! NEEDS.includes( q ) ) ] : order ) leaving[ wave( i ) ].push( i );
 	const out = [ { from: 0, k: 0 }, { from: R.wave, k: 0 } ];
 	mix.forEach( ( i, k ) => { people[ i ].seat = k; } );
 	const liftLine = [], lines = [ [], [] ], stairFree = [ 0, 0 ];
-	const cars = LIFT_X.map( ( x, k ) => ( { x, z: 0, state: 'open', t: k * 4, in: [], load: 0, next: 0 } ) );
-	const stuck = [];
+	const cars = LIFT_X.map( ( x, k ) => ( { x, z: 0, state: k < ( plan.lifts ?? R.lifts ) ? 'open' : 'broken', t: k * 4, in: [], load: 0, next: 0 } ) );
+	const stuck = [], curve = [ [ 0, 0 ] ]; // guests at lunch, every six seconds
+	let slow = null; // who sat down last
 	let t = 0, seated = 0, last = 0, peak = 0, longest = 0;
 
 	const go = ( a, route, next, climb = false ) => { a.route = route.map( ( p ) => p.slice() ); a.next = next; a.climb = climb; a.state = 'walks'; };
 	function toLunch( a ) {
 		const s = lunchSeat( a.seat ), door = a.p[ 0 ] < - 1.5 ? - 1.55 : 1.25;
-		go( a, [ [ door, - 0.3 + a.off, TOP ], [ door, s.aisle, TOP ], [ s.p[ 0 ], s.aisle, TOP ], s.p ], () => { a.state = 'eats'; a.face = s.aisle > s.p[ 1 ] ? 1 : - 1; seated ++; last = t; } );
+		go( a, [ [ door, - 0.3 + a.off, TOP ], [ door, s.aisle, TOP ], [ s.p[ 0 ], s.aisle, TOP ], s.p ], () => { a.state = 'eats'; a.face = s.aisle > s.p[ 1 ] ? 1 : - 1; seated ++; last = t; slow = a; } );
 	}
 	function join( a ) {
 		a.since = t;
@@ -119,6 +121,7 @@ export function rehearse( plan = {} ) {
 			}
 		} );
 		for ( const c of cars ) {
+			if ( c.state === 'broken' ) continue;
 			c.t += dt;
 			if ( c.state === 'open' ) {
 				const a = liftLine[ 0 ];
@@ -148,15 +151,18 @@ export function rehearse( plan = {} ) {
 			for ( const a of c.in ) { move( a, [ a.spot[ 0 ], a.spot[ 1 ], c.z ], 0.12 ); a.p[ 2 ] = c.z; a.dir = [ 0, - 1 ]; }
 		}
 		peak = Math.max( peak, liftLine.length );
+		if ( t % 6 === 0 || api.done ) curve.push( [ t, seated ] );
 		return ! api.done;
 	}
 	const api = {
-		people, cars, liftLine, lines, stuck, step,
+		people, cars, liftLine, lines, stuck, curve, step,
 		get t() { return t; },
 		get seated() { return seated; },
 		get peak() { return peak; },
+		get climbing() { return people.reduce( ( k, a ) => k + ( a.climb && a.state === 'walks' ? 1 : 0 ), 0 ); },
+		get settled() { return people.every( ( a ) => a.state !== 'sits' && ( a.state !== 'walks' || a.climb || a.p[ 2 ] > 0.01 ) ); }, // nobody is still on the way to a queue
 		get done() { return seated + stuck.length >= n && stuck.every( ( a ) => a.state === 'stuck' ) || t > 3000; },
-		get result() { return { last, seated, missing: n - seated, longest, peak, ok: last <= R.target }; },
+		get result() { return { last, seated, missing: n - seated, longest, peak, curve, by: slow?.stairs ? 'stairs' : 'lift', ok: last <= R.target }; },
 		finish() { while ( step() ); return api.result; },
 	};
 	return api;

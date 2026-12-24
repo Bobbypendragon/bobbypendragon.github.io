@@ -6,21 +6,32 @@ import {
 } from './vendor/three/three.module.js';
 import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js';
 import { createPost, markGlow } from './post.js';
-import { NEEDS, RULES, clock as says, rehearse } from './rehearsal-sim.js';
+import { FLOOR, NEEDS, RULES, clock as says, lunchSeat, rehearse, stairPath } from './rehearsal-sim.js';
 
 const LAMPS = [ 'moon', 'house', 'key', 'dawn' ];
-const SHOTS = { // looked-at point, metres that must fit across and up, tilt (90 is level), turn to the right
+const SHOTS = { // looked-at point, metres that must fit across and up, tilt (90 is level), turn to the right; `narrow` changes it on phones
 	wide: { t: [ 0.15, 0.3, 2.78 ], w: 6.7, h: 4.7, tilt: 79, turn: 9 },
-	hall: { t: [ 0.22, 0, 2.3 ], w: 5.5, h: 3.15, tilt: 73, turn: 5 },
-	lift: { t: [ 0.95, - 0.2, 1.75 ], w: 3.6, h: 1.9, tilt: 72, turn: 10 },
+	hall: { t: [ 0.16, 0, 2.62 ], w: 5.75, h: 4.1, tilt: 75, turn: 5, narrow: { t: [ - 0.02, 0, 2.7 ], w: 6.1 } },
+	lift: { t: [ 0.7, - 0.3, 1.78 ], w: 3.1, h: 1.9, tilt: 68, turn: 12, narrow: { t: [ 0.95, - 0.3, 1.72 ], w: 2.5 } },
+	stairs: { t: [ - 1.55, - 0.3, 1.78 ], w: 2.6, h: 2.1, tilt: 74, turn: - 9, narrow: { t: [ - 1.6, - 0.3, 1.78 ], w: 2.2 } },
+	lunch: { t: [ - 0.05, 0.1, 2.78 ], w: 3.5, h: 2.1, tilt: 67, turn: 4, narrow: { t: [ - 0.1, 0.1, 2.7 ], w: 3.2 } },
+	last: { t: [ 0.5, - 0.3, 1.4 ], w: 1.9, h: 1.2, tilt: 69, turn: 8, narrow: { w: 1.6 } },
+	ground: { t: [ - 0.15, - 0.35, 1.42 ], w: 4.1, h: 1.6, tilt: 70, turn: 3, narrow: { t: [ - 0.4, - 0.35, 1.95 ], w: 3.3 } },
 	stuck: { t: [ - 1.2, - 0.6, 1.24 ], w: 1.05, h: 0.62, tilt: 72, turn: - 3 },
-	lunch: { t: [ - 0.05, 0.3, 3.12 ], w: 3.5, h: 2.7, tilt: 71, turn: 3 },
-	coco: { t: [ 0.3, 0.6, 3.3 ], w: 4.3, h: 2.9, tilt: 80, turn: 4 },
+	coco: { t: [ - 0.35, 0.6, 3.4 ], w: 5.3, h: 3.2, tilt: 80, turn: 4, narrow: { w: 5.6 } },
+	party: { t: [ 0, 0.3, 3.2 ], w: 4.4, h: 2.9, tilt: 72, turn: 3, narrow: { t: [ - 0.45, 0.3, 3.1 ], w: 5.5 } },
 };
+const TOP = FLOOR * 2;
+const ROUTES = { // the ways up, in the crowd's own units: drawn as moving dots while a plan is being made
+	lift: [ [ 0.74, 0.25, 0 ], [ 0.74, - 0.32, 0 ], [ 1.75, - 0.32, 0 ], [ 1.75, 0.18, 0 ], [ 1.75, 0.18, TOP ], [ 1.75, - 0.28, TOP ], [ 1.25, - 0.28, TOP ], [ 1.25, 0.03, TOP ], [ 0.5, 0.03, TOP ] ],
+	stairs: [ [ - 1.32, 0.25, 0 ], [ - 1.32, - 0.55, 0 ], ...stairPath( 0 ), [ - 1.55, - 0.28, TOP ], [ - 1.55, 0.03, TOP ], [ - 0.8, 0.03, TOP ] ],
+	second: [ [ 0.74, 0.25, 0 ], [ 0.74, - 0.55, 0 ], ...stairPath( 1 ), [ 1.25, - 0.05, TOP ], [ 1.25, 0.36, TOP ], [ 0.5, 0.36, TOP ] ],
+};
+const BY_LIFT = '#4FA8FF', BY_STAIRS = '#FFB022';
 const COATS = [ '#FBF3E6', '#E0A060', '#8D97A6', '#C98A52', '#4A4250', '#F3D9B0', '#B9A48E', '#FFFFFF' ];
 const SHIRTS = [ '#D8436B', '#17A398', '#F0B132', '#3E6FB0', '#7A4FA3', '#E8743B', '#4F9A5B', '#F2E6D0' ];
 
-export async function createRoom( canvas, { model, reduce, small, onPick, onFrame } ) {
+export async function createRoom( canvas, { model, reduce, small, onPick, onTap, onFrame } ) {
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
 	renderer.outputColorSpace = SRGBColorSpace;
 	const [ { meta, gltf, maps, detail, probeNight, probeDawn, late } ] = await Promise.all( [
@@ -93,8 +104,10 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 	// ---------------------------------------------------------------- the guests
 	const n = RULES.guests, m4 = new Matrix4(), q4 = new Quaternion(), up = new Vector3( 0, 1, 0 ), one = new Vector3( 1, 1, 1 ), v = new Vector3(), tint = new Color();
 	const meshOf = ( name ) => { let g = null; const o = node( 'mv_' + name ); o.traverse( ( x ) => { if ( x.isMesh ) g = x; } ); o.removeFromParent(); return g.geometry; };
+	const twin = () => { const m = solid.clone(); m.onBeforeCompile = solid.onBeforeCompile; return m; }; // the crowd's own copies: sharing Coco's makes three.js work its settings out again on every draw
+	const painted = twin(), plain = twin();
 	const crowd = ( name, count, colours ) => {
-		const m = new InstancedMesh( meshOf( name ), solid, count );
+		const m = new InstancedMesh( meshOf( name ), colours ? painted : plain, count );
 		m.frustumCulled = false;
 		if ( colours ) for ( let i = 0; i < count; i ++ ) m.setColorAt( i, tint.set( colours[ ( i * 7 + ( i >> 3 ) * 3 ) % colours.length ] ) );
 		scene.add( m );
@@ -132,11 +145,15 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		scene.add( r );
 		return r;
 	} );
-	let sim = rehearse( {} ), old = null, part = 0, running = null, showing = false, speed = 0;
+	const starRing = new Mesh( disc, new MeshBasicMaterial( { map: ringArt.tex, color: '#FF6A4A', ...KEEP, depthTest: false } ) );
+	starRing.visible = false;
+	scene.add( starRing );
+	let sim = rehearse( {} ), old = null, part = 0, running = null, showing = false, speed = 0, planning = false, star = null;
 	const heads = new Float32Array( n ).fill( - Math.PI / 2 ), steps = new Float32Array( n );
 	const keep = () => { old = sim.people.map( ( a ) => [ a.p[ 0 ], a.p[ 1 ], a.p[ 2 ] ] ); };
 	keep();
 	const COAT = [ ...Array( n ) ].map( ( _, i ) => new Color( { 23: '#FBF3E6', 58: '#E9A25C', 91: '#8D97A6', 124: '#FFFFFF', 157: '#C98A52', 186: '#A9B4C4' }[ i ] || COATS[ ( i * 7 + ( i >> 3 ) * 3 ) % COATS.length ] ) );
+	const wearing = COAT.map( ( c ) => c.clone() ), byLift = new Color( BY_LIFT ), byStairs = new Color( BY_STAIRS );
 	const cross = new Color( '#FF3B22' );
 	const cold = new Color( '#120A08' ), warm = new Color( '#FF9A2E' ), hot = new Color( '#F2301E' );
 	const spotOf = ( i, out ) => { const a = sim.people[ i ].p, b = old[ i ]; return out.copy( at( b[ 0 ] + ( a[ 0 ] - b[ 0 ] ) * part, b[ 1 ] + ( a[ 1 ] - b[ 1 ] ) * part, meta.hall + b[ 2 ] + ( a[ 2 ] - b[ 2 ] ) * part ) ); };
@@ -155,7 +172,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			if ( ! reduce() ) {
 				if ( moved > 0.004 && ! wheels && a.state !== 'rides' ) v.y += Math.abs( Math.sin( steps[ i ] + i ) ) * 0.014;
 				else if ( a.state === 'eats' ) v.y += 0.004 * Math.max( 0, Math.sin( t * 5 + i * 1.7 ) );
-				else if ( a.state === 'stuck' && showing && ! wheels ) v.y += Math.abs( Math.sin( t * 4 + i ) ) * 0.02;
+				else if ( a.state === 'stuck' && showing === true && ! wheels ) v.y += Math.abs( Math.sin( t * 4 + i ) ) * 0.02;
 			}
 			if ( wheels ) v.y += 0.026;
 			else if ( a.state === 'eats' || a.state === 'sits' ) v.y += 0.012;
@@ -169,10 +186,12 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 				m4.compose( v, q4, one );
 				for ( const [ mesh, who ] of Object.values( carried ) ) { const k = who.indexOf( i ); if ( k >= 0 ) mesh.setMatrixAt( k, m4 ); }
 				const r = rings[ NEEDS.indexOf( i ) ];
-				r.visible = showing && ( a.state === 'stuck' || showing === 'all' );
+				const seat = showing === 'seats' && a.state === 'stuck' ? lunchSeat( a.seat ).p : null; // the places nobody reached
+				r.visible = Boolean( showing ) && ( a.state === 'stuck' || showing === 'all' );
 				if ( r.visible ) {
 					const u = reduce() ? 0.4 : ( t * 0.8 + i * 0.13 ) % 1;
-					r.position.set( v.x, floor + 0.012, v.z );
+					if ( seat ) r.position.copy( at( seat[ 0 ], seat[ 1 ], meta.hall + seat[ 2 ] + 0.07 ) );
+					else r.position.set( v.x, floor + 0.012, v.z );
 					r.scale.setScalar( 0.12 + 0.08 * u );
 					r.material.opacity = 1 - u * 0.8;
 				}
@@ -180,10 +199,22 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			const w = a.state === 'queues' ? clamp01( ( a.waited - 45 ) / 240 ) : 0, on = a.state === 'queues' && a.waited > 45 ? 1 : 0;
 			a.glow = ( a.glow || 0 ) + ( on - ( a.glow || 0 ) ) * ( reduce() ? 1 : 1 - Math.exp( - dt * 5 ) );
 			tint.copy( warm ).lerp( hot, w ).lerp( cold, 1 - a.glow );
+			const way = a.stairs ? byStairs : byLift;
+			if ( planning ) tint.copy( way );
 			pools.setColorAt( i, tint );
-			coats.setColorAt( i, tint.copy( COAT[ i ] ).lerp( cross, a.glow * ( 0.12 + 0.6 * w ) ) ); // redder the longer they wait
-			m4.makeScale( 0.085 + 0.055 * a.glow, 1, 0.085 + 0.055 * a.glow ).setPosition( v.x, floor + 0.0075, v.z );
+			tint.copy( COAT[ i ] );
+			if ( planning ) tint.lerp( way, a.wave ? 0.5 : 0.85 ); // who goes which way; the second wave is paler
+			wearing[ i ].lerp( tint, reduce() ? 1 : 1 - Math.exp( - dt * 9 ) );
+			coats.setColorAt( i, tint.copy( wearing[ i ] ).lerp( cross, a.glow * ( 0.12 + 0.6 * w ) ) ); // redder the longer they wait
+			const wide = 0.085 + 0.055 * Math.max( a.glow, planning ? 0.5 : 0 );
+			m4.makeScale( wide, 1, wide ).setPosition( v.x, floor + 0.0075, v.z );
 			pools.setMatrixAt( i, m4 );
+		}
+		starRing.visible = star !== null;
+		if ( star !== null ) {
+			spotOf( star, v );
+			starRing.position.set( v.x, v.y + 0.012, v.z );
+			starRing.scale.setScalar( reduce() ? 0.17 : 0.16 + 0.02 * Math.sin( t * 5 ) );
 		}
 		for ( const m of [ coats, shirts, faces, pools, ...Object.values( carried ).map( ( c ) => c[ 0 ] ) ] ) m.instanceMatrix.needsUpdate = true;
 		pools.instanceColor.needsUpdate = coats.instanceColor.needsUpdate = true;
@@ -225,19 +256,76 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 	const seeds = [ ...Array( N ) ].map( () => [ - 3.8 + Math.random() * 8, - 2.6 + Math.random() * 4.4, 1.2 + Math.random() * 3.8, Math.random() * 6.28 ] );
 	scene.add( motes );
 
+	// ---------------------------------------------------------------- the ways up, as moving dots
+	const dotArt = paint( 64, 64, ( ctx ) => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc( 32, 32, 25, 0, 7 ); ctx.fill(); } );
+	dotArt.again();
+	const GAP = 0.13, paths = Object.entries( ROUTES ).map( ( [ name, points ] ) => {
+		const p = points.map( ( [ x, y, z ] ) => at( x, y, meta.hall + z + 0.05 ) ), ends = [ 0 ];
+		for ( let i = 1; i < p.length; i ++ ) ends.push( ends[ i - 1 ] + p[ i ].distanceTo( p[ i - 1 ] ) );
+		return { name, p, ends, length: ends.at( - 1 ), count: Math.floor( ends.at( - 1 ) / GAP ), on: 0, goal: 0, colour: new Color( name === 'lift' ? BY_LIFT : BY_STAIRS ) };
+	} );
+	const dots = new InstancedMesh( new PlaneGeometry( 1, 1 ), new MeshBasicMaterial( { map: dotArt.tex, ...KEEP, depthTest: false } ), paths.reduce( ( k, r ) => k + r.count, 0 ) );
+	dots.frustumCulled = false;
+	dots.renderOrder = 5;
+	{ let k = 0; for ( const r of paths ) for ( let i = 0; i < r.count; i ++ ) dots.setColorAt( k ++, r.colour ); }
+	scene.add( dots );
+	function drawRoutes( dt, t ) {
+		for ( const r of paths ) r.on += ( r.goal - r.on ) * ( reduce() ? 1 : 1 - Math.exp( - dt * 6 ) );
+		dots.visible = paths.some( ( r ) => r.on > 0.01 );
+		if ( ! dots.visible ) return;
+		let k = 0;
+		for ( const r of paths ) {
+			let leg = 1;
+			for ( let i = 0; i < r.count; i ++ ) {
+				const d = ( i + ( reduce() ? 0.5 : ( t * 2.4 ) % 1 ) ) * GAP;
+				while ( leg < r.p.length - 1 && d > r.ends[ leg ] ) leg ++;
+				v.lerpVectors( r.p[ leg - 1 ], r.p[ leg ], clamp01( ( d - r.ends[ leg - 1 ] ) / Math.max( 1e-4, r.ends[ leg ] - r.ends[ leg - 1 ] ) ) );
+				const tail = Math.min( 1, d / 0.3, ( r.length - d ) / 0.3 ), beat = reduce() ? 0.5 : Math.max( 0, Math.sin( d * 2.2 - t * 5 ) );
+				dots.setMatrixAt( k ++, m4.compose( v, camera.quaternion, shineScale.setScalar( Math.max( 1e-4, r.on * tail * ( 0.034 + 0.022 * beat ) ) ) ) );
+			}
+		}
+		dots.instanceMatrix.needsUpdate = true;
+	}
+
+	// ---------------------------------------------------------------- confetti, when everyone gets lunch
+	const BITS = small ? 80 : 170, paper = new InstancedMesh( new PlaneGeometry( 0.05, 0.032 ), new MeshBasicMaterial( { side: DoubleSide } ), BITS );
+	paper.frustumCulled = false;
+	const bits = [ ...Array( BITS ) ].map( ( _, i ) => { paper.setColorAt( i, tint.set( [ '#F0B132', '#D8436B', '#17A398', '#4FA8FF', '#FBF3E6', '#E8743B' ][ i % 6 ] ) ); return [ Math.random(), Math.random(), Math.random(), Math.random() ]; } );
+	scene.add( paper );
+	let thrown = - 99;
+	function drawPaper( t ) {
+		const age = t - thrown;
+		paper.visible = age < 6 && ! reduce();
+		if ( ! paper.visible ) return;
+		bits.forEach( ( [ a, b, c, d ], i ) => {
+			const s = age - c * 0.7, fall = 4.7 + b * 0.7 - s * ( 0.42 + 0.3 * d );
+			v.copy( at( - 2 + a * 4.2 + 0.12 * Math.sin( s * 2.6 + d * 6.28 ), - 0.75 + d * 1.5, fall ) );
+			q4.setFromAxisAngle( spinAxis.set( a - 0.5, c - 0.5, 0.6 ).normalize(), s * ( 3 + 5 * b ) );
+			paper.setMatrixAt( i, m4.compose( v, q4, shineScale.setScalar( s < 0 ? 1e-4 : clamp01( s * 5 ) * clamp01( ( fall - 2.42 ) * 6 ) + 1e-4 ) ) );
+		} );
+		paper.instanceMatrix.needsUpdate = true;
+	}
+	const spinAxis = new Vector3();
+
 	// ---------------------------------------------------------------- the camera
 	let width = 1, height = 1, ratio = Math.min( window.devicePixelRatio || 1, 2 ), free = { x: 0, y: 0, w: 1, h: 1 }, settle = 0;
-	const goal = { ...SHOTS.wide, t: new Vector3( ...SHOTS.wide.t ) }, now = { t: goal.t.clone(), d: 0, tilt: goal.tilt, turn: goal.turn };
+	let spin = 0, spinGoal = 0; // a drag turns the model a little
+	const goal = { ...SHOTS.wide, t: new Vector3( ...SHOTS.wide.t ), follow: null }, now = { t: goal.t.clone(), d: 0, tilt: goal.tilt, turn: goal.turn };
 	const pointer = new Vector2(), drift = new Vector2(), eye = new Vector3(), aim = new Vector3();
 	const distanceFor = ( s ) => { const tan = Math.tan( camera.fov * Math.PI / 360 ); return Math.max( s.h / 2 / ( tan * free.h / height ), s.w / 2 / ( tan * free.w / height ) ); };
 	function place( dt, t ) {
 		const k = reduce() ? 1 : 1 - Math.exp( - dt * 2.2 ), calm = reduce() ? 0 : 1;
-		now.t.lerp( goal.t, k );
+		if ( goal.follow !== null ) {
+			const g = sim.people[ goal.follow ].p;
+			goal.t.set( Math.max( - 1.3, Math.min( 1.55, g[ 0 ] ) ), g[ 1 ], meta.hall + g[ 2 ] + 0.36 );
+		}
+		now.t.lerp( goal.t, goal.follow !== null && ! reduce() ? 1 - Math.exp( - dt * 5 ) : k ); // a followed guest moves fast
+		spin += ( spinGoal - spin ) * ( reduce() ? 1 : 1 - Math.exp( - dt * 9 ) );
 		now.d += ( distanceFor( goal ) - now.d ) * k;
 		now.tilt += ( goal.tilt - now.tilt ) * k;
 		now.turn += ( goal.turn - now.turn ) * k;
 		drift.lerp( pointer, 1 - Math.exp( - dt * 3 ) );
-		const tilt = Math.min( 88, now.tilt + calm * ( - drift.y * 1.6 + Math.sin( t * 0.21 ) * 0.3 ) ) * Math.PI / 180, turn = ( now.turn + calm * ( drift.x * 4 + Math.sin( t * 0.13 ) * 0.7 ) ) * Math.PI / 180;
+		const tilt = Math.min( 88, now.tilt + calm * ( - drift.y * 1.6 + Math.sin( t * 0.21 ) * 0.3 ) ) * Math.PI / 180, turn = ( now.turn + spin + calm * ( drift.x * 4 + Math.sin( t * 0.13 ) * 0.7 ) ) * Math.PI / 180;
 		aim.copy( at( now.t.x, now.t.y, now.t.z ) );
 		eye.copy( at( Math.sin( turn ) * Math.sin( tilt ), - Math.cos( turn ) * Math.sin( tilt ), Math.cos( tilt ) ) );
 		camera.position.copy( aim ).addScaledVector( eye, now.d );
@@ -281,11 +369,11 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 	function advance( dt ) {
 		if ( ! running ) return;
 		// quick at first; quicker still while a long queue drains
-		const want = running.skip ? 400 : sim.t < 100 ? 17 : sim.t < 260 ? 26 : 44;
+		const want = running.skip ? 400 : sim.t < 100 ? 17 : sim.t < 260 ? 27 : 52;
 		speed += ( want - speed ) * ( running.skip ? 1 : 1 - Math.exp( - dt * 1.5 ) );
 		part += dt * speed / 0.5;
 		while ( part >= 1 && ! sim.done ) { keep(); sim.cars.forEach( ( c ) => { c.was = c.z; } ); sim.step( 0.5 ); part -= 1; }
-		running.tick?.( sim );
+		running?.tick?.( sim );
 		const label = says( sim.t );
 		if ( label !== liveAt ) { liveAt = label; board.again( rows, [ livePlan, label, '' ] ); }
 		if ( sim.done ) { part = 1; const r = running; running = null; r.done( sim.result ); }
@@ -322,6 +410,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		boardMesh.material.color.setScalar( 0.35 + 0.6 * kNow + 0.4 * d );
 		advance( dt );
 		drawCrowd( dt, t );
+		drawPaper( t );
 		live( t, reduce() ? 1 : dt );
 		minutes += ( sim.t / 60 - minutes ) * ( reduce() ? 1 : 1 - Math.exp( - dt * 9 ) );
 		loose.clock__minute.rotation.z = - minutes / 60 * Math.PI * 2;
@@ -333,8 +422,9 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		} );
 		motes.instanceMatrix.needsUpdate = true;
 		place( dt, t );
+		drawRoutes( dt, t );
 		post.render( scene, camera, 1 - ( free.y + free.h / 2 ) / height, 0.5 );
-		onFrame?.( sim );
+		onFrame?.();
 		if ( ! reduce() || settle -- > 0 || running ) raf = requestAnimationFrame( frame );
 	}
 	const shineScale = new Vector3();
@@ -370,14 +460,19 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			pointer.set( ( e.clientX - r.left ) / r.width * 2 - 1, - ( ( e.clientY - r.top ) / r.height * 2 - 1 ) );
 			canvas.classList.toggle( 'can-pick', picking && under( e ) !== null );
 		}
+		if ( downAt && e.buttons ) spinGoal = Math.max( - 17, Math.min( 17, downAt[ 2 ] - ( e.clientX - downAt[ 0 ] ) / r.width * 60 ) );
 		wake();
 	} );
-	canvas.addEventListener( 'pointerdown', ( e ) => { downAt = [ e.clientX, e.clientY ]; } );
+	canvas.addEventListener( 'pointerdown', ( e ) => { downAt = [ e.clientX, e.clientY, spinGoal ]; } );
 	canvas.addEventListener( 'pointerup', ( e ) => {
-		if ( ! picking || ! downAt || Math.hypot( e.clientX - downAt[ 0 ], e.clientY - downAt[ 1 ] ) > 8 ) return;
-		const i = under( e );
+		const from = downAt;
+		downAt = null;
+		if ( ! from || Math.hypot( e.clientX - from[ 0 ], e.clientY - from[ 1 ] ) > 8 ) return;
+		const i = picking ? under( e ) : null, r = canvas.getBoundingClientRect();
 		if ( i !== null ) onPick( i );
+		else onTap?.( e.clientX - r.left, e.clientY - r.top );
 	} );
+	for ( const k of [ 'pointercancel', 'pointerleave' ] ) canvas.addEventListener( k, () => { downAt = null; } );
 
 	lamps.moon.now = lamps.moon.goal = 1;
 	resize();
@@ -391,13 +486,33 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 	return {
 		resize, wake,
 		setFree( b ) { const first = free.w === 1; free = b; if ( first ) now.d = distanceFor( goal ) * ( reduce() ? 1 : 1.25 ); wake(); },
-		shot( name ) { const s = SHOTS[ name ]; goal.t = new Vector3( ...s.t ); Object.assign( goal, { w: s.w, h: s.h, tilt: s.tilt, turn: s.turn } ); wake(); },
+		shot( name, follow = null ) { // follow: a guest to keep in the middle
+			const s = { ...SHOTS[ name ], ...( width < 960 ? SHOTS[ name ].narrow : null ) };
+			goal.t = new Vector3( ...s.t );
+			Object.assign( goal, { w: s.w, h: s.h, tilt: s.tilt, turn: s.turn, follow } );
+			spinGoal = 0;
+			wake();
+		},
 		lamp( name, on, by = 2 ) { lamps[ name ].goal = on; lamps[ name ].speed = by; if ( name === 'dawn' && on ) morning(); wake(); },
 		mood( m ) { if ( coco.mood !== m ) { coco.mood = m; coco.since = 0; } if ( m === 'glad' ) coco.bounce = 1; wake(); },
 		gaze( y = null ) { coco.gaze = y; wake(); },
 		gate( shut ) { loose.gate.visible = shut; wake(); },
 		// everyone back in their seats, ready for a plan
-		reset( plan = {} ) { running = null; sim = rehearse( plan ); part = 0; keep(); showing = false; heads.fill( - Math.PI / 2 ); wake(); },
+		reset( plan = {} ) { running = null; sim = rehearse( plan ); part = 0; keep(); showing = false; planning = false; star = null; for ( const r of paths ) r.goal = 0; heads.fill( - Math.PI / 2 ); wake(); },
+		// before a run: who goes which way, and the ways up
+		plan( plan, colours = true ) {
+			this.reset( plan );
+			planning = colours;
+			const on = { lift: ! ( plan.stairs >= 1 ) || plan.first, stairs: plan.stairs > 0, second: plan.stairs > 0 && plan.second };
+			for ( const r of paths ) r.goal = on[ r.name ] ? 1 : 0;
+			wake();
+		},
+		routes( ...names ) { for ( const r of paths ) r.goal = names.includes( r.name ) ? 1 : 0; wake(); },
+		star( i = null ) { star = i; wake(); },
+		confetti() { thrown = t; wake(); },
+		crowd: () => sim,
+		guest( i ) { const a = sim.people[ i ].p, b = old[ i ]; return a.map( ( x, k ) => b[ k ] + ( x - b[ k ] ) * part ); },
+		spot( [ x, y, z ] ) { return toScreen( v.copy( at( x, y, meta.hall + z ) ) ); }, // where a place in the model is on the screen
 		run( plan, name, tick ) {
 			this.reset( plan );
 			livePlan = name;
