@@ -11,6 +11,9 @@ const live = root.querySelector( '.night-live' );
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 const phone = window.matchMedia( '(max-width: 59.99em)' );
 const reduce = () => calm.matches;
+const small = phone.matches || navigator.connection?.saveData === true;
+const model = import( small ? '../models/night-phone.model.js' : '../models/night.model.js' ); // the big download starts first, while the drawing code loads
+model.catch( () => 0 );
 let room = null, run = 0, beat = null, tagsOn = false, inside = null;
 
 const el = ( tag, props = {}, ...kids ) => {
@@ -420,7 +423,7 @@ document.documentElement.classList.add( 'night-js' );
 	try {
 		const { createRoom } = await import( './night-room.js' );
 		room = await createRoom( canvas, {
-			reduce, small: phone.matches || navigator.connection?.saveData === true, onFrame: placeTags,
+			reduce, model, small, onFrame: placeTags,
 			onPick: ( { who, card: i } ) => {
 				if ( i !== undefined ) beat?.pick?.( i );
 				else if ( beat?.open && ! inside ) look( who );

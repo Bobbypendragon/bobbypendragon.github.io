@@ -137,6 +137,20 @@ export function createPost( renderer, { samples = 4 } = {} ) {
 		// a struggling device gives up the lens before it gives up sharpness
 		get lens() { return lens; },
 		set lens( on ) { lens = on; },
+		// Compile everything ahead of the first frame, for where it will really be drawn: three makes a different program for
+		// the screen than for the board, so compiling with no target set prepares the wrong one and the first frame stalls.
+		prepare( object, camera, scene = null ) {
+			const jobs = [];
+			renderer.setRenderTarget( board );
+			jobs.push( renderer.compileAsync( object, camera, scene ) );
+			for ( const [ material, target ] of [ [ pick, a ], [ blur, a ], [ shrink, s ], [ finish, null ] ] ) {
+				quad.material = material;
+				renderer.setRenderTarget( target );
+				jobs.push( renderer.compileAsync( quad, quadCamera ) );
+			}
+			renderer.setRenderTarget( null );
+			return Promise.all( jobs );
+		},
 		render( scene, camera, focusY = 0.5, amount = 0 ) {
 			renderer.setRenderTarget( board );
 			renderer.render( scene, camera );

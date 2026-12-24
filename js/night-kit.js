@@ -1,7 +1,7 @@
 // What the office rooms share (the Night Shift, the Rehearsal): how a baked surface, a toy, an eye and fur are drawn.
 // Each room was baked once per lamp; the light maps are stored as cube roots and add up in the shader.
 import {
-	InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, RepeatWrapping,
+	DataTexture, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, RepeatWrapping,
 	Color, Texture, TextureLoader, Vector2, Vector3,
 } from './vendor/three/three.module.js';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
@@ -18,6 +18,12 @@ const f = ( v ) => Number( v ).toFixed( 3 );
 // box: the room's inside, for reflections (lo, hi) and how far from the middle still counts as inside (x, z)
 export function createSurfaces( { renderer, meta, maps, lamps: LAMPS, detail, probeNight, probeDawn, small, box, zones } ) {
 	const weights = LAMPS.map( () => 0 );
+	// a lamp's map can come later (setMap); until then it is black, and seen() fades it in
+	const black = new DataTexture( new Uint8Array( [ 0, 0, 0, 255 ] ), 1, 1 );
+	black.needsUpdate = true;
+	const mapU = maps.map( ( m ) => ( { value: m || black } ) ), have = maps.map( ( m ) => ( m ? 1 : 0 ) );
+	const setMap = ( i, tex ) => { renderer.initTexture( tex ); mapU[ i ].value = tex; };
+	const seen = ( i, dt ) => have[ i ] = mapU[ i ].value === black ? 0 : Math.min( 1, have[ i ] + dt * 2 );
 	detail.wrapS = detail.wrapT = RepeatWrapping;
 	detail.anisotropy = Math.min( 8, renderer.capabilities.getMaxAnisotropy() );
 	for ( const t of [ probeNight, probeDawn ] ) t.wrapS = RepeatWrapping;
@@ -51,7 +57,7 @@ export function createSurfaces( { renderer, meta, maps, lamps: LAMPS, detail, pr
 		shader.uniforms.wt = wUniform;
 		if ( Z ) Object.assign( shader.uniforms, { zone, zLo: { value: zones.boxes.map( ( b ) => b[ 0 ] ) }, zHi: { value: zones.boxes.map( ( b ) => b[ 1 ] ) }, zAt: { value: zones.boxes.map( ( b ) => b[ 2 ] ) } } );
 		Object.assign( shader.uniforms, shared );
-		LAMPS.forEach( ( k, i ) => { shader.uniforms[ 'lm' + i ] = { value: maps[ i ] }; } );
+		LAMPS.forEach( ( k, i ) => { shader.uniforms[ 'lm' + i ] = mapU[ i ]; } );
 		shader.vertexShader = 'attribute vec2 uv1, uv2; varying vec2 vLm, vSurf; varying vec2 vKind; varying vec3 vP, vN;\n' + shader.vertexShader.replace( '#include <begin_vertex>', `#include <begin_vertex>
 			vLm = uv; vSurf = uv1; vKind = uv2;
 			vP = ( modelMatrix * vec4( position, 1.0 ) ).xyz;
@@ -176,16 +182,33 @@ export function createSurfaces( { renderer, meta, maps, lamps: LAMPS, detail, pr
 		return coat;
 	}
 	const glint = new MeshBasicMaterial( { vertexColors: true } );
-	return { shared, weights, zone: zone.value, roomMaterial, rim, solid, growFur, glint };
+	return { shared, weights, setMap, seen, zone: zone.value, roomMaterial, rim, solid, growFur, glint };
 }
 
 const draco = new WorkerDracoLoader().preload();
 export function loadModel( glb ) {
 	const loader = new GLTFLoader();
 	loader.setDRACOLoader( draco );
-	const bin = atob( glb ), bytes = new Uint8Array( bin.length );
-	for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
+	let bytes = Uint8Array.fromBase64?.( glb ); // quick where the browser has it
+	if ( ! bytes ) {
+		const bin = atob( glb );
+		bytes = new Uint8Array( bin.length );
+		for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
+	}
 	return loader.parseAsync( bytes.buffer, '' );
+}
+// Everything a room needs before it can be shown. model: the model file, already on its way (the page starts it first).
+// Phones get their own lighter model file, whose map list points at the small maps. later: lamps nobody sees yet; late( lamp )
+// fetches one, once.
+export async function loadRoom( model, { lamps, later = [] } ) {
+	const { meta, glb } = await model;
+	const [ gltf, detail, probeNight, probeDawn, ...maps ] = await Promise.all( [
+		loadModel( glb ), loadMap( meta.maps.detail ), loadMap( meta.maps[ 'probe-night' ] ), loadMap( meta.maps[ 'probe-dawn' ] ),
+		...lamps.map( ( k ) => later.includes( k ) ? null : loadMap( meta.maps[ k ] ) ),
+	] );
+	const asked = {};
+	const late = ( k, surfaces ) => later.includes( k ) ? asked[ k ] ||= loadMap( meta.maps[ k ] ).then( ( t ) => surfaces.setMap( lamps.indexOf( k ), t ) ) : Promise.resolve();
+	return { meta, gltf, maps, detail, probeNight, probeDawn, late };
 }
 export async function loadMap( url ) {
 	let tex = null;

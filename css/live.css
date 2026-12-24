@@ -1,0 +1,36 @@
+/* The live picture on each project page (Dec 2026; _tools/live.py, js/live.js). Phones: live-narrow.css. */
+.live { margin: 0; }
+.live-page .show-head { padding-bottom: .2rem; }
+.live-stage { position: relative; height: clamp(24rem, 100svh - 26.5rem, 36rem); overflow: hidden; background: #0B1430; }
+.live-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.can-tap .live-canvas { cursor: pointer; }
+.live-pause { position: absolute; top: .5rem; right: .5rem; min-width: 44px; min-height: 44px; padding: 0 .8rem; border: 0; background: rgba(7, 13, 34, .72); color: #fff; font: 600 .875rem/1 var(--sans); cursor: pointer; }
+.live-pause:hover { text-decoration: underline; text-underline-offset: .25em; }
+.live-pause.is-idle, .live-pause[hidden] { display: none; }
+.live-say { min-height: 1.4em; margin: 0; padding: 1rem 0 0; font: 700 1.25rem/1.4 var(--head); letter-spacing: -.01em; }
+.live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem .8rem; padding: .9rem 0 0; }
+.live-bar .btn-stage { cursor: pointer; }
+.live-bar .btn-stage:disabled { opacity: .45; cursor: default; }
+.live-btn { min-height: 44px; padding: 0 .95rem; border: 1px solid var(--mute); background: var(--paper); color: var(--ink); font: 600 .9688rem/1.1 var(--sans); cursor: pointer; }
+.live-btn:hover:not(:disabled) { border-color: var(--ink); }
+.live-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.live-btn:disabled { opacity: .45; cursor: default; }
+.live-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.live-choice > span { margin-right: .4rem; font-weight: 600; }
+.live-range { display: grid; gap: .1rem; min-width: 15rem; font-weight: 600; }
+.live-range output { margin-left: .35rem; color: var(--stamp); }
+.live-range input { width: 100%; height: 44px; margin: 0; accent-color: #D69A00; cursor: pointer; }
+.live figcaption { max-width: 60rem; margin: 0; padding: .7rem 0 0; color: var(--mute); font-size: .9063rem; }
+.live-pins { position: absolute; inset: 0; pointer-events: none; }
+.live-pins .live-btn { position: absolute; top: 0; left: 0; width: 60px; height: 60px; padding: 0; border: 0; background: none; color: transparent; font-size: 0; border-radius: 50%; pointer-events: auto; }
+.live-pins .live-btn:hover { box-shadow: 0 0 0 2px #F0B132; }
+.live-clarke .live-btn.is-done:not([aria-pressed="true"]) { border-color: var(--gold); box-shadow: inset 0 -3px 0 var(--gold); }
+.no-live .live-stage, .no-live .live-bar, .no-live .live-say { display: none; }
+/* the page around it */
+.live-page .result-first { margin-top: 2.6rem; }
+.live-page .result-first .btn-row { margin-top: 1.4rem; }
+.live-page .result-first p + p { margin-top: .7rem; }
+.live-real { margin: 2.8rem 0 0; }
+.live-real h2 { margin: 0 0 1rem; }
+.live-real .show-hero, .live-real .beat-media { margin: 0; }
+.live-real .show-hero > a, .live-real .beat-media { max-width: 60rem; }

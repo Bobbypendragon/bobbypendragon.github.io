@@ -11,6 +11,9 @@ const liveText = root.querySelector( '.night-live' );
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 const phone = window.matchMedia( '(max-width: 59.99em)' );
 const reduce = () => calm.matches;
+const small = phone.matches || navigator.connection?.saveData === true;
+const model = import( small ? '../models/rehearsal-phone.model.js' : '../models/rehearsal.model.js' ); // the big download starts first, while the drawing code loads
+model.catch( () => 0 );
 let room = null, run = 0, started = false, onGuest = null;
 
 const el = ( tag, props = {}, ...kids ) => {
@@ -252,7 +255,7 @@ document.documentElement.classList.add( 'night-js' );
 ( async () => {
 	try {
 		const { createRoom } = await import( './rehearsal-room.js' );
-		room = await createRoom( canvas, { reduce, small: phone.matches || navigator.connection?.saveData === true, onPick: ( i ) => onGuest?.( i ) } );
+		room = await createRoom( canvas, { reduce, model, small, onPick: ( i ) => onGuest?.( i ) } );
 	} catch ( e ) {
 		console.error( e );
 		room = null;

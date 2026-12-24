@@ -125,10 +125,6 @@ async function start() {
 		// Get it ready before it joins the scene, so its first frame doesn't stall the ride: upload the light map and
 		// compile its shaders (in parallel where the browser can).
 		renderer.initTexture( lightMap );
-		try {
-			await renderer.compileAsync( model.scene, camera, scene );
-		} catch ( e ) { /* compiled on first draw instead */ }
-		scene.add( model.scene );
 		model.scene.updateMatrixWorld( true );
 		const life = createLife( model, mod.meta.movers || {}, scene, offset );
 		for ( const [ name, info ] of Object.entries( mod.meta.movers || {} ) ) { // lamps that switch: traffic lights, bulbs
@@ -136,6 +132,10 @@ async function start() {
 			const node = model.scene.getObjectByName( 'mv_' + name );
 			if ( node?.material ) markGlow( node.material );
 		}
+		try {
+			await post.prepare( model.scene, camera, scene );
+		} catch ( e ) { /* compiled on first draw instead */ }
+		scene.add( model.scene );
 		lives.push( { life, x: offset.x } );
 		const train = model.scene.getObjectByName( 'mv_train' );
 		return {
@@ -487,9 +487,12 @@ const draco = new WorkerDracoLoader().preload();
 function loadModel( { glb } ) {
 	const loader = new GLTFLoader();
 	loader.setDRACOLoader( draco );
-	const bin = atob( glb );
-	const bytes = new Uint8Array( bin.length );
-	for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
+	let bytes = Uint8Array.fromBase64?.( glb ); // quick where the browser has it
+	if ( ! bytes ) {
+		const bin = atob( glb );
+		bytes = new Uint8Array( bin.length );
+		for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
+	}
 	return loader.parseAsync( bytes.buffer, '' );
 }
 

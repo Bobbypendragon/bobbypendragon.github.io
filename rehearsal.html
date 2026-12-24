@@ -10,8 +10,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Rehearsal | Robert Nguyen">
 <meta property="og:description" content="Test an AI&#x27;s lunch plan for 200 guests on a model, fix the queue, and find who the fastest plan forgot.">
-<meta property="og:image" content="https://robnguyen.ca/img/social-card.png">
-<meta property="og:image:alt" content="The name Robert Nguyen and the line I craft experiences for donors and adult learners, and build the AI tools behind them, beside a screenshot of the design competition planner in Demo Hall, a fictional venue.">
+<meta property="og:image" content="https://robnguyen.ca/img/social-rehearsal.jpg">
+<meta property="og:image:alt" content="The Rehearsal: get 200 guests to lunch on time, then find who got left behind. A calico cat looks over a dollhouse full of toy guests.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://robnguyen.ca/rehearsal.html">
 <link rel="canonical" href="https://robnguyen.ca/rehearsal.html">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -39,9 +42,19 @@
 <script src="js/site.js" defer></script>
 <script src="js/lamp.js" defer></script>
 <script src="js/show.js" defer></script>
-<link rel="stylesheet" href="css/night.css?v=3f382ac8">
-<link rel="stylesheet" href="css/night-narrow.css?v=3f382ac8" media="(max-width: 59.99em)">
-<script type="module" src="js/rehearsal.js?v=3f382ac8"></script>
+<link rel="stylesheet" href="css/night.css?v=ddbbcbd9">
+<link rel="stylesheet" href="css/night-narrow.css?v=ddbbcbd9" media="(max-width: 59.99em)">
+<link rel="modulepreload" href="js/rehearsal-room.js" fetchpriority="low">
+<link rel="modulepreload" href="js/night-kit.js" fetchpriority="low">
+<link rel="modulepreload" href="js/post.js" fetchpriority="low">
+<link rel="modulepreload" href="js/draco-main.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/three.core.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/three.module.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/GLTFLoader.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/DRACOLoader.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/BufferGeometryUtils.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/SkeletonUtils.js" fetchpriority="low">
+<script type="module" src="js/rehearsal.js?v=ddbbcbd9"></script>
 </head>
 <body class="show page-night">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -55,7 +68,7 @@
 </header>
 <main id="main" tabindex="-1">
 <section class="night" aria-label="The Rehearsal">
-<img class="night-still" src="img/rehearsal-still.webp" width="1600" height="900" alt="A calico cat in a party hat looks over the top of a three-storey dollhouse, full of tiny toy guests.">
+<picture><source media="(max-width: 59.99em)" srcset="img/rehearsal-still-phone.webp"><img class="night-still" src="img/rehearsal-still.webp" width="1600" height="900" alt="A calico cat in a party hat looks over the top of a three-storey dollhouse, full of tiny toy guests." fetchpriority="high"></picture>
 <canvas class="night-scene" aria-hidden="true"></canvas>
 <p class="night-clock" aria-label="Time in the model">12:00 p.m.</p>
 <div class="night-card" data-planner="projects/event-planner.html" data-night="night-shift.html">

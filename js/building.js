@@ -11,6 +11,11 @@ const items = [ ...document.querySelectorAll( '.all-list > li' ) ].map( ( li ) =
 } ) );
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 const phone = window.matchMedia( '(max-width: 59.99em)' );
+const small = phone.matches || navigator.connection?.saveData === true;
+const model = import( small ? '../models/building-phone.model.js' : '../models/building.model.js' ); // the big download starts first
+model.catch( () => 0 );
+const still = root.querySelector( '.night-still' );
+const mode = () => document.documentElement.dataset.mode === 'light';
 const el = ( tag, props = {}, ...kids ) => { const n = Object.assign( document.createElement( tag ), props ); n.append( ...kids ); return n; };
 let house = null, open = null;
 
@@ -24,6 +29,7 @@ for ( const it of items ) {
 	a.addEventListener( 'blur', off );
 	a.addEventListener( 'click', ( e ) => {
 		if ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button ) return; // a new tab gets the project's page
+		if ( ! house ) return; // before the 3D is up, a window is a plain link to its project
 		e.preventDefault();
 		enter( it );
 	} );
@@ -31,6 +37,7 @@ for ( const it of items ) {
 }
 function enter( it ) {
 	open = it;
+	history.replaceState( history.state, '', '#' + it.slug ); // so Back from the project's page returns to its window
 	root.classList.add( 'is-open' );
 	house.open( it.slug );
 	const i = items.indexOf( it ), h = el( 'h2', { tabIndex: - 1 }, it.name );
@@ -49,6 +56,7 @@ function enter( it ) {
 function leave() {
 	const was = open;
 	open = null;
+	history.replaceState( history.state, '', location.pathname + location.search );
 	root.classList.remove( 'is-open' );
 	card.replaceChildren( ...home );
 	house.open( null );
@@ -63,32 +71,49 @@ function fit() {
 	if ( phone.matches ) house.setFree( { x: 0, y: 8, w: s.width, h: Math.max( 120, c.top - s.top - 14 ) } );
 	else { const left = c.right - s.left; house.setFree( { x: left + 8, y: 14, w: Math.max( 200, s.width - left - 24 ), h: s.height - 22 } ); }
 }
-function follow() { // keep each link on its window
-	if ( open ) return;
+// Until the 3D is up the links sit on the still picture: data-windows has each window's box in it, as shares of the picture.
+const shares = JSON.parse( root.dataset.windows || '{}' );
+function early() {
+	const part = shares[ still.naturalWidth < still.naturalHeight ? 'tall' : 'wide' ];
+	if ( house || ! part || ! still.naturalWidth ) return;
+	const w = still.clientWidth, h = still.clientHeight, k = Math.max( w / still.naturalWidth, h / still.naturalHeight ), W = still.naturalWidth * k, H = still.naturalHeight * k;
+	place( ( s ) => { const b = part[ s ] || [ 0, 0, 0, 0 ]; return [ ( w - W ) / 2 + b[ 0 ] * W, ( h - H ) / 2 + b[ 1 ] * H, b[ 2 ] * W, b[ 3 ] * H ]; } );
+	root.classList.add( 'has-windows' );
+}
+const follow = () => { if ( ! open ) place( ( s ) => house.windowBox( s ) ); }; // keep each link on its window
+function place( box ) {
 	for ( const it of items ) {
-		const [ x, y, w, h ] = house.windowBox( it.slug ), st = it.pin.style;
+		const [ x, y, w, h ] = box( it.slug ), st = it.pin.style;
 		st.transform = `translate(${ x.toFixed( 1 ) }px, ${ y.toFixed( 1 ) }px)`;
 		st.width = `${ w.toFixed( 1 ) }px`;
 		st.height = `${ h.toFixed( 1 ) }px`;
 	}
 }
 
+// the lamp was pulled on an earlier visit: the loading picture should agree with it
+if ( mode() === window.matchMedia( '(prefers-color-scheme: dark)' ).matches ) for ( const s of root.querySelectorAll( 'source' ) ) s.media = s.media.includes( 'dark' ) ? s.media.replace( 'dark', 'light' ) : s.media.replace( 'light', 'dark' );
+if ( still.complete ) early();
+still.addEventListener( 'load', early );
+addEventListener( 'resize', early );
+
 ( async () => {
 	try {
 		const { createBuilding } = await import( './building-room.js' );
-		house = await createBuilding( canvas, { reduce: () => calm.matches, small: phone.matches || navigator.connection?.saveData === true, slugs: items.map( ( i ) => i.slug ), onFrame: () => house && follow() } );
+		house = await createBuilding( canvas, { model, light: mode(), reduce: () => calm.matches, small, slugs: items.map( ( i ) => i.slug ), onFrame: () => house && follow() } );
 	} catch ( e ) {
 		console.error( e );
 		root.classList.add( 'no-3d' );
 		return;
 	}
-	const day = () => house.day( document.documentElement.dataset.mode === 'light' ); // the lamp in the header: evening, or night
+	const day = () => house.day( mode() ); // the lamp in the header: evening, or night
 	day();
 	new MutationObserver( day ).observe( document.documentElement, { attributes: true, attributeFilter: [ 'data-mode' ] } );
 	fit();
 	root.classList.add( 'has-3d' );
+	const from = items.find( ( i ) => '#' + i.slug === location.hash );
+	if ( from ) enter( from );
 	new ResizeObserver( () => { house.resize(); fit(); } ).observe( root );
 	new ResizeObserver( fit ).observe( card );
-	canvas.addEventListener( 'building-lost', () => { if ( open ) leave(); root.classList.remove( 'has-3d' ); root.classList.add( 'no-3d' ); } );
+	canvas.addEventListener( 'building-lost', () => { if ( open ) leave(); house = null; root.classList.remove( 'has-3d' ); root.classList.add( 'no-3d' ); early(); } );
 	if ( /(localhost|127\.0\.0\.1)$/.test( location.hostname ) ) window.house = house; // for testing on this computer
 } )();

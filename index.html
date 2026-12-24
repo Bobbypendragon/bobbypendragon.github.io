@@ -10,8 +10,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Robert Nguyen | Events and AI tools">
 <meta property="og:description" content="Robert Nguyen, Toronto. I craft experiences for donors and adult learners, and build the AI tools behind them, with the work that shows each one.">
-<meta property="og:image" content="https://robnguyen.ca/img/social-card.png">
-<meta property="og:image:alt" content="The name Robert Nguyen and the line I craft experiences for donors and adult learners, and build the AI tools behind them, beside a screenshot of the design competition planner in Demo Hall, a fictional venue.">
+<meta property="og:image" content="https://robnguyen.ca/img/social-journey.jpg">
+<meta property="og:image:alt" content="Robert Nguyen: I craft experiences for donors and adult learners, and build the AI tools behind them. Beside it, a miniature Singapore at dusk with a train leaving the station.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://robnguyen.ca/">
 <link rel="canonical" href="https://robnguyen.ca/">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -44,7 +47,21 @@
 <link rel="stylesheet" href="css/journey-narrow.css?v=5e5326d0" media="(max-width: 59.99em)">
 <link rel="stylesheet" href="css/journey-phone.css?v=5e5326d0" media="(max-width: 37.5em)">
 <link rel="stylesheet" href="css/journey-motion.css" media="(prefers-reduced-motion: no-preference)">
-<script type="module" src="js/journey.js?v=2ed52102"></script>
+<link rel="modulepreload" href="js/life.js" fetchpriority="low">
+<link rel="modulepreload" href="js/weather.js" fetchpriority="low">
+<link rel="modulepreload" href="js/sky.js" fetchpriority="low">
+<link rel="modulepreload" href="js/link.js" fetchpriority="low">
+<link rel="modulepreload" href="js/post.js" fetchpriority="low">
+<link rel="modulepreload" href="js/surfaces.js" fetchpriority="low">
+<link rel="modulepreload" href="models/singapore.model.js" fetchpriority="low">
+<link rel="modulepreload" href="js/draco-main.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/three.core.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/three.module.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/GLTFLoader.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/DRACOLoader.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/BufferGeometryUtils.js" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three/SkeletonUtils.js" fetchpriority="low">
+<script type="module" src="js/journey.js?v=a3f4e6b2"></script>
 </head>
 <body class="show page-line">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -57,7 +74,7 @@
 </div>
 </header>
 <div class="stage" aria-hidden="true">
-  <img class="still" src="img/singapore-still.webp" alt="The Singapore board at dusk: Toa Payoh flats, the Tiong Bahru hawker centre, Raffles Institution and Orchard Road, with the Merlion and Marina Bay Sands behind." width="1600" height="1000">
+  <img class="still" fetchpriority="high" src="img/singapore-still.webp" alt="The Singapore board at dusk: Toa Payoh flats, the Tiong Bahru hawker centre, Raffles Institution and Orchard Road, with the Merlion and Marina Bay Sands behind." width="1600" height="1000">
   <canvas class="scene"></canvas>
   <div class="pins"></div>
   <p class="loading">Loading Singapore</p>
@@ -221,7 +238,7 @@
     <div class="card">
       <h2>That's the journey so far</h2>
       <p>Singapore, Sydney, Toronto. The rest is in my projects.</p>
-      <p class="card-links"><a class="btn-stage" href="work.html">See my projects</a> <a class="btn-line" href="cv.html">CV and contact</a></p>
+      <p class="card-links"><a class="btn-stage" href="work.html">See my projects</a> <a class="btn-line" href="cv.html">CV and contact</a> <a class="btn-line" href="rehearsal.html">Play The Rehearsal</a></p>
     </div>
   </section>
 </main>

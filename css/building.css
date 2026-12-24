@@ -4,9 +4,9 @@
 .house .night-card h2 { margin: 0 0 .7rem; font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2rem); line-height: 1.12; }
 .house .night-card h2:focus { outline: none; }
 .house-hint { display: none; font-weight: 600; }
-.has-3d .house-hint { display: block; }
+.has-windows .house-hint, .has-3d .house-hint { display: block; }
 .house-windows { position: absolute; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
-.has-3d .house-windows { visibility: visible; }
+.has-windows .house-windows, .has-3d .house-windows { visibility: visible; }
 .has-3d.is-open .house-windows { visibility: hidden; }
 .house-window { position: absolute; top: 0; left: 0; min-width: 44px; min-height: 44px; pointer-events: auto; color: #fff; text-decoration: none; }
 .house-window:hover, .house-window:focus-visible { outline: 3px solid #F0B132; outline-offset: 2px; z-index: 2; }
@@ -23,6 +23,6 @@
 .all-list > li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto; gap: .3rem 2rem; align-items: baseline; margin: 0; padding: 1.05rem 0; border-top: 1px solid var(--grid); }
 .all-list > li:last-child { border-bottom: 1px solid var(--grid); }
 .all-list h3 { margin: 0; font-size: 1.1875rem; }
-.all-list h3 a { display: inline-block; padding: .6rem 0; margin: -.6rem 0; }
+.all-list h3 a { display: inline-block; padding: .7rem 0; margin: -.7rem 0; }
 .all-line { margin: 0; color: var(--ink-2); }
 .all-play { display: inline-block; padding: .7rem 0; margin: -.7rem 0; font-weight: 600; }

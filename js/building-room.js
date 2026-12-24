@@ -4,28 +4,24 @@ import {
 	BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
 	PointLight, Points, Scene, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { at, createSurfaces, loadMap, loadModel, smooth } from './night-kit.js';
+import { at, createSurfaces, loadRoom, smooth } from './night-kit.js';
 import { createPost, markGlow } from './post.js';
 
 const LAMPS = [ 'moon', 'rooms', 'street', 'dawn' ];
 const GAIN = { moon: 1.5, rooms: 1.35, street: 1.25, dawn: 0.85 };
 const CAST = { bob: 'virtual-office', nickel: 'virtual-office', coco: 'event-planner', luna: 'relationship-desk', maple: 'atlas', pepper: 'micro-credential-pricing', olive: 'event-operations', biscuit: 'clarke-prize', rex: '', mochi: '' };
 
-export async function createBuilding( canvas, { reduce, small, slugs, onFrame } ) {
+export async function createBuilding( canvas, { model, reduce, small, slugs, onFrame, light } ) {
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
 	renderer.outputColorSpace = SRGBColorSpace;
-	const mod = await import( '../models/building.model.js' );
-	const { meta } = mod;
-	const [ gltf, maps, detail, probeNight, probeDawn ] = await Promise.all( [
-		loadModel( mod.glb ), Promise.all( LAMPS.map( ( k ) => loadMap( small ? meta.maps[ k ].replace( '.webp', '-1k.webp' ) : meta.maps[ k ] ) ) ),
-		loadMap( meta.maps.detail ), loadMap( meta.maps[ 'probe-night' ] ), loadMap( meta.maps[ 'probe-dawn' ] ),
-	] );
+	// sunset and moonlight are never both needed at first: the other one follows, on a phone only if someone pulls the lamp
+	const { meta, gltf, maps, detail, probeNight, probeDawn, late } = await loadRoom( model, { lamps: LAMPS, later: [ light ? 'moon' : 'dawn' ] } );
 	const names = Object.keys( meta.rooms );
 	const mid = ( s ) => { const [ x0, x1, z0, z1 ] = meta.rooms[ s ]; return [ ( x0 + x1 ) / 2, ( z0 + z1 ) / 2, x1 - x0, z1 - z0 ]; };
 	const boxes = names.map( ( s ) => { const [ x0, x1, z0, z1 ] = meta.rooms[ s ]; return [ at( x0 - 0.2, meta.depth + 0.12, z0 - 0.06 ), at( x1 + 0.2, 0.0, z1 + 0.22 ), at( ( x0 + x1 ) / 2, 0.8, z1 - 0.2 ) ]; } );
-	const { shared, weights, zone, roomMaterial, rim, solid, growFur, glint } = createSurfaces( {
+	const surfaces = createSurfaces( {
 		renderer, meta, maps, lamps: LAMPS, detail, probeNight, probeDawn, small, zones: { lamp: 'rooms', boxes }, box: { lo: [ - 20, 0, - 3 ], hi: [ 20, 14, 12 ], x: 0, z: 0 },
-	} );
+	} ), { shared, weights, seen: arrived, zone, roomMaterial, rim, solid, growFur, glint } = surfaces;
 	const scene = new Scene();
 	const camera = new PerspectiveCamera( 22, 1, 1, 120 );
 	const post = createPost( renderer, { samples: small ? 2 : 4, film: true } );
@@ -144,7 +140,7 @@ export async function createBuilding( canvas, { reduce, small, slugs, onFrame } 
 	}
 
 	// ---------------------------------------------------------------- the camera
-	let width = 1, height = 1, ratio = Math.min( window.devicePixelRatio || 1, 2 ), free = { x: 0, y: 0, w: 1, h: 1 }, settle = 0, day = 0, dayGoal = 0, warm = 0;
+	let width = 1, height = 1, ratio = Math.min( window.devicePixelRatio || 1, 2 ), free = { x: 0, y: 0, w: 1, h: 1 }, settle = 0, day = light ? 1 : 0, dayGoal = day, warm = 0;
 	let lit = null, open = null;
 	const WIDE = { t: new Vector3( 0.05, 0, 5.75 ), w: 12.4, h: 12.7, tilt: 88, turn: 9 };
 	const TALL = { t: new Vector3( 0, 0, 5.75 ), w: 11.9, h: 12.6, tilt: 88, turn: 5 };
@@ -203,7 +199,7 @@ export async function createBuilding( canvas, { reduce, small, slugs, onFrame } 
 			inside[ i ].intensity = 4.4 * glow[ i ];
 		} );
 		const lampsOn = 1 - 0.45 * d;
-		[ 1 - 0.9 * d, 1, lampsOn, d ].forEach( ( w, i ) => { weights[ i ] = w * meta.scales[ LAMPS[ i ] ] * GAIN[ LAMPS[ i ] ]; } );
+		[ 1 - 0.9 * d, 1, lampsOn, d ].forEach( ( w, i ) => { weights[ i ] = arrived( i, reduce() ? 9 : dt ) * w * meta.scales[ LAMPS[ i ] ] * GAIN[ LAMPS[ i ] ]; } );
 		glows.street.color.setScalar( 1.2 * lampsOn );
 		glows.sign.color.setScalar( ( 1.2 + 0.25 * d ) * ( begin > 2.2 ? 1 : 0.15 ) );
 		glows.pane.color.setScalar( 0.75 );
@@ -230,7 +226,8 @@ export async function createBuilding( canvas, { reduce, small, slugs, onFrame } 
 		onFrame?.();
 		if ( ! reduce() || settle -- > 0 ) raf = requestAnimationFrame( frame );
 	}
-	function wake() { settle = 6; if ( ! raf && ! dead && seen ) { last = performance.now(); raf = requestAnimationFrame( frame ); } }
+	let ready = false; // nothing is drawn until its programs are compiled, so the first frame doesn't freeze the page
+	function wake() { settle = 6; if ( ready && ! raf && ! dead && seen ) { last = performance.now(); raf = requestAnimationFrame( frame ); } }
 	let seen = true;
 	new IntersectionObserver( ( [ e ] ) => { seen = e.isIntersecting; if ( seen ) wake(); else if ( raf ) { cancelAnimationFrame( raf ); raf = 0; } } ).observe( canvas ); // rests while you read further down
 	function resize() {
@@ -251,16 +248,20 @@ export async function createBuilding( canvas, { reduce, small, slugs, onFrame } 
 	}, { passive: true } );
 	resize();
 	now.d = distanceFor( goal ) * 1.15;
-	try { await renderer.compileAsync( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
+	try { await post.prepare( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
+	ready = true;
+	wake();
 	document.addEventListener( 'visibilitychange', () => { if ( ! document.hidden ) wake(); } );
 	canvas.addEventListener( 'webglcontextlost', () => { dead = true; canvas.dispatchEvent( new Event( 'building-lost', { bubbles: true } ) ); } );
+	const other = ( k ) => late( k, surfaces ).then( wake ).catch( () => 0 );
+	if ( ! small ) setTimeout( () => { other( 'moon' ); other( 'dawn' ); }, 1200 );
 	const v = new Vector3();
 	return {
 		resize, wake,
 		setFree( b ) { const first = free.w === 1; free = b; reshoot(); if ( first ) now.d = distanceFor( goal ) * ( reduce() ? 1 : 1.18 ); wake(); },
 		light( s ) { if ( lit !== s ) { lit = s; for ( const c of Object.values( cast ) ) if ( s && c.room === s ) c.wave = 1.5; } wake(); },
 		open( s ) { open = s; lit = null; for ( const c of Object.values( cast ) ) if ( s && c.room === s ) c.wave = 2.4; reshoot(); wake(); },
-		day( on ) { dayGoal = on ? 1 : 0; wake(); },
+		day( on ) { other( on ? 'dawn' : 'moon' ).then( () => { dayGoal = on ? 1 : 0; wake(); } ); },
 		// where a window is on the page now
 		windowBox( s ) {
 			const [ x0, x1, z0, z1 ] = meta.rooms[ s ];

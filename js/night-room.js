@@ -11,7 +11,7 @@ import {
 	MeshBasicMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, PointLight, Points, Raycaster, Scene, ShaderMaterial, SRGBColorSpace, SrcAlphaFactor,
 	Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from './vendor/three/three.module.js';
-import { FONT, at, clamp01, createSurfaces, ink, loadMap, loadModel, smooth } from './night-kit.js';
+import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js';
 import { createPost, markGlow } from './post.js';
 
 const LAMPS = [ 'moon', 'rex', 'bob', 'coco', 'nickel', 'table', 'dawn' ];
@@ -32,22 +32,20 @@ const SHOTS = {
 	morning: { t: [ - 0.9, - 0.2, 1.45 ], w: 14.4, h: 7.6, tilt: 65, turn: 38 },
 };
 
-export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
+export async function createRoom( canvas, { model, reduce, small, onPick, onFrame } ) {
 
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
 	renderer.outputColorSpace = SRGBColorSpace;
-	const mod = await import( '../models/night.model.js' );
-	const { meta } = mod;
-	const [ gltf, maps, detail, probeNight, probeDawn ] = await Promise.all( [
-		loadModel( mod.glb ),
-		Promise.all( LAMPS.map( ( k ) => loadMap( small ? meta.maps[ k ].replace( '.webp', '-1k.webp' ) : meta.maps[ k ] ) ) ),
-		loadMap( meta.maps.detail ), loadMap( meta.maps[ 'probe-night' ] ), loadMap( meta.maps[ 'probe-dawn' ] ),
+	const [ { meta, gltf, maps, detail, probeNight, probeDawn, late } ] = await Promise.all( [
+		loadRoom( model, { lamps: LAMPS, later: [ 'dawn' ] } ),
 		document.fonts?.load ? document.fonts.load( `700 40px ${ FONT }` ).catch( () => 0 ) : 0,
 	] );
 
-	const { shared, weights, roomMaterial, rim, solid, growFur, glint } = createSurfaces( {
+	const surfaces = createSurfaces( {
 		renderer, meta, maps, lamps: LAMPS, detail, probeNight, probeDawn, small, box: { lo: [ - 6.6, 0.16, - 3.9 ], hi: [ 6.6, 3.7, 6.5 ], x: 6.7, z: 4 },
-	} );
+	} ), { shared, weights, seen, roomMaterial, rim, solid, growFur, glint } = surfaces;
+	const morning = () => late( 'dawn', surfaces ).then( () => wake() ).catch( () => 0 ); // the morning light isn't needed until the end
+	setTimeout( morning, 2500 );
 	const scene = new Scene();
 	const camera = new PerspectiveCamera( 24, 1, 1, 200 );
 	const post = createPost( renderer, { samples: small ? 2 : 4, film: true } );
@@ -582,7 +580,7 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 			const l = lamps[ name ];
 			l.now += reduce() ? l.goal - l.now : Math.sign( l.goal - l.now ) * Math.min( Math.abs( l.goal - l.now ), dt * l.speed );
 			const w = name === 'dawn' ? smooth( l.now ) : l.now;
-			weights[ i ] = w * meta.scales[ name ] * ( name === 'moon' ? 1.9 : name === 'dawn' ? 1.0 : name === 'table' ? 1.0 : 1.15 );
+			weights[ i ] = seen( i, reduce() ? 9 : dt ) * w * meta.scales[ name ] * ( name === 'moon' ? 1.9 : name === 'dawn' ? 1.0 : name === 'table' ? 1.0 : 1.15 );
 			if ( bulbs[ name ] ) bulbs[ name ].intensity = w * bulbs[ name ].userData.full;
 			if ( glows[ name ] && name !== 'moon' ) glows[ name ].color.setScalar( 0.12 + 1.5 * w );
 		} );
@@ -702,9 +700,10 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 		onFrame?.();
 		if ( ! reduce() || settle -- > 0 ) raf = requestAnimationFrame( frame );
 	}
+	let ready = false; // nothing is drawn until its programs are compiled, so the first frame doesn't freeze the page
 	function wake() {
 		settle = 6;
-		if ( ! raf && ! dead ) { last = performance.now(); raf = requestAnimationFrame( frame ); }
+		if ( ready && ! raf && ! dead ) { last = performance.now(); raf = requestAnimationFrame( frame ); }
 	}
 	function resize() {
 		const r = canvas.getBoundingClientRect();
@@ -747,7 +746,9 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 	lamps.moon.now = lamps.moon.goal = 1;
 	resize();
 	now.d = distanceFor( goal ) * 1.25;
-	try { await renderer.compileAsync( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
+	try { await post.prepare( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
+	ready = true;
+	wake();
 	document.addEventListener( 'visibilitychange', () => { if ( ! document.hidden ) wake(); } );
 	canvas.addEventListener( 'webglcontextlost', () => { dead = true; canvas.dispatchEvent( new Event( 'night-lost', { bubbles: true } ) ); } );
 
@@ -762,7 +763,7 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 			Object.assign( goal, { w: s.w, h: s.h, tilt: s.tilt, turn: s.turn } );
 			wake();
 		},
-		lamp( name, on, speed = 3 ) { lamps[ name ].goal = on; lamps[ name ].speed = speed; wake(); },
+		lamp( name, on, speed = 3 ) { lamps[ name ].goal = on; lamps[ name ].speed = speed; if ( name === 'dawn' && on ) morning(); wake(); },
 		mood( name, mood ) {
 			const c = cast[ name ];
 			if ( c.mood !== mood ) { c.mood = mood; c.since = 0; }

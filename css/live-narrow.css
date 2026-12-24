@@ -1,0 +1,13 @@
+/* The live picture on phones and narrow windows: the picture runs edge to edge. */
+.live-stage { height: 25rem; min-height: 0; margin-inline: calc(50% - 50vw); }
+.live-planner .live-stage { height: 27rem; }
+.live-clarke .live-stage { height: 33rem; }
+.live-office .live-stage { height: 29rem; }
+.live-atlas .live-stage { height: 30rem; }
+.live-meals .live-stage { height: 30rem; }
+.live-pricing .live-stage { height: 27rem; }
+.live-say { min-height: 2.8em; padding-top: .8rem; font-size: 1.125rem; }
+.live-bar { gap: .55rem; padding-top: .6rem; }
+.live-btn { padding: 0 .75rem; }
+.live-range { flex: 1 1 100%; min-width: 0; }
+.live-break { flex-basis: 100%; height: 0; }

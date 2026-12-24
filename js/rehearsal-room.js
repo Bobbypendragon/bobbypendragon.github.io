@@ -4,7 +4,7 @@ import {
 	CanvasTexture, Color, CustomBlending, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OneFactor,
 	PerspectiveCamera, PlaneGeometry, PointLight, Quaternion, Scene, ShaderMaterial, SRGBColorSpace, SrcAlphaFactor, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from './vendor/three/three.module.js';
-import { FONT, at, clamp01, createSurfaces, ink, loadMap, loadModel, smooth } from './night-kit.js';
+import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js';
 import { createPost, markGlow } from './post.js';
 import { NEEDS, RULES, clock as says, rehearse } from './rehearsal-sim.js';
 
@@ -20,19 +20,18 @@ const SHOTS = { // looked-at point, metres that must fit across and up, tilt (90
 const COATS = [ '#FBF3E6', '#E0A060', '#8D97A6', '#C98A52', '#4A4250', '#F3D9B0', '#B9A48E', '#FFFFFF' ];
 const SHIRTS = [ '#D8436B', '#17A398', '#F0B132', '#3E6FB0', '#7A4FA3', '#E8743B', '#4F9A5B', '#F2E6D0' ];
 
-export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
+export async function createRoom( canvas, { model, reduce, small, onPick, onFrame } ) {
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
 	renderer.outputColorSpace = SRGBColorSpace;
-	const mod = await import( '../models/rehearsal.model.js' );
-	const { meta } = mod;
-	const [ gltf, maps, detail, probeNight, probeDawn ] = await Promise.all( [
-		loadModel( mod.glb ), Promise.all( LAMPS.map( ( k ) => loadMap( small ? meta.maps[ k ].replace( '.webp', '-1k.webp' ) : meta.maps[ k ] ) ) ),
-		loadMap( meta.maps.detail ), loadMap( meta.maps[ 'probe-night' ] ), loadMap( meta.maps[ 'probe-dawn' ] ),
+	const [ { meta, gltf, maps, detail, probeNight, probeDawn, late } ] = await Promise.all( [
+		loadRoom( model, { lamps: LAMPS, later: [ 'dawn' ] } ),
 		document.fonts?.load ? document.fonts.load( `700 40px ${ FONT }` ).catch( () => 0 ) : 0,
 	] );
-	const { shared, weights, roomMaterial, rim, solid, growFur, glint } = createSurfaces( {
+	const surfaces = createSurfaces( {
 		renderer, meta, maps, lamps: LAMPS, detail, probeNight, probeDawn, small, box: { lo: [ - 4.3, 0.16, - 2.35 ], hi: [ 6, 5.3, 6 ], x: 6.2, z: 6 },
-	} );
+	} ), { shared, weights, seen, roomMaterial, rim, solid, growFur, glint } = surfaces;
+	const morning = () => late( 'dawn', surfaces ).then( () => wake() ).catch( () => 0 ); // the morning light isn't needed until the end
+	setTimeout( morning, 2500 );
 	const scene = new Scene();
 	scene.background = new Color( '#0B1022' );
 	const camera = new PerspectiveCamera( 24, 1, 1, 100 );
@@ -305,7 +304,7 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 		LAMPS.forEach( ( name, i ) => {
 			const l = lamps[ name ];
 			l.now += reduce() ? l.goal - l.now : Math.sign( l.goal - l.now ) * Math.min( Math.abs( l.goal - l.now ), dt * l.speed );
-			weights[ i ] = ( name === 'dawn' ? smooth( l.now ) : l.now ) * meta.scales[ name ] * { moon: 1.35, house: 1.5, key: 1.5, dawn: 0.9 }[ name ];
+			weights[ i ] = seen( i, reduce() ? 9 : dt ) * ( name === 'dawn' ? smooth( l.now ) : l.now ) * meta.scales[ name ] * { moon: 1.35, house: 1.5, key: 1.5, dawn: 0.9 }[ name ];
 		} );
 		const d = smooth( lamps.dawn.now ), h = lamps.house.now, kNow = lamps.key.now;
 		houseGlow.color.setScalar( 0.12 + 1.4 * h );
@@ -339,7 +338,8 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 		if ( ! reduce() || settle -- > 0 || running ) raf = requestAnimationFrame( frame );
 	}
 	const shineScale = new Vector3();
-	function wake() { settle = 6; if ( ! raf && ! dead ) { last = performance.now(); raf = requestAnimationFrame( frame ); } }
+	let ready = false; // nothing is drawn until its programs are compiled, so the first frame doesn't freeze the page
+	function wake() { settle = 6; if ( ready && ! raf && ! dead ) { last = performance.now(); raf = requestAnimationFrame( frame ); } }
 	function resize() {
 		const r = canvas.getBoundingClientRect();
 		width = Math.max( 1, r.width );
@@ -382,7 +382,9 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 	lamps.moon.now = lamps.moon.goal = 1;
 	resize();
 	now.d = distanceFor( goal ) * 1.2;
-	try { await renderer.compileAsync( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
+	try { await post.prepare( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
+	ready = true;
+	wake();
 	document.addEventListener( 'visibilitychange', () => { if ( ! document.hidden ) wake(); } );
 	canvas.addEventListener( 'webglcontextlost', () => { dead = true; running?.done( sim.finish() ); canvas.dispatchEvent( new Event( 'night-lost', { bubbles: true } ) ); } );
 
@@ -390,7 +392,7 @@ export async function createRoom( canvas, { reduce, small, onPick, onFrame } ) {
 		resize, wake,
 		setFree( b ) { const first = free.w === 1; free = b; if ( first ) now.d = distanceFor( goal ) * ( reduce() ? 1 : 1.25 ); wake(); },
 		shot( name ) { const s = SHOTS[ name ]; goal.t = new Vector3( ...s.t ); Object.assign( goal, { w: s.w, h: s.h, tilt: s.tilt, turn: s.turn } ); wake(); },
-		lamp( name, on, by = 2 ) { lamps[ name ].goal = on; lamps[ name ].speed = by; wake(); },
+		lamp( name, on, by = 2 ) { lamps[ name ].goal = on; lamps[ name ].speed = by; if ( name === 'dawn' && on ) morning(); wake(); },
 		mood( m ) { if ( coco.mood !== m ) { coco.mood = m; coco.since = 0; } if ( m === 'glad' ) coco.bounce = 1; wake(); },
 		gaze( y = null ) { coco.gaze = y; wake(); },
 		gate( shut ) { loose.gate.visible = shut; wake(); },
