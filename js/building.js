@@ -12,7 +12,7 @@ const items = [ ...document.querySelectorAll( '.all-list > li' ) ].map( ( li ) =
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 const phone = window.matchMedia( '(max-width: 59.99em)' );
 const small = phone.matches || navigator.connection?.saveData === true;
-const model = import( small ? '../models/building-phone.model.js' : '../models/building.model.js' ); // the big download starts first
+const model = import( small ? '../models/building-phone.model.js?v=ce3159bf' : '../models/building.model.js?v=ce3159bf' ); // the big download starts first
 model.catch( () => 0 );
 const still = root.querySelector( '.night-still' );
 const mode = () => document.documentElement.dataset.mode === 'light';
@@ -98,7 +98,7 @@ addEventListener( 'resize', early );
 
 ( async () => {
 	try {
-		const { createBuilding } = await import( './building-room.js' );
+		const { createBuilding } = await import( './building-room.js?v=8f2d8872' );
 		house = await createBuilding( canvas, { model, light: mode(), reduce: () => calm.matches, small, slugs: items.map( ( i ) => i.slug ), onFrame: () => house && follow() } );
 	} catch ( e ) {
 		console.error( e );

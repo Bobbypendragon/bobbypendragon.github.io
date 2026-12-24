@@ -1,20 +1,20 @@
 // The line: scroll moves an orthographic camera from stop to stop over a baked 3D station.
-// No fetch, no blob: workers, no WebAssembly, no HTML strings: it runs under the site's strict CSP (Draco decoding
-// runs in this site's own worker file, draco-worker.js).
-// The model arrives as a JS module (base64 of a Draco .glb); the lightmap loads as an image.
+// No fetch, no blob: workers, no WebAssembly, no HTML strings: it runs under the site's strict CSP (models are unpacked
+// in this site's own worker file, unpack.js).
+// The model arrives as a JS module (packed by journey/tools/pack_mesh.mjs); the lightmap loads as an image.
 
 import {
 	Color, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
-	Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
+	Texture, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { GLTFLoader } from './vendor/three/GLTFLoader.js';
-import { WorkerDracoLoader } from './draco-main.js';
-import { createLife } from './life.js';
-import { createWeather } from './weather.js';
-import { createSky } from './sky.js';
-import { createLink } from './link.js';
-import { createPost, markGlow } from './post.js';
-import { applySurface, initSurfaces, surfaceOf } from './surfaces.js';
+import { openModel } from './open-model.js?v=8f2d8872';
+import { picture, sharpen } from './picture.js?v=8f2d8872';
+import { createLife } from './life.js?v=8f2d8872';
+import { createWeather } from './weather.js?v=8f2d8872';
+import { createSky } from './sky.js?v=8f2d8872';
+import { createLink } from './link.js?v=8f2d8872';
+import { createPost, markGlow } from './post.js?v=8f2d8872';
+import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=8f2d8872';
 
 const root = document.documentElement;
 const canvas = document.querySelector( '.scene' );
@@ -27,6 +27,11 @@ const rainButton = document.querySelector( '.weather' );
 // Phones, small windows and data saver get the 2048 px light map (under half the bytes) and load each later station
 // only as the ride nears it; the 4096 px map is only worth it on a big screen, where its detail shows.
 const smallLight = window.matchMedia( '(max-width: 900px), (max-height: 600px)' ).matches || navigator.connection?.saveData === true;
+
+const sizes = ( name ) => { // the light map to start with, and the one to end with ('' is the full 4096 px)
+	const full = smallLight ? '-2k' : '';
+	return [ name !== 'singapore' ? full : smallLight ? '-1k' : '-2k', full ];
+};
 
 // Blender works in z-up metres; three.js is y-up. (x, y, z) in Blender is (x, z, -y) here.
 const fromBlender = ( [ x, y, z ] ) => new Vector3( x, z, - y );
@@ -98,8 +103,8 @@ async function start() {
 
 	// Load a station's board, put it in its place along the line, and bring it to life.
 	async function addBoard( name ) {
-		const mod = await import( `../models/${ name }.model.js` );
-		const [ model, lightMap ] = await Promise.all( [ loadModel( mod ), loadLightMap( mod ) ] );
+		const mod = await import( `../models/${ name }.model.js?v=ce3159bf` );
+		const [ model, lightMap ] = await Promise.all( [ openModel( mod ), loadLightMap( mod, sizes( name )[ 0 ] ) ] );
 		lightMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
 		const tintable = [];
 		model.scene.traverse( ( o ) => {
@@ -142,6 +147,7 @@ async function start() {
 			tintable: [ ...tintable, ...life.tintable ], puddles: life.puddles, x: offset.x,
 			light: sky.hours[ Object.keys( BOARDS ).indexOf( name ) ].light,
 			train, trainLength: mod.meta.movers?.train?.length,
+			sharpen: async () => sharpen( renderer, lightMap, await picture( lightUrl( mod.meta, sizes( name )[ 1 ] ) ) ),
 		};
 	}
 
@@ -460,12 +466,13 @@ async function start() {
 			loadNear();
 		} );
 	}
-	// Unpacking a station runs on the main thread, so the head start waits until the first board has faded in.
+	// The rest waits until the first board has faded in: its sharp light map, then the other stations.
 	let headStart = false;
-	setTimeout( () => {
+	setTimeout( async () => {
+		await first.sharpen().then( kick ).catch( () => 0 );
 		headStart = true;
 		loadNear();
-	}, 3000 );
+	}, 1000 );
 	loadNear();
 
 	window.addEventListener( 'scroll', () => {
@@ -482,42 +489,14 @@ async function start() {
 
 }
 
-const draco = new WorkerDracoLoader().preload();
-
-function loadModel( { glb } ) {
-	const loader = new GLTFLoader();
-	loader.setDRACOLoader( draco );
-	let bytes = Uint8Array.fromBase64?.( glb ); // quick where the browser has it
-	if ( ! bytes ) {
-		const bin = atob( glb );
-		bytes = new Uint8Array( bin.length );
-		for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
-	}
-	return loader.parseAsync( bytes.buffer, '' );
-}
-
-// The light map is decoded off the main thread (createImageBitmap) before it reaches the GPU, so uploading it is a
-// plain copy, not a decode in the middle of the ride. An <img> loads it (fetch is blocked by the CSP).
-async function loadLightMap( { meta } ) {
-	const url = smallLight ? meta.lightMap.replace( '-light.webp', '-light-2k.webp' ) : meta.lightMap;
-	let tex = null;
-	if ( typeof createImageBitmap === 'function' ) {
-		try {
-			const img = new Image();
-			img.decoding = 'async';
-			img.src = url;
-			await img.decode();
-			const bitmap = await createImageBitmap( img, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } );
-			tex = new Texture( bitmap );
-			tex.needsUpdate = true;
-		} catch ( e ) {
-			tex = null; // an older browser: the plain loader below
-		}
-	}
-	if ( ! tex ) tex = await new TextureLoader().loadAsync( url );
-	tex.flipY = false; // glTF UVs (an ImageBitmap is never flipped)
+// The first board starts with a smaller light map and gets its full one once it is up.
+async function loadLightMap( { meta }, size ) {
+	const tex = new Texture( await picture( lightUrl( meta, size ) ) );
+	tex.needsUpdate = true;
+	tex.flipY = false; // glTF UVs
 	tex.colorSpace = SRGBColorSpace;
 	tex.channel = 0; // the lightmap UVs are the model's only UVs
 	tex.userData.intensity = meta.lightMapIntensity;
 	return tex;
 }
+const lightUrl = ( meta, size ) => meta.lightMap.replace( '-light.webp', `-light${ size }.webp` );

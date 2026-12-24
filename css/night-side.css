@@ -1,0 +1,6 @@
+/* The Night Shift on a phone held sideways: the words on the left, the room on the right. Linked after night-narrow.css. */
+.night { min-height: 17rem; }
+.night-card { left: 0; right: auto; top: 0; bottom: 0; width: 46%; max-height: none; padding: .8rem 1rem 1rem; }
+.night-card h1 { font-size: 1.25rem; }
+.night-clock { left: auto; right: .7rem; }
+.night-buttons { margin-top: .6rem; }

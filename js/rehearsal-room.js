@@ -4,9 +4,9 @@ import {
 	CanvasTexture, Color, CustomBlending, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OneFactor,
 	PerspectiveCamera, PlaneGeometry, PointLight, Quaternion, Scene, ShaderMaterial, SRGBColorSpace, SrcAlphaFactor, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from './vendor/three/three.module.js';
-import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js';
-import { createPost, markGlow } from './post.js';
-import { FLOOR, NEEDS, RULES, clock as says, lunchSeat, rehearse, stairPath } from './rehearsal-sim.js';
+import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=8f2d8872';
+import { createPost, markGlow } from './post.js?v=8f2d8872';
+import { FLOOR, NEEDS, RULES, clock as says, lunchSeat, rehearse, stairPath } from './rehearsal-sim.js?v=8f2d8872';
 
 const LAMPS = [ 'moon', 'house', 'key', 'dawn' ];
 const SHOTS = { // looked-at point, metres that must fit across and up, tilt (90 is level), turn to the right; `narrow` changes it on phones
@@ -34,7 +34,7 @@ const SHIRTS = [ '#D8436B', '#17A398', '#F0B132', '#3E6FB0', '#7A4FA3', '#E8743B
 export async function createRoom( canvas, { model, reduce, small, onPick, onTap, onFrame } ) {
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
 	renderer.outputColorSpace = SRGBColorSpace;
-	const [ { meta, gltf, maps, detail, probeNight, probeDawn, late } ] = await Promise.all( [
+	const [ { meta, gltf, maps, detail, probeNight, probeDawn, late, sharper } ] = await Promise.all( [
 		loadRoom( model, { lamps: LAMPS, later: [ 'dawn' ] } ),
 		document.fonts?.load ? document.fonts.load( `700 40px ${ FONT }` ).catch( () => 0 ) : 0,
 	] );
@@ -480,6 +480,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onTap,
 	try { await post.prepare( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
 	ready = true;
 	wake();
+	const sharp = sharper( renderer, wake );
 	document.addEventListener( 'visibilitychange', () => { if ( ! document.hidden ) wake(); } );
 	canvas.addEventListener( 'webglcontextlost', () => { dead = true; running?.done( sim.finish() ); canvas.dispatchEvent( new Event( 'night-lost', { bubbles: true } ) ); } );
 

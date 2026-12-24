@@ -4,8 +4,8 @@ import {
 	BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
 	PointLight, Points, Scene, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { at, createSurfaces, loadRoom, smooth } from './night-kit.js';
-import { createPost, markGlow } from './post.js';
+import { at, createSurfaces, loadRoom, smooth } from './night-kit.js?v=8f2d8872';
+import { createPost, markGlow } from './post.js?v=8f2d8872';
 
 const LAMPS = [ 'moon', 'rooms', 'street', 'dawn' ];
 const GAIN = { moon: 1.5, rooms: 1.35, street: 1.25, dawn: 0.85 };
@@ -15,7 +15,7 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
 	renderer.outputColorSpace = SRGBColorSpace;
 	// sunset and moonlight are never both needed at first: the other one follows, on a phone only if someone pulls the lamp
-	const { meta, gltf, maps, detail, probeNight, probeDawn, late } = await loadRoom( model, { lamps: LAMPS, later: [ light ? 'moon' : 'dawn' ] } );
+	const { meta, gltf, maps, detail, probeNight, probeDawn, late, sharper } = await loadRoom( model, { lamps: LAMPS, later: [ light ? 'moon' : 'dawn' ] } );
 	const names = Object.keys( meta.rooms );
 	const mid = ( s ) => { const [ x0, x1, z0, z1 ] = meta.rooms[ s ]; return [ ( x0 + x1 ) / 2, ( z0 + z1 ) / 2, x1 - x0, z1 - z0 ]; };
 	const boxes = names.map( ( s ) => { const [ x0, x1, z0, z1 ] = meta.rooms[ s ]; return [ at( x0 - 0.2, meta.depth + 0.12, z0 - 0.06 ), at( x1 + 0.2, 0.0, z1 + 0.22 ), at( ( x0 + x1 ) / 2, 0.8, z1 - 0.2 ) ]; } );
@@ -251,10 +251,11 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 	try { await post.prepare( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
 	ready = true;
 	wake();
+	const sharp = sharper( renderer, wake );
 	document.addEventListener( 'visibilitychange', () => { if ( ! document.hidden ) wake(); } );
 	canvas.addEventListener( 'webglcontextlost', () => { dead = true; canvas.dispatchEvent( new Event( 'building-lost', { bubbles: true } ) ); } );
 	const other = ( k ) => late( k, surfaces ).then( wake ).catch( () => 0 );
-	if ( ! small ) setTimeout( () => { other( 'moon' ); other( 'dawn' ); }, 1200 );
+	if ( ! small ) sharp.then( () => { other( 'moon' ); other( 'dawn' ); } );
 	const v = new Vector3();
 	return {
 		resize, wake,

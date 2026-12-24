@@ -9,6 +9,7 @@
 .has-3d .night-tags.is-on { opacity: 1; }
 .night-tag { position: absolute; top: 0; left: 0; padding: .3rem .6rem; background: #0B2440; color: #fff; font: 700 .8125rem/1 var(--sans); white-space: nowrap; }
 .night-clock { position: absolute; top: 1.1rem; left: clamp(1.25rem, 4vw, 4rem); margin: 0; padding: .5rem .7rem; background: #0B1226; color: #FFC247; font: 700 .9375rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+.night-clock i { position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: #FFC247; transform: scaleX(.02); transform-origin: left; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
 .night-card { position: absolute; left: clamp(1.25rem, 4vw, 4rem); top: 50%; transform: translateY(-50%); width: min(26rem, 36vw); max-height: calc(100% - 7.5rem); overflow: auto; padding: 1.6rem 1.7rem 1.7rem; background: var(--paper); color: var(--ink); border-top: 5px solid var(--gold); }
 .night-card.is-bad { border-top-color: #D0342C; }
 .night-card.is-good { border-top-color: #2E9E5B; }
@@ -33,15 +34,15 @@
 .night-cards button { display: grid; gap: .45rem; align-content: space-between; min-height: 5.2rem; padding: .7rem .7rem .75rem; border: 1px solid var(--mute); background: var(--paper); color: var(--ink); font: 600 .9688rem/1.2 var(--sans); text-align: left; cursor: pointer; }
 .night-cards button:hover, .night-options button:hover:not(:disabled) { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
 .night-cards span { justify-self: start; padding: .25rem .4rem; color: #fff; font-size: .8125rem; line-height: 1; }
+.night-cards button.is-on { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+.night-cards button.is-ok { position: relative; border-color: #2E9E5B; box-shadow: none; padding-right: 2rem; }
+.night-cards button.is-ok::after { content: ""; position: absolute; top: .7rem; right: .6rem; width: 1rem; height: 1rem; background: #2E9E5B; clip-path: polygon(12% 48%, 26% 34%, 42% 50%, 76% 14%, 90% 28%, 42% 78%); }
 .night-cards .veg { background: #1E7A45; }
 .night-cards .meat { background: #A8332A; }
-.night-menu { margin-top: .8rem; }
-.night-menu summary { min-height: 44px; padding: .7rem 0; cursor: pointer; font-weight: 600; font-size: .9688rem; }
-.night-menu ul { margin: 0; padding: 0; list-style: none; font-size: .9375rem; }
-.night-menu li { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: .35rem 0; border-top: 1px solid var(--grid); }
-.night-menu li span:last-child { color: var(--ink-2); }
 .night-options { display: grid; gap: .6rem; }
 .night-options button { min-height: 44px; padding: .75rem .85rem; border: 1px solid var(--mute); background: var(--paper); color: var(--ink); font: 600 .9688rem/1.35 var(--sans); text-align: left; cursor: pointer; }
+.night-options.is-row { grid-template-columns: repeat(3, 1fr); }
+.night-options.is-row .night-toggle { grid-template-columns: 1fr; justify-items: start; gap: .5rem; }
 .night-buttons > .btn-stage:disabled { text-decoration: none; }
 .night-options .night-toggle { display: grid; grid-template-columns: 1.25rem 1fr; gap: .75rem; align-items: center; }
 .night-toggle::before { content: ""; width: 1.25rem; height: 1.25rem; border: 2px solid var(--mute); box-sizing: border-box; }

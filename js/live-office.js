@@ -1,6 +1,6 @@
 // Virtual Office: one job's trip through the office. A note goes past Rex, who blacks out what no AI should see, to the cat
 // who does that work, and comes back as a draft that waits for a person. A made-up example each time; no live AI.
-import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js';
+import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js?v=8f2d8872';
 
 const JOBS = {
 	cards: { chip: 'Food cards', cat: 'Coco', note: [ 'Lunch for 35', 'Menu attached' ], secret: 'Guest ID numbers', out: 'Food cards', lines: [ 'Cheese: vegetarian', 'BBQ chicken: meat', 'Garden: vegetarian' ], fur: '#FBF3E6', patch: '#E8822E', dark: '#4A342A', hat: C.red },

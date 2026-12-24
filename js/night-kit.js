@@ -2,10 +2,10 @@
 // Each room was baked once per lamp; the light maps are stored as cube roots and add up in the shader.
 import {
 	DataTexture, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, RepeatWrapping,
-	Color, Texture, TextureLoader, Vector2, Vector3,
+	Color, Texture, Vector2, Vector3,
 } from './vendor/three/three.module.js';
-import { GLTFLoader } from './vendor/three/GLTFLoader.js';
-import { WorkerDracoLoader } from './draco-main.js';
+import { openModel } from './open-model.js?v=8f2d8872';
+import { picture, sharpen } from './picture.js?v=8f2d8872';
 
 export const at = ( x, y, z ) => new Vector3( x, z, - y ); // Blender metres (z up) to three.js
 export const clamp01 = ( v ) => Math.max( 0, Math.min( 1, v ) );
@@ -185,42 +185,31 @@ export function createSurfaces( { renderer, meta, maps, lamps: LAMPS, detail, pr
 	return { shared, weights, setMap, seen, zone: zone.value, roomMaterial, rim, solid, growFur, glint };
 }
 
-const draco = new WorkerDracoLoader().preload();
-export function loadModel( glb ) {
-	const loader = new GLTFLoader();
-	loader.setDRACOLoader( draco );
-	let bytes = Uint8Array.fromBase64?.( glb ); // quick where the browser has it
-	if ( ! bytes ) {
-		const bin = atob( glb );
-		bytes = new Uint8Array( bin.length );
-		for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
-	}
-	return loader.parseAsync( bytes.buffer, '' );
-}
 // Everything a room needs before it can be shown. model: the model file, already on its way (the page starts it first).
-// Phones get their own lighter model file, whose map list points at the small maps. later: lamps nobody sees yet; late( lamp )
-// fetches one, once.
+// Phones get their own lighter model file and the small maps. Big screens start with the small maps too (meta.first), and
+// sharper() swaps in the large ones once the room is up. later: lamps nobody sees yet; late( lamp ) fetches one, once.
 export async function loadRoom( model, { lamps, later = [] } ) {
-	const { meta, glb } = await model;
+	const file = await model, { meta } = file, start = { ...meta.maps, ...meta.first };
 	const [ gltf, detail, probeNight, probeDawn, ...maps ] = await Promise.all( [
-		loadModel( glb ), loadMap( meta.maps.detail ), loadMap( meta.maps[ 'probe-night' ] ), loadMap( meta.maps[ 'probe-dawn' ] ),
-		...lamps.map( ( k ) => later.includes( k ) ? null : loadMap( meta.maps[ k ] ) ),
+		openModel( file ), loadMap( start.detail ), loadMap( start[ 'probe-night' ] ), loadMap( start[ 'probe-dawn' ] ),
+		...lamps.map( ( k ) => later.includes( k ) ? null : loadMap( start[ k ] ) ),
 	] );
 	const asked = {};
 	const late = ( k, surfaces ) => later.includes( k ) ? asked[ k ] ||= loadMap( meta.maps[ k ] ).then( ( t ) => surfaces.setMap( lamps.indexOf( k ), t ) ) : Promise.resolve();
-	return { meta, gltf, maps, detail, probeNight, probeDawn, late };
+	const sharper = async ( renderer, wake ) => {
+		if ( ! meta.first ) return;
+		await new Promise( ( r ) => setTimeout( r, 700 ) ); // after the room has faded in
+		for ( const [ k, t ] of [ ...lamps.map( ( k, i ) => [ k, maps[ i ] ] ), [ 'detail', detail ] ] ) {
+			if ( ! t ) continue;
+			try { sharpen( renderer, t, await picture( meta.maps[ k ] ) ); wake(); } catch ( e ) { /* the small one stays */ }
+			await new Promise( ( r ) => setTimeout( r, 120 ) ); // one at a time, so no frame is held up for long
+		}
+	};
+	return { meta, gltf, maps, detail, probeNight, probeDawn, late, sharper };
 }
-export async function loadMap( url ) {
-	let tex = null;
-	try {
-		const img = new Image();
-		img.src = url;
-		await img.decode();
-		tex = new Texture( await createImageBitmap( img, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } ) );
-		tex.needsUpdate = true;
-	} catch ( e ) {
-		tex = await new TextureLoader().loadAsync( url );
-	}
+async function loadMap( url ) {
+	const tex = new Texture( await picture( url ) );
+	tex.needsUpdate = true;
 	tex.flipY = false;
 	tex.colorSpace = NoColorSpace; // the shader undoes the cube root itself
 	tex.generateMipmaps = false;

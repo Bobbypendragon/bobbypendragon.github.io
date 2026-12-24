@@ -38,23 +38,36 @@
 <link rel="stylesheet" href="css/show-hover.css" media="(hover: hover) and (prefers-reduced-motion: no-preference)">
 <link rel="stylesheet" href="css/transitions.css" media="(prefers-reduced-motion: no-preference)">
 <link rel="stylesheet" href="css/show-vt.css" media="(prefers-reduced-motion: no-preference)">
-<script src="js/theme.js"></script>
-<script src="js/site.js" defer></script>
-<script src="js/lamp.js" defer></script>
-<script src="js/show.js" defer></script>
-<link rel="stylesheet" href="css/night.css?v=4c0c1940">
-<link rel="stylesheet" href="css/night-narrow.css?v=4c0c1940" media="(max-width: 59.99em)">
-<link rel="modulepreload" href="js/night-room.js" fetchpriority="low">
-<link rel="modulepreload" href="js/night-kit.js" fetchpriority="low">
-<link rel="modulepreload" href="js/post.js" fetchpriority="low">
-<link rel="modulepreload" href="js/draco-main.js" fetchpriority="low">
+<script src="js/theme.js?v=8f2d8872"></script>
+<script src="js/site.js?v=8f2d8872" defer></script>
+<script src="js/lamp.js?v=8f2d8872" defer></script>
+<script src="js/show.js?v=8f2d8872" defer></script>
+<script src="js/ahead.js?v=8f2d8872" defer></script>
+<link rel="stylesheet" href="css/night.css?v=a107052e">
+<link rel="stylesheet" href="css/night-narrow.css?v=a107052e" media="(max-width: 59.99em)">
+<link rel="stylesheet" href="css/night-side.css?v=a107052e" media="(max-width: 59.99em) and (orientation: landscape) and (max-height: 30em)">
+<link rel="modulepreload" href="js/night-room.js?v=8f2d8872" fetchpriority="low">
+<link rel="modulepreload" href="js/night-kit.js?v=8f2d8872" fetchpriority="low">
+<link rel="modulepreload" href="js/post.js?v=8f2d8872" fetchpriority="low">
+<link rel="modulepreload" href="js/open-model.js?v=8f2d8872" fetchpriority="low">
+<link rel="modulepreload" href="js/picture.js?v=8f2d8872" fetchpriority="low">
 <link rel="modulepreload" href="js/vendor/three/three.core.js" fetchpriority="low">
 <link rel="modulepreload" href="js/vendor/three/three.module.js" fetchpriority="low">
 <link rel="modulepreload" href="js/vendor/three/GLTFLoader.js" fetchpriority="low">
-<link rel="modulepreload" href="js/vendor/three/DRACOLoader.js" fetchpriority="low">
 <link rel="modulepreload" href="js/vendor/three/BufferGeometryUtils.js" fetchpriority="low">
 <link rel="modulepreload" href="js/vendor/three/SkeletonUtils.js" fetchpriority="low">
-<script type="module" src="js/night.js?v=4c0c1940"></script>
+<link rel="modulepreload" href="models/night.model.js?v=ce3159bf" media="(min-width: 60em)" fetchpriority="low">
+<link rel="modulepreload" href="models/night-phone.model.js?v=ce3159bf" media="(max-width: 59.99em)" fetchpriority="low">
+<link rel="modulepreload" href="models/night-moon-1k.pic.js?v=d12347dd" fetchpriority="low">
+<link rel="modulepreload" href="models/night-rex-1k.pic.js?v=0f63204b" fetchpriority="low">
+<link rel="modulepreload" href="models/night-bob-1k.pic.js?v=0dbd82a4" fetchpriority="low">
+<link rel="modulepreload" href="models/night-coco-1k.pic.js?v=54416e89" fetchpriority="low">
+<link rel="modulepreload" href="models/night-nickel-1k.pic.js?v=0b570c98" fetchpriority="low">
+<link rel="modulepreload" href="models/night-table-1k.pic.js?v=05c813c5" fetchpriority="low">
+<link rel="modulepreload" href="models/night-probe-night.pic.js?v=c8617e0d" fetchpriority="low">
+<link rel="modulepreload" href="models/night-probe-dawn.pic.js?v=6b1eab6d" fetchpriority="low">
+<link rel="modulepreload" href="models/night-detail-1k.pic.js?v=cdaaadb5" fetchpriority="low">
+<script type="module" src="js/night.js?v=8f2d8872"></script>
 </head>
 <body class="show page-night">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -71,7 +84,7 @@
 <picture><source media="(max-width: 59.99em)" srcset="img/night-still-phone.webp"><img class="night-still" src="img/night-still.webp" width="1600" height="900" alt="A small office at night: three cats at their desks, a white dog by the door and a cat asleep on a beanbag." fetchpriority="high"></picture>
 <canvas class="night-scene" aria-hidden="true"></canvas>
 <div class="night-tags"></div>
-<p class="night-clock" aria-label="Time in the office">11:52 p.m.</p>
+<p class="night-clock"><span>11:52 p.m.</span><i></i></p>
 <div class="night-card" data-office="projects/virtual-office.html" data-projects="work.html">
 <p class="night-kicker">The Night Shift</p>
 <h1>I went home. The cats are still working.</h1>

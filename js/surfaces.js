@@ -6,7 +6,8 @@
 // face looks: walls take it upright, floors and roofs from above. The texture only darkens or lightens the colour a
 // little around its own, so the baked light and the palette stay as they were.
 
-import { NoColorSpace, RepeatWrapping, TextureLoader, Vector3 } from './vendor/three/three.module.js';
+import { DataTexture, NoColorSpace, RepeatWrapping, Texture, Vector3 } from './vendor/three/three.module.js';
+import { picture } from './picture.js?v=8f2d8872';
 
 // wall texture, floor texture, metres per tile on walls and on floors, strength
 const KINDS = {
@@ -23,21 +24,28 @@ const KINDS = {
 
 export const surfaceOf = ( name ) => ( name.match( /-(stone|brick|wood|grass|leaf|asphalt|tiles|water|glass)$/ ) || [] )[ 1 ];
 
-let loader, maxAniso = 1;
+// One holder for each picture, shared by every material that uses it. Until the picture is in, a plain mid grey stands in,
+// which leaves the colours as they are.
+let maxAniso = 1;
+const plain = new DataTexture( new Uint8Array( [ 128, 128, 128, 255 ] ), 1, 1 );
+plain.needsUpdate = true;
 const textures = {};
 function texture( name ) {
-	if ( ! textures[ name ] ) {
-		const t = loader.load( `textures/${ name }.webp` );
+	if ( textures[ name ] ) return textures[ name ];
+	const holder = textures[ name ] = { value: plain };
+	picture( `textures/${ name }.webp`, { imageOrientation: 'flipY' } ).then( ( image ) => {
+		const t = new Texture( image );
+		t.flipY = false; // already done
 		t.wrapS = t.wrapT = RepeatWrapping;
 		t.colorSpace = NoColorSpace;
 		t.anisotropy = maxAniso;
-		textures[ name ] = t;
-	}
-	return textures[ name ];
+		t.needsUpdate = true;
+		holder.value = t;
+	} ).catch( () => 0 );
+	return holder;
 }
 
 export function initSurfaces( renderer ) {
-	loader = new TextureLoader();
 	maxAniso = renderer.capabilities.getMaxAnisotropy();
 }
 
@@ -70,8 +78,8 @@ export function applySurface( material, kind ) {
 	const spec = KINDS[ kind ];
 	material.defines = { ...( material.defines || {} ), [ spec ? 'SURF_TEX' : 'SURF_GLASS' ]: '' };
 	const uniforms = spec ? {
-		surfWall: { value: texture( spec[ 0 ] ) },
-		surfFloor: { value: texture( spec[ 1 ] ) },
+		surfWall: texture( spec[ 0 ] ),
+		surfFloor: texture( spec[ 1 ] ),
 		surfScale: { value: new Vector3( spec[ 2 ], spec[ 3 ], spec[ 4 ] ) },
 	} : {};
 	material.onBeforeCompile = ( shader ) => {

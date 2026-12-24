@@ -9,10 +9,10 @@
 import {
 	BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, CustomBlending, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh,
 	MeshBasicMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, PointLight, Points, Raycaster, Scene, ShaderMaterial, SRGBColorSpace, SrcAlphaFactor,
-	Sprite, SpriteMaterial, Vector2, Vector3, WebGLRenderer, ZeroFactor,
+	Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from './vendor/three/three.module.js';
-import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js';
-import { createPost, markGlow } from './post.js';
+import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=8f2d8872';
+import { createPost, markGlow } from './post.js?v=8f2d8872';
 
 const LAMPS = [ 'moon', 'rex', 'bob', 'coco', 'nickel', 'table', 'dawn' ];
 const FZ = 0.16;
@@ -28,6 +28,8 @@ const SHOTS = {
 	mochi: { t: [ 5.55, - 2.65, 0.7 ], w: 3.0, h: 2.3, tilt: 66, turn: 34 },
 	desks: { t: [ 2.7, 1.2, 1.65 ], w: 7.6, h: 4.5, tilt: 67, turn: 4 },
 	table: { t: [ 2.0, - 1.4, 1.36 ], w: 3.75, h: 2.95, tilt: 66, turn: - 6 },
+	list: { t: [ - 4.32, - 1.42, 1.12 ], w: 3.75, h: 2.75, tilt: 77, turn: 38, phone: { w: 2.72, h: 2.05 } }, // Rex and the guest list
+	check: { t: [ 1.78, 0.0, 1.62 ], w: 4.3, h: 4.7, tilt: 68, turn: - 6 }, // the menu above the cards, to trace one to the other
 	door: { t: [ - 3.4, - 1.3, 1.35 ], w: 7.6, h: 4.6, tilt: 68, turn: 30 },
 	morning: { t: [ - 0.9, - 0.2, 1.45 ], w: 14.4, h: 7.6, tilt: 65, turn: 38 },
 };
@@ -36,7 +38,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
 	renderer.outputColorSpace = SRGBColorSpace;
-	const [ { meta, gltf, maps, detail, probeNight, probeDawn, late } ] = await Promise.all( [
+	const [ { meta, gltf, maps, detail, probeNight, probeDawn, late, sharper } ] = await Promise.all( [
 		loadRoom( model, { lamps: LAMPS, later: [ 'dawn' ] } ),
 		document.fonts?.load ? document.fonts.load( `700 40px ${ FONT }` ).catch( () => 0 ) : 0,
 	] );
@@ -45,7 +47,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		renderer, meta, maps, lamps: LAMPS, detail, probeNight, probeDawn, small, box: { lo: [ - 6.6, 0.16, - 3.9 ], hi: [ 6.6, 3.7, 6.5 ], x: 6.7, z: 4 },
 	} ), { shared, weights, seen, roomMaterial, rim, solid, growFur, glint } = surfaces;
 	const morning = () => late( 'dawn', surfaces ).then( () => wake() ).catch( () => 0 ); // the morning light isn't needed until the end
-	setTimeout( morning, 2500 );
+	setTimeout( morning, 4000 );
 	const scene = new Scene();
 	const camera = new PerspectiveCamera( 24, 1, 1, 200 );
 	const post = createPost( renderer, { samples: small ? 2 : 4, film: true } );
@@ -230,25 +232,28 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			}
 		}
 	} );
-	// Coco's board: the menu, with one label missing
+	// Coco's board: the menu, with one label missing. opt.menu 'next' is another week's, to try an instruction on
 	const MENU = [ [ 'Cheese', 'vegetarian' ], [ 'BBQ Chicken', 'contains meat' ], [ 'Garden Veggie', 'vegetarian' ], [ 'Brooklyn Pepperoni', '' ] ];
-	board( 'coco', 0.85, 1.9, ( ctx, t, reveal ) => {
+	const NEXT = [ [ 'Margherita', 'vegetarian' ], [ 'Smoky Brisket', 'contains meat' ], [ 'Harvest', 'vegetarian' ], [ 'Chef\u2019s Special', '' ] ];
+	const ROW = [ 170, 106 ]; // the first row's middle and the step to the next, in the board's pixels
+	board( 'coco', 0.85, 1.9, ( ctx, t, { menu, marks = {}, scan = 0, stop } = {} ) => {
 		ctx.textBaseline = 'middle';
 		ctx.textAlign = 'left';
 		ink( ctx, `700 50px ${ FONT }`, chalk );
-		ctx.fillText( 'Menu', 44, 70 );
-		MENU.forEach( ( [ dish, label ], i ) => {
-			const y = 170 + i * 106, here = ! reveal && Math.floor( t / 0.9 ) % 4 === i;
-			if ( here || ( reveal && i === 3 ) ) {
-				ctx.fillStyle = reveal ? 'rgba(255,90,80,.34)' : 'rgba(255,194,71,.22)';
+		ctx.fillText( menu === 'next' ? 'Next week\u2019s menu' : 'Menu', 44, 70 );
+		const row = scan ? Math.floor( t / scan ) : - 1, at = stop ? Math.min( 3, row ) : row % 4;
+		( menu === 'next' ? NEXT : MENU ).forEach( ( [ dish, label ], i ) => {
+			const y = ROW[ 0 ] + i * ROW[ 1 ], here = at === i, mark = marks[ i ];
+			if ( here || mark ) {
+				ctx.fillStyle = mark === 'bad' ? 'rgba(255,90,80,.34)' : mark === 'ok' ? 'rgba(70,200,120,.3)' : 'rgba(255,194,71,.22)';
 				roundRect( ctx, 26, y - 48, 784, 96 );
 				ctx.fill();
 			}
 			ink( ctx, `600 40px ${ FONT }`, chalk );
 			ctx.fillText( dish, 44, y );
 			ctx.textAlign = 'right';
-			ink( ctx, `600 34px ${ FONT }`, label ? soft : reveal ? '#FFB3A8' : 'rgba(244,235,216,.35)' );
-			ctx.fillText( label || ( reveal ? 'no label!' : '. . .' ), 790, y );
+			ink( ctx, `600 34px ${ FONT }`, label ? mark ? chalk : soft : mark ? '#FFB3A8' : 'rgba(244,235,216,.35)' );
+			ctx.fillText( label || ( mark ? 'no label!' : '. . .' ), 790, y );
 			ctx.textAlign = 'left';
 		} );
 	} );
@@ -269,7 +274,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 	function drawCard( ctx, dish, label, state ) {
 		ctx.fillStyle = '#FFFDF7';
 		ctx.fillRect( 0, 0, 640, 440 );
-		ctx.strokeStyle = state === 'wrong' ? '#C2281D' : state === 'ask' ? '#B87500' : '#D9A441';
+		ctx.strokeStyle = state === 'wrong' ? '#C2281D' : state === 'ask' ? '#B87500' : state === 'ok' ? '#1E7A45' : '#D9A441';
 		ctx.lineWidth = state ? 16 : 7;
 		ctx.strokeRect( 18, 18, 604, 404 );
 		ctx.textAlign = 'center';
@@ -286,6 +291,10 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		ctx.fill();
 		ink( ctx, `700 48px ${ FONT }`, '#fff' );
 		ctx.fillText( label, 320, 320 );
+		if ( state === 'ok' ) { // checked against the menu
+			line( ctx, 540, 72, 562, 94, 1, '#1E7A45', 14 );
+			line( ctx, 562, 94, 600, 44, 1, '#1E7A45', 14 );
+		}
 	}
 	const tent = new BufferGeometry();
 	{ // front and back leaf, meeting at the fold
@@ -344,7 +353,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 	const planeMaterial = new MeshBasicMaterial( { vertexColors: true, side: DoubleSide } );
 	const flights = [];
 	const SPOTS = {
-		slot: [ - 6.5, - 2.35, 1.3 ], rex: [ - 4.75, - 2.35, 1.35 ], bob: [ - 3.45, 0.85, 1.35 ], coco: [ 0.75, 0.9, 1.35 ], nickel: [ 4.95, 0.9, 1.35 ],
+		slot: [ - 6.5, - 2.35, 1.3 ], list: [ - 3.72, - 1.25, 1.3 ], rex: [ - 4.75, - 2.35, 1.35 ], bob: [ - 3.45, 0.85, 1.35 ], coco: [ 0.75, 0.9, 1.35 ], nickel: [ 4.95, 0.9, 1.35 ],
 		table: [ 2.1, - 1.85, 1.25 ], window: [ - 9.5, 0.4, 5.5 ], sky: [ 4, 12, 13 ],
 	};
 	function fly( from, to, { wait = 0, time = 1.25, lift = 1.5 } = {} ) {
@@ -395,6 +404,127 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			scene.add( s );
 			tokens.push( { s, w: s.scale.x, i, n: words.length, c, goal: 1, on: 0, wait: i * 0.09, tex: p.tex } );
 		} );
+	}
+
+	// ---- the guest list Rex checks at the door: three columns, and black bars over the ones the visitor covers
+	const COLS = [ [ 'Name', 44, 200 ], [ 'Diet', 226, 464 ], [ 'ID number', 492, 738 ] ];
+	const sheet = { on: 0, goal: 0, cover: [ 0, 0, 0 ], want: [ 0, 0, 0 ], at: '' };
+	sheet.p = paint( 780, 860, ( ctx ) => {
+		ctx.fillStyle = '#FFFDF7';
+		ctx.fillRect( 0, 0, 780, 860 );
+		ctx.fillStyle = '#FFC247';
+		ctx.fillRect( 0, 0, 780, 18 );
+		ctx.textBaseline = 'middle';
+		ctx.textAlign = 'left';
+		ink( ctx, `800 62px ${ FONT }`, '#13233D' );
+		ctx.fillText( 'Guest list', 44, 88 );
+		COLS.forEach( ( [ title, x ] ) => { ink( ctx, `700 44px ${ FONT }`, '#5A6474' ); ctx.fillText( title, x, 178 ); } );
+		for ( let r = 0; r < 7; r ++ ) {
+			const y = 254 + r * 80;
+			line( ctx, 44, y - 40, 736, y - 40, 1, '#D8D4C8', 3 );
+			if ( r === 6 ) { ink( ctx, `600 44px ${ FONT }`, '#5A6474' ); ctx.fillText( 'and 29 more', 44, y ); break; }
+			ctx.strokeStyle = '#2B4A8C'; // a name nobody can read: the list is made up
+			ctx.lineWidth = 6;
+			ctx.beginPath();
+			for ( let x = 0; x <= 96 + ( r * 37 ) % 52; x += 4 ) ctx.lineTo( 48 + x, y + 13 * Math.sin( x * 0.21 + r * 2 ) * Math.sin( x * 0.047 + r ) );
+			ctx.stroke();
+			const veg = r === 1 || r === 4;
+			ink( ctx, `600 44px ${ FONT }`, veg ? '#1E7A45' : '#13233D' );
+			ctx.fillText( veg ? 'Vegetarian' : 'Anything', 226, y );
+			ink( ctx, `600 44px ${ FONT }`, '#13233D' );
+			ctx.fillText( `${ 40 + ( r * 17 ) % 50 }\u2022 \u2022\u2022\u2022 \u2022${ ( r * 7 + 3 ) % 10 }`, 492, y );
+		}
+		sheet.cover.forEach( ( k, c ) => {
+			ctx.fillStyle = '#10131C';
+			for ( let r = 0; r < 6; r ++ ) {
+				const u = clamp01( k * 2.2 - r * 0.2 );
+				if ( u > 0 ) ctx.fillRect( COLS[ c ][ 1 ] - 10, 226 + r * 80, ( COLS[ c ][ 2 ] - COLS[ c ][ 1 ] + 12 ) * u, 56 );
+			}
+		} );
+	} );
+	sheet.m = new Mesh( new PlaneGeometry( 1.42, 1.42 * 860 / 780 ), new MeshBasicMaterial( { map: sheet.p.tex, transparent: true } ) );
+	sheet.m.position.copy( at( - 3.72, - 1.2, 1.28 ) );
+	sheet.m.rotation.set( - 0.1, 38 * Math.PI / 180, 0, 'YXZ' );
+	sheet.m.visible = false;
+	sheet.m.userData.sheet = true;
+	scene.add( sheet.m );
+	pickable.push( sheet.m );
+
+	// ---- a glowing thread from a card up to its line on the menu, and a flag there that says what the menu says
+	const threadMaterial = new MeshBasicMaterial( { color: '#FFC247' } );
+	markGlow( threadMaterial );
+	const thread = { m: null, t: 0, colour: new Color(), flag: null, done: null };
+	const perPixel = () => 2 * Math.tan( camera.fov * Math.PI / 360 ) * now.d / height; // metres on one CSS pixel, near the target
+	function label( lines, colour, back ) { // a sprite with one or two lines of text, h metres tall but never too small to read
+		const ctx0 = document.createElement( 'canvas' ).getContext( '2d' ), sizes = lines.map( ( l, i ) => i === lines.length - 1 ? 700 : 600 );
+		const w = Math.ceil( Math.max( ...lines.map( ( l, i ) => { ctx0.font = `${ sizes[ i ] } 44px ${ FONT }`; return ctx0.measureText( l ).width; } ) ) ) + 60, h = 30 + lines.length * 58;
+		const p = paint( w, h, ( ctx ) => {
+			ctx.fillStyle = back;
+			ctx.fillRect( 0, 0, w, h );
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			lines.forEach( ( l, i ) => { ink( ctx, `${ sizes[ i ] } 44px ${ FONT }`, colour ); ctx.fillText( l, w / 2, 46 + i * 58 ); } );
+		} );
+		p.again();
+		const s = new Sprite( new SpriteMaterial( { map: p.tex, transparent: true, depthTest: false, opacity: 0, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor } ) );
+		s.renderOrder = 6;
+		scene.add( s );
+		return { s, w, h, on: 0, goal: 1, tex: p.tex };
+	}
+	const drop = ( f ) => { if ( f ) { scene.remove( f.s ); f.s.material.dispose(); f.tex.dispose(); } };
+	const showLabel = ( f, dt ) => {
+		f.on += ( f.goal - f.on ) * ( reduce() ? 1 : 1 - Math.exp( - dt * 9 ) );
+		const k = Math.max( 0.0032, 13 / 44 * perPixel() ) * ( 0.7 + 0.3 * f.on ); // the words are at least 13 px tall
+		f.s.scale.set( f.w * k, f.h * k, 1 );
+		f.s.material.opacity = f.on;
+	};
+	function untrace() {
+		if ( thread.m ) { scene.remove( thread.m ); thread.m.geometry.dispose(); thread.m = null; }
+		drop( thread.flag );
+		thread.flag = null;
+		thread.done = null;
+	}
+	function trace( i, ok ) { // resolves when the thread has reached the menu
+		untrace();
+		const c = CARDS[ i ], b = boards.coco.mesh.position;
+		const a = c.m.position.clone();
+		a.y += 0.42;
+		const end = new Vector3( b.x + 0.86, b.y + 0.675 - ( ROW[ 0 ] + i * ROW[ 1 ] ) / 440, b.z + 0.04 );
+		const mid = a.clone().lerp( end, 0.45 );
+		mid.y += 0.55;
+		mid.x += 0.25;
+		thread.m = new Mesh( new TubeGeometry( new CatmullRomCurve3( [ a, mid, end ] ), 48, 0.014, 6 ), threadMaterial );
+		thread.m.geometry.setDrawRange( 0, 0 );
+		scene.add( thread.m );
+		thread.end = end;
+		thread.t = 0;
+		thread.ok = ok;
+		threadMaterial.color.set( '#FFC247' );
+		c.hop = 0.7;
+		wake();
+		return new Promise( ( done ) => {
+			thread.done = () => {
+				threadMaterial.color.set( ok ? '#4FD98A' : '#FF6A5C' );
+				boards.coco.opt = { ...boards.coco.opt, scan: 0, marks: { ...boards.coco.opt?.marks, [ i ]: ok ? 'ok' : 'bad' } };
+				boards.coco.at = - 1;
+				boards.coco.t = Math.max( 0, boards.coco.t );
+				thread.flag = label( [ MENU[ i ][ 1 ] || 'no label!' ], '#fff', ok ? '#1E7A45' : '#C2281D' );
+				thread.flag.s.position.copy( end );
+				thread.flag.s.position.y += 0.02;
+				c.state = ok ? 'ok' : 'wrong';
+				redraw( c );
+				done();
+			};
+		} );
+	}
+	let bubble = null; // what a cat says out loud
+	function speak( who, lines, tone ) {
+		drop( bubble );
+		bubble = null;
+		if ( ! lines ) return wake();
+		bubble = label( lines, tone === 'ask' ? '#13233D' : '#fff', tone === 'ask' ? '#FFC247' : '#C2281D' );
+		bubble.who = who;
+		wake();
 	}
 
 	const N = small ? 90 : 170;
@@ -608,7 +738,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			if ( b.t < 0 ) continue;
 			b.t += reduce() ? 99 : dt;
 			const step = Math.floor( b.t * 24 );
-			if ( step !== b.at && ( b.t < b.length || b.loop || b.at < 0 ) ) { b.at = step; b.again( reduce() ? 98.9 : b.t, b.reveal ); }
+			if ( step !== b.at && ( b.t < b.length || b.loop || b.at < 0 ) ) { b.at = step; b.again( reduce() ? 98.9 : b.t, b.opt ); }
 		}
 		for ( const c of Object.values( cast ) ) if ( c.root.visible ) animate( c, clock, reduce() ? 1 : dt );
 		// door, clock, balloons
@@ -623,7 +753,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		// the cards
 		const shine = 0.14 + 0.2 * m + 0.86 * lamps.table.now * ( 1 - 0.5 * d ) + 0.62 * d;
 		for ( const c of CARDS ) {
-			c.wait -= dt;
+			c.wait -= reduce() ? 9 : dt; // with reduced motion few frames are drawn: no waiting in turn
 			if ( c.wait <= 0 ) c.up += ( c.goal - c.up ) * ( reduce() ? 1 : 1 - Math.exp( - dt * 9 ) );
 			c.hop = Math.max( 0, c.hop - dt * 1.7 );
 			c.m.visible = c.s.visible = c.up > 0.02;
@@ -657,6 +787,33 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			scene.remove( flights[ i ].m, ...flights[ i ].trail );
 			flights[ i ].trail.forEach( ( s ) => s.material.dispose() );
 			flights.splice( i, 1 );
+		}
+		// the guest list, the thread and what a cat says
+		sheet.on += ( sheet.goal - sheet.on ) * ( reduce() ? 1 : 1 - Math.exp( - dt * 6 ) );
+		sheet.m.visible = sheet.on > 0.02;
+		if ( sheet.m.visible ) {
+			sheet.cover = sheet.cover.map( ( k, i ) => k + Math.sign( sheet.want[ i ] - k ) * Math.min( Math.abs( sheet.want[ i ] - k ), reduce() ? 1 : dt * 2.4 ) );
+			const key = sheet.cover.map( ( k ) => k.toFixed( 2 ) ).join();
+			if ( key !== sheet.at ) { sheet.at = key; sheet.p.again(); }
+			sheet.m.scale.setScalar( 0.4 + 0.6 * sheet.on );
+			sheet.m.material.opacity = Math.min( 1, sheet.on * 1.4 );
+			sheet.m.material.color.setScalar( 0.3 + 0.66 * lamps.rex.now );
+			sheet.m.position.y = 1.28 + ( reduce() ? 0 : 0.018 * Math.sin( clock * 1.1 ) ) - ( 1 - sheet.on ) * 0.4;
+			sheet.m.rotation.z = reduce() ? 0 : 0.012 * Math.sin( clock * 0.9 );
+		}
+		if ( thread.m ) {
+			thread.t = reduce() ? 1 : Math.min( 1, thread.t + dt / 0.75 );
+			thread.m.geometry.setDrawRange( 0, Math.floor( 48 * smooth( thread.t ) ) * 36 );
+			if ( thread.t >= 1 && thread.done ) { const d2 = thread.done; thread.done = null; d2(); }
+			if ( thread.flag ) showLabel( thread.flag, dt );
+		}
+		if ( bubble ) {
+			showLabel( bubble, dt );
+			const c = cast[ bubble.who ];
+			bubble.s.position.copy( c.root.position );
+			bubble.s.position.y += c.y + 0.02 + ( reduce() ? 0 : 0.015 * Math.sin( clock * 1.6 ) );
+			bubble.s.position.x += 0.5 + bubble.s.scale.x / 2;
+			bubble.s.position.z += 0.3;
 		}
 		// the words in a character's head
 		for ( let i = tokens.length - 1; i >= 0; i -- ) {
@@ -696,7 +853,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			s.material.opacity = reduce() ? 0 : 0.8 * Math.sin( u * Math.PI );
 		} );
 		place( dt, clock );
-		post.render( scene, camera, 1 - ( free.y + free.h / 2 ) / height, shotName === 'wide' || shotName === 'morning' ? 0.45 : 0.75 );
+		post.render( scene, camera, 1 - ( free.y + free.h / 2 ) / height, shotName === 'check' || shotName === 'list' ? 0.12 : shotName === 'wide' || shotName === 'morning' ? 0.45 : 0.75 );
 		onFrame?.();
 		if ( ! reduce() || settle -- > 0 ) raf = requestAnimationFrame( frame );
 	}
@@ -723,6 +880,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		spot.set( ( e.clientX - r.left ) / r.width * 2 - 1, - ( ( e.clientY - r.top ) / r.height * 2 - 1 ) );
 		ray.setFromCamera( spot, camera );
 		const hit = ray.intersectObjects( pickable.filter( ( o ) => o.visible && ! ( o.userData.who === 'rob' ) ), false )[ 0 ];
+		if ( hit?.object.userData.sheet ) { const col = COLS.findIndex( ( [ , a, b ] ) => hit.uv.x * 780 > a - 24 && hit.uv.x * 780 < b + 12 ); return col < 0 ? undefined : { col }; }
 		return hit && ( hit.object.userData.card !== undefined ? { card: hit.object.userData.card } : { who: hit.object.userData.who } );
 	}
 	let downAt = null;
@@ -749,6 +907,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 	try { await post.prepare( scene, camera ); } catch ( e ) { /* compiled on first draw instead */ }
 	ready = true;
 	wake();
+	const sharp = sharper( renderer, wake );
 	document.addEventListener( 'visibilitychange', () => { if ( ! document.hidden ) wake(); } );
 	canvas.addEventListener( 'webglcontextlost', () => { dead = true; canvas.dispatchEvent( new Event( 'night-lost', { bubbles: true } ) ); } );
 
@@ -757,7 +916,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 		// the part of the canvas the card leaves free, in CSS pixels
 		setFree( box ) { const first = free.w === 1; free = box; if ( first ) now.d = distanceFor( goal ) * ( reduce() ? 1 : 1.3 ); wake(); },
 		shot( name ) {
-			const s = SHOTS[ name ];
+			const s = width < 700 ? { ...SHOTS[ name ], ...SHOTS[ name ].phone } : SHOTS[ name ];
 			shotName = name;
 			goal.t = new Vector3( ...s.t );
 			Object.assign( goal, { w: s.w, h: s.h, tilt: s.tilt, turn: s.turn } );
@@ -771,10 +930,12 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			wake();
 		},
 		gaze( name, yaw ) { cast[ name ].gaze = yaw; wake(); },
-		board( name, { reveal = false, loop = false, length = 6 } = {} ) { Object.assign( boards[ name ], { t: 0, at: - 1, reveal, loop, length } ); wake(); },
-		clearBoards() { for ( const b of Object.values( boards ) ) { b.t = - 1; b.tex.image.getContext( '2d' ).clearRect( 0, 0, b.w, b.h ); b.tex.needsUpdate = true; } wake(); },
+		board( name, { loop = false, length = 6, ...opt } = {} ) { Object.assign( boards[ name ], { t: 0, at: - 1, opt, loop, length } ); wake(); },
+		clearBoards() { for ( const b of Object.values( boards ) ) { b.t = - 1; b.opt = undefined; b.tex.image.getContext( '2d' ).clearRect( 0, 0, b.w, b.h ); b.tex.needsUpdate = true; } wake(); },
 		time( m ) { minutesGoal = m; if ( ! minutes ) minutes = m; wake(); },
-		fly, think,
+		fly, think, trace, untrace, speak,
+		list( on, covered = [ 0, 0, 0 ] ) { sheet.goal = on ? 1 : 0; if ( on ) sheet.want = [ ...covered ]; wake(); },
+		cover( col, on ) { sheet.want[ col ] = on ? 1 : 0; wake(); },
 		cards( up ) { CARDS.forEach( ( c, i ) => { c.goal = up ? 1 : 0; c.wait = up ? i * 0.16 : 0; } ); wake(); },
 		card( i, { label, state, hop } ) { const c = CARDS[ i ]; if ( label ) c.label = label; if ( state !== undefined ) c.state = state; if ( hop ) c.hop = 1; redraw( c ); wake(); },
 		door( open ) { doorGoal = open ? 1.5 : 0; wake(); },
