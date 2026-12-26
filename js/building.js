@@ -149,7 +149,7 @@ new ResizeObserver( early ).observe( still ); // the tour makes the picture tall
 startTour();
 ( async () => {
 	try {
-		const { createBuilding } = await import( './building-room.js?v=f916ff1c' );
+		const { createBuilding } = await import( './building-room.js?v=9e7334ef' );
 		house = await createBuilding( canvas, { model, light: mode(), reduce: () => calm.matches, small, slugs: items.map( ( i ) => i.slug ), onFrame: () => house && follow() } );
 	} catch ( e ) {
 		console.error( e );

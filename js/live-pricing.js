@@ -1,6 +1,6 @@
 // Pricing: why "volume matters more than price". A higher price loses some learners, so near the best price the result
 // hardly moves; reaching a few more learners lifts all of it. Every number here is made up: the real workbook stays internal.
-import { C, alpha, clamp, dice, lerp } from './live-kit.js?v=f916ff1c';
+import { C, alpha, clamp, dice, lerp } from './live-kit.js?v=9e7334ef';
 
 const PULL = 1.35, COST = 0.25, FIXED = 9, SEATS = 30; // how strongly price puts people off, cost per learner, cost of running it
 const learners = ( price, reach ) => Math.max( 0, reach * ( 1 - PULL * ( price - 1 ) ) );

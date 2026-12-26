@@ -4,9 +4,9 @@ import {
 	BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
 	PointLight, Points, Scene, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { at, createSurfaces, loadRoom, smooth } from './night-kit.js?v=f916ff1c';
-import { createPost, markGlow } from './post.js?v=f916ff1c';
-import { createActs } from './building-acts.js?v=f916ff1c';
+import { at, createSurfaces, loadRoom, smooth } from './night-kit.js?v=9e7334ef';
+import { createPost, markGlow } from './post.js?v=9e7334ef';
+import { createActs } from './building-acts.js?v=9e7334ef';
 
 const LAMPS = [ 'moon', 'rooms', 'street', 'dawn' ];
 const GAIN = { moon: 1.5, rooms: 1.35, street: 1.25, dawn: 0.85 };
@@ -241,7 +241,7 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 			acts.groups.workshop.visible = under;
 			for ( const c of [ cast.otis, cast.kit, cast.kit2, cast.kit3 ] ) if ( c ) c.root.visible = under;
 			if ( under ) {
-				belt = reduce() ? step : belt + Math.sign( step - belt ) * Math.min( Math.abs( step - belt ), dt * 0.85 );
+				belt = reduce() ? step : belt + Math.sign( step - belt ) * Math.min( Math.abs( step - belt ), dt * ( 0.85 + 3 * Math.max( 0, Math.abs( step - belt ) - 1 ) ) ); // one step at a walk, a long jump at a run
 				const x = acts.shop( t, belt, reduce() ), busy = Math.max( 0, 1 - Math.abs( belt - 2 ) * 1.6 );
 				if ( cast.otis ) cast.otis.root.position.x = otisHome + ( x - meta.stations[ 0 ] ) - 0.6 * busy - 0.42 * Math.max( 0, 1 - Math.abs( belt - 3 ) * 1.6 ); // clear of the kittens, then of the arch
 				inside[ names.indexOf( 'workshop' ) ].position.copy( at( x + 0.2, - 0.5, - 1.3 ) );

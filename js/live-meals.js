@@ -1,6 +1,6 @@
 // Event operations: the 210 meals of a three-day workshop, one plate each, and the seven changes made on the evening the
 // dietary needs arrived. The changes are the real ones; which guest gets which plate, and the colours, are made up.
-import { C, alpha, clamp, dice, ease, pop } from './live-kit.js?v=f916ff1c';
+import { C, alpha, clamp, dice, ease, pop } from './live-kit.js?v=9e7334ef';
 
 const TRAYS = [ 'Day 1 breakfast', 'Day 1 lunch', 'Day 2 breakfast', 'Day 2 lunch', 'Day 3 breakfast', 'Day 3 lunch' ];
 const CHANGES = [
