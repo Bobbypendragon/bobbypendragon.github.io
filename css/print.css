@@ -12,3 +12,8 @@ a { color: #000; }
 .print-only { display: block; }
 .cv-more > summary { display: none; }
 .cv-more::details-content { display: block; content-visibility: visible; block-size: auto; }
+
+/* A project's ride prints as its cards */
+.page-ride .ride-photo, .page-ride .ride-view, .page-ride .line-map, .page-ride .live-bar { display: none !important; }
+.page-ride .stop { min-height: 0 !important; margin: 0 !important; padding: 0 0 1rem !important; }
+.page-ride .card { width: auto !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }

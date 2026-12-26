@@ -1,6 +1,6 @@
 // Virtual Office: one job's trip through the office. A note goes past Rex, who blacks out what no AI should see, to the cat
 // who does that work, and comes back as a draft that waits for a person. A made-up example each time; no live AI.
-import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js?v=4300b30d';
+import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js?v=9457da8b';
 
 const JOBS = {
 	cards: { chip: 'Food cards', cat: 'Coco', note: [ 'Lunch for 35', 'Menu attached' ], secret: 'Guest ID numbers', out: 'Food cards', lines: [ 'Cheese: vegetarian', 'BBQ chicken: meat', 'Garden: vegetarian' ], fur: '#FBF3E6', patch: '#E8822E', dark: '#4A342A', hat: C.red },
@@ -103,8 +103,7 @@ export default ( ui ) => {
 			const P = tall ? { you: [ w * 0.24, h * 0.21 ], rex: [ w * 0.72, h * 0.305 ], cat: [ w * 0.28, h * 0.655 ], back: [ w * 0.72, h * 0.72 ] }
 				: { you: [ w * 0.115, h * 0.5 ], rex: [ w * 0.355, h * 0.53 ], cat: [ w * 0.61, h * 0.54 ], back: [ w * 0.865, h * 0.46 ] };
 			places = [ P.you, P.rex, P.cat, P.back ].map( ( [ x, y ] ) => [ x, y, tall ? w * 0.2 : w * 0.11 ] );
-			// the floor and the way between them
-			if ( ! tall ) ui.box( 0, h * 0.74, w, h * 0.26, '#111D46' );
+			// the way between them
 			you( P.you[ 0 ], P.you[ 1 ] + ( tall ? 6 : 14 ), ( tall ? 0.72 : 1 ) * k, t < 0.6 );
 			ui.text( t < T.rex ? 'You ask' : 'You', P.you[ 0 ], P.you[ 1 ] + ( tall ? 74 : 118 ) * k, 13, C.white, 700, 'center' );
 			const way = [ P.you, P.rex, P.cat, P.back ], low = tall ? 0 : h * 0.12;

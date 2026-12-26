@@ -119,7 +119,7 @@ async function load() {
 	const model = import( small ? '../models/building-phone.model.js?v=38ea66d8' : '../models/building.model.js?v=38ea66d8' ); // the big download starts first
 	model.catch( () => 0 );
 	try {
-		const { createBuilding } = await import( './building-room.js?v=4300b30d' );
+		const { createBuilding } = await import( './building-room.js?v=9457da8b' );
 		house = await createBuilding( canvas, { model, light: mode(), reduce: () => calm.matches, small, slugs: items.map( ( i ) => i.slug ), onFrame: () => house && follow() } );
 	} catch ( e ) {
 		console.error( e );

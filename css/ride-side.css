@@ -1,0 +1,10 @@
+/* The project ride on wide screens: the card on the left, the picture beside it, the stop map down the right edge. */
+.stop { align-items: center; padding: 5rem 3rem 2rem; }
+.page-ride .card { width: 23.5rem; padding: 1.5rem 1.6rem 1.6rem; }
+.page-ride .card h1 { font-size: 2.75rem; }
+.page-ride .card h2 { font-size: 2rem; }
+.page-ride .live-stage { inset: 4.5rem 10rem 1.5rem 28.5rem; max-height: 40rem; margin-block: auto; }
+.real-view { padding: 6rem 10rem 3rem 29rem; }
+.line-map { right: 1.5rem; top: 50%; transform: translateY(-50%); padding: .5rem .4rem; border: 1px solid var(--ink); }
+.line-map ol { flex-direction: column; background: linear-gradient(var(--ink), var(--ink)) no-repeat 22px 50% / 2px 80%; }
+.line-map a { gap: .6rem; padding: 0 .6rem 0 16px; }

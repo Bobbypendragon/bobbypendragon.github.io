@@ -1,0 +1,60 @@
+/* A project's own page as a short ride (Dec 2026; _tools/ride.py, js/ride.js). The cards and the stop map match the
+   Journey page (journey.css). Upright screens: ride-tall.css. Wide ones: ride-side.css. A phone on its side: ride-low.css. */
+:root:has(body.page-ride) { scroll-padding-top: 0; }
+body.page-ride { background: #0B1430; overflow-x: hidden; }
+.page-ride .site-header { z-index: 20; }
+.page-ride main { position: relative; }
+
+.ride-photo { position: fixed; inset: 0; overflow: hidden; background: #0B1430; }
+.ride-photo img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.is-ride .ride-photo img { position: absolute; left: 0; top: 0; width: 1760px; height: 1100px; transform-origin: 0 0; }
+.ride-photo::after { content: ""; position: absolute; inset: 0; background: #070D22; opacity: 0; }
+.ride-photo.is-dim::after { opacity: .78; }
+
+/* ---- a stop is one screen: its own picture, if it has one, and a card */
+.stop { position: relative; display: flex; min-height: 100vh; min-height: 100svh; pointer-events: none; }
+.page-ride .site-header + main .stop:first-of-type { margin-top: calc(var(--top, 3.6rem) * -1); }
+.stop > .card, .is-on > .ride-view { pointer-events: auto; }
+.ride-view { position: absolute; inset: 0; z-index: 1; }
+.live-view { background: #0B1430; }
+.is-ride .ride-view { position: fixed; opacity: 0; visibility: hidden; }
+.is-ride .is-on > .ride-view { opacity: 1; visibility: visible; }
+.page-ride .live-stage { position: absolute; height: auto; min-height: 0; margin: 0; background: none; }
+.real-view, .real-view a { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+.real-view figure, .real-view .show-hero, .real-view picture { display: contents; }
+.page-ride .real-view .show-hero a { width: 100%; height: 100%; border: 0; background: none; }
+.real-view img, .real-view video { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 24px 60px -20px #000; }
+.real-view source { display: none; }
+.real-view video { width: 100%; background: #070D22; }
+
+.page-ride .card { position: relative; z-index: 2; border: 1px solid var(--ink); background: var(--paper); box-shadow: 0 10px 30px -12px rgba(7, 13, 34, .7); }
+.page-ride .card h1, .page-ride .card h2 { margin: 0 0 .4rem; font-size: 1.75rem; line-height: 1.1; letter-spacing: -.02em; }
+.page-ride .card h1 { font-size: 2.125rem; font-weight: 800; letter-spacing: -.035em; line-height: 1; margin-bottom: .6rem; }
+.page-ride .card p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.page-ride .card .card-lede { font-size: 1.0625rem; font-weight: 600; line-height: 1.45; }
+.page-ride .card .ride-meta { margin-top: .7rem; font-size: .9063rem; }
+.page-ride .card .ride-small { margin-top: .7rem; font-size: .8125rem; line-height: 1.4; color: var(--mute); }
+.page-ride .card .live-say { min-height: 2.8em; padding: 0; font: 600 1rem/1.4 var(--sans); letter-spacing: 0; }
+.page-ride .card .live-bar { gap: .5rem; padding-top: .7rem; }
+.page-ride .card .live-btn { padding: 0 .7rem; font-size: .9063rem; }
+.page-ride .card .live-range { flex: 1 1 100%; min-width: 0; font-size: .9375rem; }
+.card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: .8rem 0; padding: .8rem 0 0; list-style: none; border-top: 1px solid var(--grid); }
+.card-stats li { margin: 0; }
+.card-stats strong { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.card-stats span { display: block; margin-top: .2rem; font-size: .8125rem; line-height: 1.35; color: var(--ink-2); }
+.page-ride .card .card-fact { margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--grid); font-size: .9063rem; color: var(--ink-2); }
+.card-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.page-ride .card .card-links { margin-top: 1rem; }
+.page-ride .card .card-links a { font-size: .9375rem; }
+.ride-all { display: inline-flex; align-items: center; min-height: 44px; margin-left: .3rem; color: var(--ink); font-weight: 600; }
+
+/* ---- the stop map */
+.page-ride .line-map { position: fixed; z-index: 3; background: var(--paper); }
+.line-map ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.line-map li { margin: 0; }
+.line-map a { display: flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--ink-2); text-decoration: none; font: 500 .8125rem/1.3 var(--sans); }
+.line-map .dot { flex: none; width: 14px; height: 14px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.line-map a:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.line-map [aria-current="step"] { color: var(--ink); font-weight: 700; }
+.line-map [aria-current="step"] .dot { background: var(--gold); }
+.page-ride .site-footer { position: relative; z-index: 4; background: var(--paper); }

@@ -26,11 +26,3 @@
 .live-pins .live-btn:hover { box-shadow: 0 0 0 2px #F0B132; }
 .live-clarke .live-btn.is-done:not([aria-pressed="true"]) { border-color: var(--gold); box-shadow: inset 0 -3px 0 var(--gold); }
 .no-live .live-stage, .no-live .live-bar, .no-live .live-say { display: none; }
-/* the page around it */
-.live-page .result-first { margin-top: 2.6rem; }
-.live-page .result-first .btn-row { margin-top: 1.4rem; }
-.live-page .result-first p + p { margin-top: .7rem; }
-.live-real { margin: 2.8rem 0 0; }
-.live-real h2 { margin: 0 0 1rem; }
-.live-real .show-hero, .live-real .beat-media { margin: 0; }
-.live-real .show-hero > a, .live-real .beat-media { max-width: 60rem; }

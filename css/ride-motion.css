@@ -1,0 +1,5 @@
+/* Only when the visitor has not asked for less motion. */
+html:has(body.page-ride) { scroll-behavior: smooth; }
+.can-move .ride-photo img { transition: transform 1.3s cubic-bezier(.22, .8, .24, 1); }
+.can-move .ride-photo::after { transition: opacity .5s ease; }
+.can-move .ride-view { transition: opacity .45s ease, visibility .45s; }

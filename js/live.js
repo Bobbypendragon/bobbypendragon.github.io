@@ -3,7 +3,7 @@
 // a phone. It only moves while it can be seen, it can be paused, and with reduced motion it shows results, not movement.
 // Pages: _tools/live.py. Without JavaScript the page shows the project's screenshot instead.
 
-import { C, pen } from './live-kit.js?v=4300b30d';
+import { C, pen } from './live-kit.js?v=9457da8b';
 
 const make = ( tag, props = {}, ...kids ) => { const n = Object.assign( document.createElement( tag ), props ); n.append( ...kids ); return n; };
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
@@ -106,16 +106,16 @@ function mount( root, build ) {
 	}
 	new ResizeObserver( size ).observe( stage );
 	size();
-	new IntersectionObserver( ( [ e ] ) => {
+	new IntersectionObserver( ( [ e ] ) => { // the picture is fixed to the screen on a project page, so its stop is what comes and goes
 		seen = e.isIntersecting;
 		if ( seen && ! begun && e.intersectionRatio > 0.3 ) { begun = true; demo.start?.(); }
 		if ( seen ) wake();
-	}, { threshold: [ 0, 0.35 ] } ).observe( stage );
+	}, { threshold: [ 0, 0.35 ] } ).observe( root );
 	document.fonts?.ready.then( () => { if ( ! raf ) paint( 0 ); } );
 	root.classList.add( 'is-live' );
 	if ( /(localhost|127\.0\.0\.1)$/.test( location.hostname ) ) window.live = { ui, demo }; // for testing on this computer
 }
 
 for ( const root of document.querySelectorAll( '.live' ) ) {
-	import( `./live-${ root.dataset.live }.js?v=4300b30d` ).then( ( m ) => mount( root, m.default ) ).catch( ( e ) => { console.error( e ); root.classList.add( 'no-live' ); } );
+	import( `./live-${ root.dataset.live }.js?v=9457da8b` ).then( ( m ) => mount( root, m.default ) ).catch( ( e ) => { console.error( e ); root.classList.add( 'no-live' ); } );
 }
