@@ -3,7 +3,7 @@
 // a phone. It only moves while it can be seen, it can be paused, and with reduced motion it shows results, not movement.
 // Pages: _tools/live.py. Without JavaScript the page shows the project's screenshot instead.
 
-import { C, pen } from './live-kit.js?v=9e7334ef';
+import { C, pen } from './live-kit.js?v=f3514b8a';
 
 const make = ( tag, props = {}, ...kids ) => { const n = Object.assign( document.createElement( tag ), props ); n.append( ...kids ); return n; };
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
@@ -56,6 +56,7 @@ function mount( root, build ) {
 			return { set( v ) { input.value = v; text(); }, get value() { return Number( input.value ); } };
 		},
 		wake,
+		touch: () => { touched(); wake(); }, // the picture itself was used
 		onTouch: null,
 	};
 	const heard = make( 'p', { className: 'sr-only' } );
@@ -116,5 +117,5 @@ function mount( root, build ) {
 }
 
 for ( const root of document.querySelectorAll( '.live' ) ) {
-	import( `./live-${ root.dataset.live }.js?v=9e7334ef` ).then( ( m ) => mount( root, m.default ) ).catch( ( e ) => { console.error( e ); root.classList.add( 'no-live' ); } );
+	import( `./live-${ root.dataset.live }.js?v=f3514b8a` ).then( ( m ) => mount( root, m.default ) ).catch( ( e ) => { console.error( e ); root.classList.add( 'no-live' ); } );
 }

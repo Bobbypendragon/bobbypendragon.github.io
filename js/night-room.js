@@ -11,8 +11,8 @@ import {
 	MeshBasicMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, PointLight, Points, Raycaster, Scene, ShaderMaterial, SRGBColorSpace, SrcAlphaFactor,
 	Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from './vendor/three/three.module.js';
-import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=9e7334ef';
-import { createPost, markGlow } from './post.js?v=9e7334ef';
+import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=f3514b8a';
+import { createPost, markGlow } from './post.js?v=f3514b8a';
 
 const LAMPS = [ 'moon', 'rex', 'bob', 'coco', 'nickel', 'table', 'dawn' ];
 const FZ = 0.16;
@@ -923,6 +923,7 @@ export async function createRoom( canvas, { model, reduce, small, onPick, onFram
 			wake();
 		},
 		lamp( name, on, speed = 3 ) { lamps[ name ].goal = on; lamps[ name ].speed = speed; if ( name === 'dawn' && on ) morning(); wake(); },
+		sun: morning, // resolves once the daylight has arrived
 		mood( name, mood ) {
 			const c = cast[ name ];
 			if ( c.mood !== mood ) { c.mood = mood; c.since = 0; }

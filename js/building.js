@@ -77,7 +77,7 @@ function show( i, focus ) {
 		const { it } = s, chip = it.meta.cloneNode( true );
 		for ( const n of chip.querySelectorAll( '.all-play, .when' ) ) n.remove();
 		card.replaceChildren( h, el( 'p', {}, it.line ), chip,
-			el( 'p', { className: 'night-buttons' }, ...( it.play ? [ el( 'a', { className: 'btn-stage', href: it.play }, `Play ${ it.game }` ), el( 'a', { className: 'btn-line', href: it.page }, 'See the project' ) ] : [ el( 'a', { className: 'btn-stage', href: it.page }, 'See the project' ) ] ) ), nav );
+			el( 'p', { className: 'night-buttons' }, ...( it.play ? [ el( 'a', { className: 'btn-stage', href: it.play }, it.game ), el( 'a', { className: 'btn-line', href: it.page }, 'See the project' ) ] : [ el( 'a', { className: 'btn-stage', href: it.page }, 'See the project' ) ] ) ), nav );
 	} else {
 		const marks = el( 'ol', { className: 'house-marks' }, ...steps.map( ( [ n ], k ) => { const b = el( 'button', { type: 'button' }, String( k + 1 ) ); b.setAttribute( 'aria-label', n ); if ( k === s.k ) b.setAttribute( 'aria-current', 'step' ); b.addEventListener( 'click', () => go( stops.findIndex( ( q ) => q.k === k ), true ) ); return el( 'li', { className: k <= s.k ? 'is-done' : '' }, b ); } ) );
 		card.replaceChildren( h, marks, el( 'p', { className: 'house-now' }, el( 'strong', {}, steps[ s.k ][ 0 ] ), steps[ s.k ][ 1 ] ), nav );
@@ -149,7 +149,7 @@ new ResizeObserver( early ).observe( still ); // the tour makes the picture tall
 startTour();
 ( async () => {
 	try {
-		const { createBuilding } = await import( './building-room.js?v=9e7334ef' );
+		const { createBuilding } = await import( './building-room.js?v=f3514b8a' );
 		house = await createBuilding( canvas, { model, light: mode(), reduce: () => calm.matches, small, slugs: items.map( ( i ) => i.slug ), onFrame: () => house && follow() } );
 	} catch ( e ) {
 		console.error( e );

@@ -4,8 +4,8 @@ import {
 	DataTexture, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, RepeatWrapping,
 	Color, Texture, Vector2, Vector3,
 } from './vendor/three/three.module.js';
-import { openModel } from './open-model.js?v=9e7334ef';
-import { picture, sharpen } from './picture.js?v=9e7334ef';
+import { openModel } from './open-model.js?v=f3514b8a';
+import { picture, sharpen } from './picture.js?v=f3514b8a';
 
 export const at = ( x, y, z ) => new Vector3( x, z, - y ); // Blender metres (z up) to three.js
 export const clamp01 = ( v ) => Math.max( 0, Math.min( 1, v ) );

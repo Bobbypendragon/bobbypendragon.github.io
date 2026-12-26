@@ -1,8 +1,8 @@
 // The Rehearsal: the story (Dec 2026). Coco plans lunch for 200; the visitor tests the plan on a model and finds who it forgot.
 // The crowd is a real simulation (js/rehearsal-sim.js), so the times shown are measured, not written here. The venue,
 // the event and the guests are made up, and Coco's lines are scripted: no live AI.
-import { FLOOR, RULES, clock, lunchSeat, rehearse } from './rehearsal-sim.js?v=9e7334ef';
-import { createChart, createTags } from './rehearsal-view.js?v=9e7334ef';
+import { FLOOR, RULES, clock, lunchSeat, rehearse } from './rehearsal-sim.js?v=f3514b8a';
+import { createChart, createTags } from './rehearsal-view.js?v=f3514b8a';
 
 const root = document.querySelector( '.night' );
 const canvas = root.querySelector( '.night-scene' );
@@ -334,7 +334,7 @@ async function ending( gone ) {
 		kicker: 'Ready for the day', title: 'That\u2019s how I plan with AI.',
 		body: [ el( 'ol', { className: 'reh-lessons' }, ...[ 'Rehearse it.', 'Measure it.', 'Ask who\u2019s missing.', 'A person decides.' ].map( ( s ) => el( 'li', {}, s ) ) ),
 			el( 'p', {}, 'This room is based on the event planner I built. My team uses it.' ) ],
-		buttons: [ el( 'a', { className: 'btn-stage', href: links.planner }, 'See the real one' ), button( 'Break a lift', () => go( breaks ) ), el( 'a', { className: 'btn-line', href: links.night }, 'Play the Night Shift' ), button( 'Play again', opening ) ],
+		buttons: [ el( 'a', { className: 'btn-stage', href: links.planner }, 'See the real one' ), button( 'Break a lift', () => go( breaks ) ), el( 'a', { className: 'btn-line', href: links.night }, 'Visit the Night Shift' ), button( 'Play again', opening ) ],
 	} );
 }
 
@@ -380,7 +380,7 @@ opening();
 document.documentElement.classList.add( 'night-js' );
 ( async () => {
 	try {
-		const { createRoom } = await import( './rehearsal-room.js?v=9e7334ef' );
+		const { createRoom } = await import( './rehearsal-room.js?v=f3514b8a' );
 		room = await createRoom( canvas, { reduce, model, small, onPick: ( i ) => onGuest?.( i ), onFrame: () => { if ( room ) tags.place( room, free ); },
 			onTap: ( x, y ) => { const k = onPlace && tags.nearest( x, y ); if ( k && k !== 'car' ) onPlace( k ); } } );
 	} catch ( e ) {

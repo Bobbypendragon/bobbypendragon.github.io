@@ -4,3 +4,5 @@
 .night-card h1 { font-size: 1.25rem; }
 .night-clock { left: auto; right: .7rem; }
 .night-buttons { margin-top: .6rem; }
+.night-card { --foot: .6rem; }
+.night-card:has(.night-nav) { padding-bottom: .6rem; }

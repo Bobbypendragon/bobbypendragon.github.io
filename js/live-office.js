@@ -1,6 +1,6 @@
 // Virtual Office: one job's trip through the office. A note goes past Rex, who blacks out what no AI should see, to the cat
 // who does that work, and comes back as a draft that waits for a person. A made-up example each time; no live AI.
-import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js?v=9e7334ef';
+import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js?v=f3514b8a';
 
 const JOBS = {
 	cards: { chip: 'Food cards', cat: 'Coco', note: [ 'Lunch for 35', 'Menu attached' ], secret: 'Guest ID numbers', out: 'Food cards', lines: [ 'Cheese: vegetarian', 'BBQ chicken: meat', 'Garden: vegetarian' ], fur: '#FBF3E6', patch: '#E8822E', dark: '#4A342A', hat: C.red },
@@ -15,6 +15,20 @@ export default ( ui ) => {
 	const yes = ui.button( 'Approve it', () => { if ( state === 'sent' ) again(); else { state = 'sent'; since = 0; ui.say( 'Sent, by you. Claude drafts, and a person decides.' ); } }, { main: true } );
 	function again() { t = 0; state = 'run'; ui.say( 'Your note is on its way.', false ); ui.wake(); }
 	again();
+
+	// everyone in the picture can be clicked: the job goes straight to them
+	let places = [];
+	const near = ( e ) => { const r = ui.stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return places.findIndex( ( [ a, b, s ] ) => Math.abs( x - a ) < s && Math.abs( y - b ) < s * 1.25 ); };
+	const canvas = ui.ctx.canvas;
+	canvas.addEventListener( 'pointermove', ( e ) => { canvas.style.cursor = near( e ) < 0 ? '' : 'pointer'; } );
+	canvas.addEventListener( 'click', ( e ) => {
+		const i = near( e );
+		if ( i < 0 ) return;
+		ui.touch();
+		state = 'run';
+		t = [ 0, T.rex, T.scan + 0.6, T.typed + 0.6 ][ i ];
+		ui.say( [ 'Your note is on its way.', 'Rex blacks out what no AI should see.', `${ JOBS[ job ].cat } does this kind of work.`, 'It comes back to you as a draft.' ][ i ], false );
+	} );
 
 	const { ctx } = ui, path = ( d ) => new Path2D( d );
 	const EAR = path( 'M-46 -52 L-40 -98 L-8 -74 Z M46 -52 L40 -98 L8 -74 Z' ), IN = path( 'M-37 -66 L-34 -86 L-19 -74 Z M37 -66 L34 -86 L19 -74 Z' ), BODY = path( 'M-52 60 C-52 -30 52 -30 52 60 Z' ), MOUTH = path( 'M0 -16 C-1 -9 -9 -9 -10 -13 M0 -16 C1 -9 9 -9 10 -13' ), NOSE = path( 'M-5 -22 H5 L0 -16 Z' );
@@ -88,6 +102,7 @@ export default ( ui ) => {
 			// the four places the job visits
 			const P = tall ? { you: [ w * 0.24, h * 0.21 ], rex: [ w * 0.72, h * 0.305 ], cat: [ w * 0.28, h * 0.655 ], back: [ w * 0.72, h * 0.72 ] }
 				: { you: [ w * 0.115, h * 0.5 ], rex: [ w * 0.355, h * 0.53 ], cat: [ w * 0.61, h * 0.54 ], back: [ w * 0.865, h * 0.46 ] };
+			places = [ P.you, P.rex, P.cat, P.back ].map( ( [ x, y ] ) => [ x, y, tall ? w * 0.2 : w * 0.11 ] );
 			// the floor and the way between them
 			if ( ! tall ) ui.box( 0, h * 0.74, w, h * 0.26, '#111D46' );
 			you( P.you[ 0 ], P.you[ 1 ] + ( tall ? 6 : 14 ), ( tall ? 0.72 : 1 ) * k, t < 0.6 );

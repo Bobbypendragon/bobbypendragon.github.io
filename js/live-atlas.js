@@ -1,6 +1,6 @@
 // Atlas: tap anywhere on a made-up campus and watch the way being found. It is the same kind of search the real tool runs in
 // the browser (Dijkstra's shortest path, spreading out from the destination until it reaches you), with stairs to avoid.
-import { C, alpha, clamp, dice, lerp, pop } from './live-kit.js?v=9e7334ef';
+import { C, alpha, clamp, dice, lerp, pop } from './live-kit.js?v=f3514b8a';
 
 const COLS = 12, ROWS = 7, BLOCK = 62; // metres between corners, on average
 
