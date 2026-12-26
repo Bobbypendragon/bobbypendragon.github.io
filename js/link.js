@@ -5,7 +5,7 @@
 import {
 	BoxGeometry, BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshBasicMaterial, Plane, Vector3,
 } from './vendor/three/three.module.js';
-import { markGlow } from './post.js?v=8f2d8872';
+import { markGlow } from './post.js?v=f916ff1c';
 
 const EDGE = 18.6; // the board's edge; its own track runs a little further
 const Z = 8.3; // the track, on every board

@@ -1,8 +1,8 @@
 // The Rehearsal: the story (Dec 2026). Coco plans lunch for 200; the visitor tests the plan on a model and finds who it forgot.
 // The crowd is a real simulation (js/rehearsal-sim.js), so the times shown are measured, not written here. The venue,
 // the event and the guests are made up, and Coco's lines are scripted: no live AI.
-import { FLOOR, RULES, clock, lunchSeat, rehearse } from './rehearsal-sim.js?v=8f2d8872';
-import { createChart, createTags } from './rehearsal-view.js?v=8f2d8872';
+import { FLOOR, RULES, clock, lunchSeat, rehearse } from './rehearsal-sim.js?v=f916ff1c';
+import { createChart, createTags } from './rehearsal-view.js?v=f916ff1c';
 
 const root = document.querySelector( '.night' );
 const canvas = root.querySelector( '.night-scene' );
@@ -15,7 +15,7 @@ let still = calm.matches; // kept, because the room asks for every guest on ever
 calm.addEventListener( 'change', () => { still = calm.matches; } );
 const reduce = () => still;
 const small = phone.matches || navigator.connection?.saveData === true;
-const model = import( small ? '../models/rehearsal-phone.model.js?v=ce3159bf' : '../models/rehearsal.model.js?v=ce3159bf' ); // the big download starts first, while the drawing code loads
+const model = import( small ? '../models/rehearsal-phone.model.js?v=38ea66d8' : '../models/rehearsal.model.js?v=38ea66d8' ); // the big download starts first, while the drawing code loads
 model.catch( () => 0 );
 const tags = createTags( root );
 let room = null, run = 0, started = false, onGuest = null, onPlace = null, free = { x: 0, y: 0, w: 1, h: 1 };
@@ -380,7 +380,7 @@ opening();
 document.documentElement.classList.add( 'night-js' );
 ( async () => {
 	try {
-		const { createRoom } = await import( './rehearsal-room.js?v=8f2d8872' );
+		const { createRoom } = await import( './rehearsal-room.js?v=f916ff1c' );
 		room = await createRoom( canvas, { reduce, model, small, onPick: ( i ) => onGuest?.( i ), onFrame: () => { if ( room ) tags.place( room, free ); },
 			onTap: ( x, y ) => { const k = onPlace && tags.nearest( x, y ); if ( k && k !== 'car' ) onPlace( k ); } } );
 	} catch ( e ) {

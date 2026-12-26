@@ -1,0 +1,9 @@
+/* The Projects building on the smallest phones: a shorter card, so the house keeps its room. */
+.has-tour .house .night-card { min-height: 13.5rem; padding: .8rem 1rem .7rem; }
+.has-tour .house .night-card h1 { font-size: 1.1875rem; }
+.has-tour .house .night-card h2 { font-size: 1.25rem; margin-bottom: .35rem; }
+.has-tour .house .night-card p { margin-bottom: .4rem; }
+.has-tour .house .night-buttons { flex-wrap: nowrap; gap: .5rem; margin-top: .4rem; }
+.has-tour .house .night-buttons > * { padding: .7rem .7rem; font-size: .875rem; white-space: nowrap; }
+.has-tour .house .house-steps { margin-top: .2rem; }
+.has-tour .house .house-marks { margin-bottom: .5rem; }

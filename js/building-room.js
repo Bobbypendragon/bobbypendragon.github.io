@@ -4,12 +4,14 @@ import {
 	BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
 	PointLight, Points, Scene, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { at, createSurfaces, loadRoom, smooth } from './night-kit.js?v=8f2d8872';
-import { createPost, markGlow } from './post.js?v=8f2d8872';
+import { at, createSurfaces, loadRoom, smooth } from './night-kit.js?v=f916ff1c';
+import { createPost, markGlow } from './post.js?v=f916ff1c';
+import { createActs } from './building-acts.js?v=f916ff1c';
 
 const LAMPS = [ 'moon', 'rooms', 'street', 'dawn' ];
 const GAIN = { moon: 1.5, rooms: 1.35, street: 1.25, dawn: 0.85 };
-const CAST = { bob: 'virtual-office', nickel: 'virtual-office', coco: 'event-planner', luna: 'relationship-desk', maple: 'atlas', pepper: 'micro-credential-pricing', olive: 'event-operations', biscuit: 'clarke-prize', rex: '', mochi: '' };
+const CAST = { bob: 'virtual-office', nickel: 'virtual-office', coco: 'event-planner', luna: 'relationship-desk', maple: 'atlas', pepper: 'micro-credential-pricing', olive: 'event-operations', biscuit: 'clarke-prize', rex: '', mochi: '', otis: 'workshop', kit: 'workshop', kit2: 'workshop', kit3: 'workshop' };
+const COPY = { kit2: [ 'kit', 0.72 ], kit3: [ 'kit', 1.44 ] }; // the same animal again, further along
 
 export async function createBuilding( canvas, { model, reduce, small, slugs, onFrame, light } ) {
 	const renderer = new WebGLRenderer( { canvas, antialias: false, powerPreference: 'high-performance' } );
@@ -92,17 +94,18 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 	scene.add( porch );
 
 	// ---------------------------------------------------------------- the animals
-	const pivot = ( k ) => at( ...meta.pivots[ k ] );
 	const cast = {};
-	for ( const who of Object.keys( CAST ) ) {
-		if ( ! meta.pivots[ who ] ) continue;
+	for ( const who of Object.keys( CAST ).reverse() ) { // copies before the animal they are copied from
+		const [ from, along ] = COPY[ who ] || [ who, 0 ];
+		if ( ! meta.pivots[ from ] ) continue;
+		const pivot = ( k ) => at( ...meta.pivots[ k ] ).add( new Vector3( along, 0, 0 ) );
 		const c = cast[ who ] = { room: CAST[ who ], root: new Group(), j: {}, coats: [], blink: 1 + Math.random() * 4, ear: 2 + Math.random() * 5, seed: Math.random() * 9, glad: 0 };
-		c.root.position.copy( pivot( who ) );
-		c.root.rotation.y = meta.heading[ who ] || 0;
+		c.root.position.copy( pivot( from ) );
+		c.root.rotation.y = meta.heading[ from ] || 0;
 		scene.add( c.root );
 		c.root.updateMatrixWorld( true );
 		for ( const part of [ '', 'head', 'eyes', 'earl', 'earr', 'tail', 'arml', 'armr' ] ) {
-			const name = who + ( part && '__' + part );
+			const name = from + ( part && '__' + part );
 			if ( ! meta.pivots[ name ] ) continue;
 			const j = new Group();
 			scene.add( j );
@@ -111,7 +114,8 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 			j.updateMatrixWorld( true );
 			( /^(eyes|ear)/.test( part ) ? c.j.head : c.root ).attach( j );
 			for ( const prefix of [ 'mv_', 'fu_', 'mg_' ] ) {
-				const m = node( prefix + name ), parts = [];
+				const own = node( prefix + name ), m = own && along ? own.clone() : own, parts = [];
+				if ( m && along ) { m.position.x += along; scene.add( m ); m.updateMatrixWorld( true ); }
 				m?.traverse( ( o ) => { if ( o.isMesh ) parts.push( o ); } );
 				for ( const o of parts ) { o.material = prefix === 'mg_' ? glint : solid; if ( prefix === 'fu_' ) c.coats.push( growFur( o ) ); }
 				if ( m ) j.attach( m );
@@ -119,6 +123,7 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 			c.j[ part || 'body' ] = j;
 		}
 	}
+	const acts = createActs( { scene, meta, node, solid, small } );
 	const ease = ( o, k, to, by ) => { o[ k ] += ( to - o[ k ] ) * by; };
 	function live( c, t, dt, awake ) {
 		const { j } = c, slow = 1 - Math.exp( - dt * 3.2 ), fast = 1 - Math.exp( - dt * 34 ), s = c.seed;
@@ -141,19 +146,23 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 
 	// ---------------------------------------------------------------- the camera
 	let width = 1, height = 1, ratio = Math.min( window.devicePixelRatio || 1, 2 ), free = { x: 0, y: 0, w: 1, h: 1 }, settle = 0, day = light ? 1 : 0, dayGoal = day, warm = 0;
-	let lit = null, open = null;
+	let lit = null, open = null, step = 0, belt = 0;
+	const otisHome = cast.otis?.root.position.x;
 	const WIDE = { t: new Vector3( 0.05, 0, 5.75 ), w: 12.4, h: 12.7, tilt: 88, turn: 9 };
 	const TALL = { t: new Vector3( 0, 0, 5.75 ), w: 11.9, h: 12.6, tilt: 88, turn: 5 };
 	let goal = WIDE;
 	const now = { t: goal.t.clone(), d: 0, tilt: goal.tilt, turn: goal.turn };
 	const pointer = new Vector2(), drift = new Vector2(), eye = new Vector3(), aim = new Vector3();
 	const distanceFor = ( s ) => { const tan = Math.tan( camera.fov * Math.PI / 360 ); return Math.max( s.h / 2 / ( tan * free.h / height ), s.w / 2 / ( tan * free.w / height ) ); };
-	const roomShot = ( s ) => { const [ x, z, w, h ] = mid( s ); return { t: new Vector3( x, 1.0, z ), w: w + 0.25, h: h + 0.5, tilt: 86, turn: x > 1 ? 7 : x < - 1 ? - 7 : 4 }; };
-	const reshoot = () => { goal = open ? roomShot( open ) : free.w < 700 ? TALL : WIDE; };
+	const roomShot = ( s ) => { const [ x, z, w, h ] = mid( s ); if ( s === 'event-planner' ) return { t: new Vector3( x, 1.0, z - 0.08 ), w: free.w < 700 ? 3.3 : 4.1, h: 2.5, tilt: 86, turn: 5 }; return { // close enough to follow the guests
+		 t: new Vector3( x, 1.0, z ), w: w + 0.25, h: h + 0.5, tilt: 86, turn: x > 1 ? 7 : x < - 1 ? - 7 : 4 }; };
+	const shopShot = () => { const x = meta.stations[ step ], narrow = free.w < 700, w = narrow ? 2.75 : 4.7, half = w / 2 - 0.1; return { t: new Vector3( narrow ? x - 0.18 : Math.max( - 5.6 + half, Math.min( 5.6 - half, x ) ), 0.9, - 2.02 ), w, h: 2.95, tilt: 88, turn: narrow ? 3 : 5 }; };
+	const reshoot = () => { goal = open === 'workshop' ? shopShot() : open ? roomShot( open ) : free.w < 700 ? TALL : WIDE; TALL.t.z = Math.max( 5.75, TALL.w * free.h / free.w / 2 - 1.05 ); }; // on a tall screen the spare room goes to the sky, not under the street
 	function place( dt, t ) {
 		const k = reduce() ? 1 : 1 - Math.exp( - dt * 2.6 ), calm = reduce() ? 0 : open ? 0.7 : 1;
 		now.t.lerp( goal.t, k );
-		now.d += ( distanceFor( goal ) - now.d ) * k;
+		const far = Math.min( 6, now.t.distanceTo( goal.t ) ); // it steps back a little on the way to a window further off
+		now.d += ( distanceFor( goal ) + ( reduce() ? 0 : far * 0.9 ) - now.d ) * k;
 		now.tilt += ( goal.tilt - now.tilt ) * k;
 		now.turn += ( goal.turn - now.turn ) * k;
 		drift.lerp( pointer, 1 - Math.exp( - dt * 3 ) );
@@ -191,12 +200,12 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 		const d = smooth( day ), snap = reduce() ? 1 : 1 - Math.exp( - dt * 7 );
 		warm += ( 1 - warm ) * snap;
 		names.forEach( ( s, i ) => {
-			const on = begin > 0.5 + i * 0.22 ? 1 : 0, dark = slugs.includes( s ) ? 1 : 0.06; // the windows come on one by one
+			const on = begin > 0.5 + i * 0.22 ? 1 : 0, dark = slugs.includes( s ) || s === 'workshop' ? 1 : 0.06; // the windows come on one by one
 			const to = on * dark * ( open ? ( s === open ? 1.15 : 0.34 ) : lit ? ( s === lit ? 1.45 : 0.62 ) : 1 );
 			glow[ i ] += ( to - glow[ i ] ) * snap;
 			zone[ i ] = glow[ i ];
 			glows[ s ].color.setScalar( 0.12 + 1.15 * glow[ i ] );
-			inside[ i ].intensity = 4.4 * glow[ i ];
+			inside[ i ].intensity = ( s === 'workshop' ? 9 : 4.4 ) * glow[ i ];
 		} );
 		const lampsOn = 1 - 0.45 * d;
 		[ 1 - 0.9 * d, 1, lampsOn, d ].forEach( ( w, i ) => { weights[ i ] = arrived( i, reduce() ? 9 : dt ) * w * meta.scales[ LAMPS[ i ] ] * GAIN[ LAMPS[ i ] ]; } );
@@ -220,6 +229,24 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 			const near = open ? c.room === open : ! small; // long fur only where it can be seen
 			for ( const f of c.coats ) f.visible = near;
 			c.root.visible = ! open || ! c.room || c.room === open || now.d > 9;
+		}
+		const wide = ! open || now.d > 12;
+		for ( const s of slugs ) { // a room that can't be seen rests
+			const show = acts.groups[ s ] && ( wide || s === open ) && glow[ names.indexOf( s ) ] > 0.02;
+			if ( acts.groups[ s ] ) acts.groups[ s ].visible = show;
+			if ( show && ( s === open || s === lit || ! open ) ) acts.update( s, dt, reduce() );
+		}
+		if ( acts.shop ) {
+			const under = open === 'workshop' || now.t.z < 0.6;
+			acts.groups.workshop.visible = under;
+			for ( const c of [ cast.otis, cast.kit, cast.kit2, cast.kit3 ] ) if ( c ) c.root.visible = under;
+			if ( under ) {
+				belt = reduce() ? step : belt + Math.sign( step - belt ) * Math.min( Math.abs( step - belt ), dt * 0.85 );
+				const x = acts.shop( t, belt, reduce() ), busy = Math.max( 0, 1 - Math.abs( belt - 2 ) * 1.6 );
+				if ( cast.otis ) cast.otis.root.position.x = otisHome + ( x - meta.stations[ 0 ] ) - 0.6 * busy - 0.42 * Math.max( 0, 1 - Math.abs( belt - 3 ) * 1.6 ); // clear of the kittens, then of the arch
+				inside[ names.indexOf( 'workshop' ) ].position.copy( at( x + 0.2, - 0.5, - 1.3 ) );
+				[ cast.kit, cast.kit2, cast.kit3 ].forEach( ( c, i ) => { if ( ! c ) return; if ( busy > 0.5 ) c.wave = 0.3; c.root.position.y = at( ...meta.pivots.kit ).y + ( reduce() ? 0 : busy * 0.05 * Math.abs( Math.sin( t * 5 + i ) ) ); } );
+			}
 		}
 		place( dt, t );
 		post.render( scene, camera, 1 - ( free.y + free.h / 2 ) / height, 0.6 );
@@ -261,7 +288,7 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 		resize, wake,
 		setFree( b ) { const first = free.w === 1; free = b; reshoot(); if ( first ) now.d = distanceFor( goal ) * ( reduce() ? 1 : 1.18 ); wake(); },
 		light( s ) { if ( lit !== s ) { lit = s; for ( const c of Object.values( cast ) ) if ( s && c.room === s ) c.wave = 1.5; } wake(); },
-		open( s ) { open = s; lit = null; for ( const c of Object.values( cast ) ) if ( s && c.room === s ) c.wave = 2.4; reshoot(); wake(); },
+		open( s, at = 0 ) { const moved = s !== open; if ( s === 'workshop' && moved && step !== at ) belt = at; open = s; step = at; lit = null; if ( ! moved ) { reshoot(); wake(); return; } if ( s ) acts.restart( s ); for ( const c of Object.values( cast ) ) if ( s && c.room === s ) c.wave = 2.4; reshoot(); wake(); },
 		day( on ) { other( on ? 'dawn' : 'moon' ).then( () => { dayGoal = on ? 1 : 0; wake(); } ); },
 		// where a window is on the page now
 		windowBox( s ) {
@@ -274,6 +301,6 @@ export async function createBuilding( canvas, { model, reduce, small, slugs, onF
 			}
 			return [ a, b, c - a, d - b ];
 		},
-		stats: () => ( { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio } ),
+		acts, stats: () => ( { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio } ),
 	};
 }
