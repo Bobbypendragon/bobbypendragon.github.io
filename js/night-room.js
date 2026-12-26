@@ -11,8 +11,8 @@ import {
 	MeshBasicMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, PointLight, Points, Raycaster, Scene, ShaderMaterial, SRGBColorSpace, SrcAlphaFactor,
 	Sprite, SpriteMaterial, TubeGeometry, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from './vendor/three/three.module.js';
-import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=f3514b8a';
-import { createPost, markGlow } from './post.js?v=f3514b8a';
+import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=4300b30d';
+import { createPost, markGlow } from './post.js?v=4300b30d';
 
 const LAMPS = [ 'moon', 'rex', 'bob', 'coco', 'nickel', 'table', 'dawn' ];
 const FZ = 0.16;

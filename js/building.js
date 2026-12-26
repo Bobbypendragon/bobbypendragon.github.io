@@ -1,19 +1,20 @@
 // The Projects page: the building's windows are links laid over the 3D picture, so they work with a keyboard and a
-// screen reader, and open in a new tab like any link. Without 3D the list under the picture has every project.
+// screen reader, and open in a new tab like any link. Choosing one steps inside: its photo shows at once, and the 3D takes
+// over when it is ready. Computers fetch the 3D straight away; phones only when someone steps in. Scrolling just scrolls.
 const root = document.querySelector( '.house' );
 const canvas = root.querySelector( '.night-scene' );
 const card = root.querySelector( '.night-card' );
 const home = [ ...card.childNodes ];
 const pins = root.querySelector( '.house-windows' );
-const items = [ ...document.querySelectorAll( '.all-list > li' ) ].map( ( li ) => ( {
+const items = [ ...document.querySelectorAll( '.all-list > li' ) ].sort( ( a, b ) => a.dataset.tour - b.dataset.tour ).map( ( li ) => ( {
 	slug: li.dataset.slug, short: li.dataset.short, name: li.querySelector( 'h3' ).textContent, line: li.querySelector( '.all-line' ).textContent, page: li.querySelector( 'h3 a' ).getAttribute( 'href' ),
 	play: li.querySelector( '.all-play' )?.getAttribute( 'href' ), game: li.querySelector( '.all-play' )?.dataset.game, meta: li.querySelector( '.all-meta' ),
 } ) );
 const calm = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 const phone = window.matchMedia( '(max-width: 59.99em)' );
 const small = phone.matches || navigator.connection?.saveData === true;
-const model = import( small ? '../models/building-phone.model.js?v=38ea66d8' : '../models/building.model.js?v=38ea66d8' ); // the big download starts first
-model.catch( () => 0 );
+const peek = Object.assign( document.createElement( 'img' ), { className: 'house-peek', alt: '', hidden: true } );
+root.querySelector( '.night-scene' ).before( peek );
 const still = root.querySelector( '.night-still' );
 const mode = () => document.documentElement.dataset.mode === 'light';
 const el = ( tag, props = {}, ...kids ) => { const n = Object.assign( document.createElement( tag ), props ); n.append( ...kids ); return n; };
@@ -29,31 +30,17 @@ for ( const it of items ) {
 	a.addEventListener( 'blur', off );
 	a.addEventListener( 'click', ( e ) => {
 		if ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button ) return; // a new tab gets the project's page
-		if ( ! house ) return; // before the 3D is up, a window is a plain link to its project
 		e.preventDefault();
 		enter( it );
 	} );
 	pins.append( a );
 }
-// ---- the tour: scrolling walks through the windows, then down to the workshop, where the five steps are
-const tour = document.querySelector( '.tour' ), low = window.matchMedia( '(max-height: 30em)' );
+// ---- the visit: window by window, then down to the workshop, where the five steps are
+const low = window.matchMedia( '(max-height: 30em)' );
 const steps = [ ...document.querySelectorAll( '.steps li' ) ].map( ( li ) => [ li.querySelector( 'h3' ).textContent, li.querySelector( 'p' ).textContent ] );
 const stops = [ {}, ...items.map( ( it ) => ( { it } ) ), ...steps.map( ( s, k ) => ( { k } ) ) ];
-let where = [], stop = 0;
-function measure() { // how far down the page each stop is
-	const h = root.clientHeight;
-	let y = 0;
-	where = stops.map( ( s, i ) => { if ( i ) y += h * ( s.it ? 0.62 : s.k ? 0.42 : 0.7 ); return y; } );
-	tour.style.height = `${ Math.round( y + h * 1.25 ) }px`;
-}
-const top = () => tour.getBoundingClientRect().top + scrollY - parseFloat( getComputedStyle( root ).top || 0 );
-function here() { // the stop nearest to where the page is scrolled
-	const y = scrollY - top();
-	let best = 0;
-	where.forEach( ( w, i ) => { if ( Math.abs( w - y ) < Math.abs( where[ best ] - y ) ) best = i; } );
-	return best;
-}
-const go = ( i, focus ) => { scrollTo( { top: top() + where[ i ] + ( i ? 0 : - 1 ), behavior: 'instant' } ); show( i, focus ); };
+let stop = 0;
+const go = ( i, focus ) => { show( i, focus ); if ( root.getBoundingClientRect().top < 0 ) scrollTo( { top: 0, behavior: 'instant' } ); };
 const stepTo = ( i, label, name ) => { const b = el( 'button', { type: 'button', className: 'house-step' }, label ); b.setAttribute( 'aria-label', name ); b.addEventListener( 'click', () => go( i, true ) ); return b; };
 const nameOf = ( i ) => stops[ i ].it ? stops[ i ].it.name : i ? `How I work with Claude, ${ steps[ stops[ i ].k ][ 0 ] }` : 'the whole building';
 function show( i, focus ) {
@@ -62,8 +49,12 @@ function show( i, focus ) {
 	stop = i;
 	open = s.it || ( i ? s : null );
 	root.classList.toggle( 'is-open', !! open );
+	if ( i ) load();
+	peek.hidden = ! i;
+	if ( i ) peek.src = s.it ? `img/room-${ s.it.slug }.webp` : root.dataset.workshop;
+	peek.style.objectPosition = s.it?.slug === 'virtual-office' ? '20% 50%' : ''; // two cats: a narrow screen shows one, not the gap
 	house?.open( s.it ? s.it.slug : i ? 'workshop' : null, s.k );
-	history.replaceState( history.state, '', i ? '#' + ( s.it ? s.it.slug : 'how-i-work' ) : location.pathname + location.search ); // so Back from a project's page returns to its window
+	history.replaceState( history.state, '', i ? '#' + ( s.it ? s.it.slug : 'workshop' ) : location.pathname + location.search ); // so Back from a project's page returns to its window
 	if ( ! i ) {
 		card.replaceChildren( ...home );
 		if ( focus ) setTimeout( () => was.it?.pin.focus( { preventScroll: true } ), 60 ); // once the windows can be seen again
@@ -89,31 +80,6 @@ function show( i, focus ) {
 const enter = ( it ) => go( stops.findIndex( ( s ) => s.it === it ), true );
 const leave = () => go( 0, true );
 root.addEventListener( 'keydown', ( e ) => { if ( e.key === 'Escape' && open ) leave(); } );
-const list = document.querySelector( '.all' );
-for ( const a of document.querySelectorAll( 'a[href="#all-projects"]' ) ) a.addEventListener( 'click', () => { list.open = true; } );
-let touring = false;
-function startTour() {
-	touring = true;
-	document.documentElement.classList.add( 'has-tour' );
-	list.open = location.hash === '#all-projects';
-	measure();
-	const from = location.hash === '#how-i-work' ? items.length + 1 : stops.findIndex( ( s ) => s.it && '#' + s.it.slug === location.hash );
-	if ( from > 0 ) {
-		go( from );
-		if ( document.readyState !== 'complete' ) addEventListener( 'load', () => setTimeout( () => { if ( touring ) go( from ); }, 0 ), { once: true } ); // the browser may still jump to the hidden words
-	} else show( here() );
-	addEventListener( 'scroll', () => { if ( touring ) show( here() ); }, { passive: true } );
-	let size = 0;
-	new ResizeObserver( () => { const h = root.clientHeight; if ( ! touring || h === size ) return; const first = ! size; size = h; measure(); if ( ! first && stop ) go( stop ); } ).observe( root );
-}
-function endTour() { // no 3D: the page is the still picture, the list and the steps
-	if ( stop ) show( 0 );
-	touring = false;
-	document.documentElement.classList.remove( 'has-tour' );
-	tour.style.height = '';
-	list.open = true;
-}
-
 function fit() {
 	if ( ! house ) return;
 	const s = root.getBoundingClientRect(), c = card.getBoundingClientRect();
@@ -127,7 +93,7 @@ function early() {
 	const part = shares[ still.naturalWidth < still.naturalHeight ? 'tall' : 'wide' ];
 	if ( house || ! part || ! still.naturalWidth ) return;
 	const w = still.clientWidth, h = still.clientHeight, k = Math.max( w / still.naturalWidth, h / still.naturalHeight ), W = still.naturalWidth * k, H = still.naturalHeight * k, down = parseFloat( getComputedStyle( still ).objectPosition.split( ' ' )[ 1 ] ) / 100; // which part of a tall picture shows
-	place( ( s ) => { const b = part[ s ] || [ 0, 0, 0, 0 ]; return [ ( w - W ) / 2 + b[ 0 ] * W, ( h - H ) * down + b[ 1 ] * H, b[ 2 ] * W, b[ 3 ] * H ]; } );
+	place( ( s ) => { const b = part[ s ] || [ 0, 0, 0, 0 ]; return [ still.offsetLeft + ( w - W ) / 2 + b[ 0 ] * W, ( h - H ) * down + b[ 1 ] * H, b[ 2 ] * W, b[ 3 ] * H ]; } );
 	root.classList.add( 'has-windows' );
 }
 const follow = () => { if ( ! open ) place( ( s ) => house.windowBox( s ) ); }; // keep each link on its window
@@ -144,17 +110,20 @@ function place( box ) {
 if ( mode() === window.matchMedia( '(prefers-color-scheme: dark)' ).matches ) for ( const s of root.querySelectorAll( 'source' ) ) s.media = s.media.includes( 'dark' ) ? s.media.replace( 'dark', 'light' ) : s.media.replace( 'light', 'dark' );
 if ( still.complete ) early();
 still.addEventListener( 'load', early );
-new ResizeObserver( early ).observe( still ); // the tour makes the picture taller
+new ResizeObserver( early ).observe( still );
 
-startTour();
-( async () => {
+let loading = false;
+async function load() {
+	if ( loading ) return;
+	loading = true;
+	const model = import( small ? '../models/building-phone.model.js?v=38ea66d8' : '../models/building.model.js?v=38ea66d8' ); // the big download starts first
+	model.catch( () => 0 );
 	try {
-		const { createBuilding } = await import( './building-room.js?v=f3514b8a' );
+		const { createBuilding } = await import( './building-room.js?v=4300b30d' );
 		house = await createBuilding( canvas, { model, light: mode(), reduce: () => calm.matches, small, slugs: items.map( ( i ) => i.slug ), onFrame: () => house && follow() } );
 	} catch ( e ) {
 		console.error( e );
 		root.classList.add( 'no-3d' );
-		endTour();
 		return;
 	}
 	const day = () => house.day( mode() ); // the lamp in the header: evening, or night
@@ -165,6 +134,10 @@ startTour();
 	if ( stop ) house.open( stops[ stop ].it ? stops[ stop ].it.slug : 'workshop', stops[ stop ].k ); // scrolled on while it loaded
 	new ResizeObserver( () => { house.resize(); fit(); } ).observe( root );
 	new ResizeObserver( fit ).observe( card );
-	canvas.addEventListener( 'building-lost', () => { endTour(); house = null; root.classList.remove( 'has-3d' ); root.classList.add( 'no-3d' ); early(); } );
+	canvas.addEventListener( 'building-lost', () => { house = null; root.classList.remove( 'has-3d' ); root.classList.add( 'no-3d' ); early(); } );
 	if ( /(localhost|127\.0\.0\.1)$/.test( location.hostname ) ) window.house = house; // for testing on this computer
-} )();
+}
+document.documentElement.classList.add( 'has-tour' );
+if ( ! small ) load();
+const from = location.hash === '#workshop' ? items.length + 1 : stops.findIndex( ( s ) => s.it && '#' + s.it.slug === location.hash );
+if ( from > 0 ) show( from );

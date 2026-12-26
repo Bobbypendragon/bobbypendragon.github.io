@@ -7,14 +7,14 @@ import {
 	Color, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
 	Texture, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { openModel } from './open-model.js?v=f3514b8a';
-import { picture, sharpen } from './picture.js?v=f3514b8a';
-import { createLife } from './life.js?v=f3514b8a';
-import { createWeather } from './weather.js?v=f3514b8a';
-import { createSky } from './sky.js?v=f3514b8a';
-import { createLink } from './link.js?v=f3514b8a';
-import { createPost, markGlow } from './post.js?v=f3514b8a';
-import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=f3514b8a';
+import { openModel } from './open-model.js?v=4300b30d';
+import { picture, sharpen } from './picture.js?v=4300b30d';
+import { createLife } from './life.js?v=4300b30d';
+import { createWeather } from './weather.js?v=4300b30d';
+import { createSky } from './sky.js?v=4300b30d';
+import { createLink } from './link.js?v=4300b30d';
+import { createPost, markGlow } from './post.js?v=4300b30d';
+import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=4300b30d';
 
 const root = document.documentElement;
 const canvas = document.querySelector( '.scene' );
@@ -24,11 +24,13 @@ const navLinks = [ ...document.querySelectorAll( '.line-map a' ) ];
 const navItems = [ ...document.querySelectorAll( '.line-map li' ) ];
 const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 const rainButton = document.querySelector( '.weather' );
-// Phones, small windows and data saver get the 2048 px light map (under half the bytes) and load each later station
-// only as the ride nears it; the 4096 px map is only worth it on a big screen, where its detail shows.
+// Phones and data saver keep the 1024 px light map: side by side on a phone screen the larger ones look the same. Other
+// small windows get the 2048 px map, and big screens the 4096 px one. Small screens load a later station only as the ride nears it.
 const smallLight = window.matchMedia( '(max-width: 900px), (max-height: 600px)' ).matches || navigator.connection?.saveData === true;
+const tinyLight = window.matchMedia( '(max-width: 600px), (max-height: 600px)' ).matches || navigator.connection?.saveData === true;
 
 const sizes = ( name ) => { // the light map to start with, and the one to end with ('' is the full 4096 px)
+	if ( tinyLight ) return [ '-1k', '-1k' ];
 	const full = smallLight ? '-2k' : '';
 	return [ name !== 'singapore' ? full : smallLight ? '-1k' : '-2k', full ];
 };
@@ -147,7 +149,7 @@ async function start() {
 			tintable: [ ...tintable, ...life.tintable ], puddles: life.puddles, x: offset.x,
 			light: sky.hours[ Object.keys( BOARDS ).indexOf( name ) ].light,
 			train, trainLength: mod.meta.movers?.train?.length,
-			sharpen: async () => sharpen( renderer, lightMap, await picture( lightUrl( mod.meta, sizes( name )[ 1 ] ) ) ),
+			sharpen: async () => { const [ start, full ] = sizes( name ); if ( full !== start ) sharpen( renderer, lightMap, await picture( lightUrl( mod.meta, full ) ) ); },
 		};
 	}
 

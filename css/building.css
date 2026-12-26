@@ -17,17 +17,12 @@
 .house-step:last-child { margin-left: auto; }
 .all-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin: 0; font-size: .9375rem; }
 .all-meta .when { color: var(--ink-2); }
-.all { padding-top: clamp(2rem, 4vw, 3rem); }
-.all > summary { padding: 1.1rem 0; border-top: 1px solid var(--grid); cursor: pointer; font: 600 1.25rem/1.3 var(--head); }
-.all > summary h2 { display: inline; margin: 0; font-size: inherit; }
-.all + .steps { margin-top: 3rem; }
-/* the tour: the building stays put while the page scrolls past it */
-.has-tour .house.night { position: sticky; top: 3.7rem; min-height: 0; }
+/* one screen of building, with the start of the projects showing under it */
+.has-tour .house.night { height: calc(100svh - 7.5rem); min-height: 32rem; }
+.house-peek { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.is-open .house-windows { visibility: hidden; }
 .has-tour .house .night-card { min-height: 16.5rem; display: flex; flex-direction: column; justify-content: center; }
 .has-tour .house .house-steps { margin-top: auto; }
-.has-tour .steps { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-.has-tour .all { padding-top: 1.5rem; }
-.has-tour .folds { margin-top: 0; }
 .house-marks { display: flex; gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 .house-marks li { flex: 1; margin: 0; }
 .house-marks button { width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 4px solid var(--grid); background: none; color: var(--ink-2); font: 700 1rem/1 var(--sans); cursor: pointer; }
@@ -35,10 +30,22 @@
 .house-marks button[aria-current] { background: var(--gold); color: #13233D; }
 .night-card .house-now { min-height: 3.6em; }
 .house-now strong { display: block; font-size: 1.375rem; line-height: 1.25; }
-.all-list { margin: 0; padding: 0; list-style: none; }
-.all-list > li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto; gap: .3rem 2rem; align-items: baseline; margin: 0; padding: 1.05rem 0; border-top: 1px solid var(--grid); }
-.all-list > li:last-child { border-bottom: 1px solid var(--grid); }
-.all-list h3 { margin: 0; font-size: 1.1875rem; }
-.all-list h3 a { display: inline-block; padding: .7rem 0; margin: -.7rem 0; }
-.all-line { margin: 0; color: var(--ink-2); }
-.all-play { display: inline-block; padding: .7rem 0; margin: -.7rem 0; font-weight: 600; }
+/* every project: the same picture size, then name, one line, where it stands */
+.all { padding-top: clamp(2.5rem, 5vw, 4rem); scroll-margin-top: -1.5rem; }
+.all > h2 { margin: 0 0 1.25rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+.all-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem; margin: 0 0 clamp(3rem, 6vw, 4.5rem); padding: 0; list-style: none; }
+.all-list + h2 + .all-list { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
+.all-list > li { position: relative; margin: 0; }
+.all-list img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.all-list h3 { margin: 1rem 0 .25rem; font-size: 1.3125rem; line-height: 1.25; }
+.all-list h3 a { text-decoration: none; }
+.all-list h3 a::after { content: ""; position: absolute; inset: 0; }
+.all-list > li:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+.all-list h3 a:focus-visible { outline: none; }
+.all-list h3 a:focus-visible::after { outline: 3px solid var(--gold); outline-offset: 4px; }
+.all-line { margin: 0 0 .5rem; color: var(--ink-2); }
+.all-play { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.page-projects .steps { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+.page-projects .steps h2 { margin-bottom: 1.25rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); scroll-margin-top: 1rem; }
+.page-projects .steps ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.page-projects .folds { margin-top: 3rem; }

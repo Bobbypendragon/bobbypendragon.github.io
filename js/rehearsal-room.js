@@ -4,9 +4,9 @@ import {
 	CanvasTexture, Color, CustomBlending, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OneFactor,
 	PerspectiveCamera, PlaneGeometry, PointLight, Quaternion, Scene, ShaderMaterial, SRGBColorSpace, SrcAlphaFactor, Vector2, Vector3, WebGLRenderer, ZeroFactor,
 } from './vendor/three/three.module.js';
-import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=f3514b8a';
-import { createPost, markGlow } from './post.js?v=f3514b8a';
-import { FLOOR, NEEDS, RULES, clock as says, lunchSeat, rehearse, stairPath } from './rehearsal-sim.js?v=f3514b8a';
+import { FONT, at, clamp01, createSurfaces, ink, loadRoom, smooth } from './night-kit.js?v=4300b30d';
+import { createPost, markGlow } from './post.js?v=4300b30d';
+import { FLOOR, NEEDS, RULES, clock as says, lunchSeat, rehearse, stairPath } from './rehearsal-sim.js?v=4300b30d';
 
 const LAMPS = [ 'moon', 'house', 'key', 'dawn' ];
 const SHOTS = { // looked-at point, metres that must fit across and up, tilt (90 is level), turn to the right; `narrow` changes it on phones

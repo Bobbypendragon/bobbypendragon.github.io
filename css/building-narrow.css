@@ -4,8 +4,8 @@
 .house .night-card { position: relative; max-height: none; }
 .house .night-still { height: min(112vw, max(62svh, 21rem)); object-position: 50% 32%; }
 .house-window span { padding: .25rem .35rem; font-size: .75rem; }
-.all-list > li { grid-template-columns: 1fr; }
-.has-tour .house.night { height: calc(100svh - 3.7rem); }
+.has-tour .house.night { height: calc(100svh - 7rem); min-height: 0; }
 .has-tour .house.night::before { content: none; }
 .has-tour .house .night-still { height: 100%; object-position: 50% 50%; }
+.has-tour .house-peek { height: calc(100% - 15.5rem); }
 .has-tour .house .night-card { min-height: 15.5rem; }

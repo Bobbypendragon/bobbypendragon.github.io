@@ -1,0 +1,12 @@
+/* The projects on a phone: one row each, the picture beside the words. */
+.all-list, .all-list + h2 + .all-list { grid-template-columns: 1fr; gap: 0; margin-bottom: 2.75rem; }
+.all-list > li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; align-items: start; padding: 1rem 0; border-top: 1px solid var(--grid); }
+.all-list > li:last-child { border-bottom: 1px solid var(--grid); }
+.all-list img { height: 7.5rem; aspect-ratio: auto; }
+.all-list [data-slug="virtual-office"] img { object-position: 18% 50%; }
+.all-list h3 { margin: 0 0 .2rem; font-size: 1.125rem; }
+.all-line { margin-bottom: .35rem; font-size: .9688rem; line-height: 1.4; }
+.all-meta { gap: .1rem .8rem; font-size: .875rem; }
+.page-projects .steps ol { grid-template-columns: 1fr; gap: 0; }
+.page-projects .steps li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: baseline; padding: .7rem 0; border-top: 1px solid var(--grid); }
+.page-projects .steps li > span { display: none; }

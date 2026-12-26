@@ -1,5 +1,6 @@
 /* The Projects building on a phone held sideways: the card beside the house. The header scrolls away here. */
-.has-tour .house.night { top: 0; height: 100svh; }
+.has-tour .house.night { height: 100svh; }
+.has-tour .house .night-still, .has-tour .house-peek { left: 44%; width: 56%; height: 100%; }
 .has-tour .house .night-card { position: absolute; left: 0; top: 0; bottom: 0; right: auto; width: 44%; min-height: 0; border-top: 0; border-right: 4px solid var(--gold); padding: .7rem .9rem; }
 .has-tour .house .night-card h1 { font-size: 1.125rem; }
 .has-tour .house .night-card p { margin-bottom: .4rem; }

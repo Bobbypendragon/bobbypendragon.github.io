@@ -252,3 +252,11 @@ dialog.lightbox :focus-visible { outline: 3px solid #F0B132; outline-offset: 2px
 
 /* CV: a small label above each group of bullets in a role (Dec 14) */
 .cv .cv-group { margin: 1rem 0 .2rem; font-size: .875rem; font-weight: 700; letter-spacing: .02em; color: var(--ink-2); }
+
+/* The CV on screen: the top lines of each job, the rest one tap away. The PDF and the printed page have everything. */
+.print-only { display: none; }
+.cv-more > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; list-style: none; text-decoration: underline; text-underline-offset: .2em; }
+.cv-more > summary::-webkit-details-marker { display: none; }
+.cv-more > summary::after { content: "+" / ""; margin-left: .5rem; text-decoration: none; }
+.cv-more[open] > summary::after { content: "\2212" / ""; }
+.project-head .cv-reach { margin-top: 1.4rem; }
