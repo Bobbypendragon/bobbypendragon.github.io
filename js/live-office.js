@@ -1,6 +1,6 @@
 // Virtual Office: one job's trip through the office. A note goes past Rex, who blacks out what no AI should see, to the cat
 // who does that work, and comes back as a draft that waits for a person. A made-up example each time; no live AI.
-import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js?v=9457da8b';
+import { C, alpha, clamp, ease, lerp, pop } from './live-kit.js?v=077244c4';
 
 const JOBS = {
 	cards: { chip: 'Food cards', cat: 'Coco', note: [ 'Lunch for 35', 'Menu attached' ], secret: 'Guest ID numbers', out: 'Food cards', lines: [ 'Cheese: vegetarian', 'BBQ chicken: meat', 'Garden: vegetarian' ], fur: '#FBF3E6', patch: '#E8822E', dark: '#4A342A', hat: C.red },
@@ -98,7 +98,7 @@ export default ( ui ) => {
 			if ( ui.calm ) t = Math.max( t, T.back + 1 );
 			t += dt;
 			since += dt;
-			const j = JOBS[ job ], { w, h, tall } = ui, k = tall ? Math.min( 1.08, w / 372 ) : Math.min( 1.5, w / 860, h / 372 );
+			const j = JOBS[ job ], { w, h, tall } = ui, k = tall ? Math.min( 1.08, w / 372, h / 370 ) : Math.min( 1.5, w / 860, h / 372 );
 			// the four places the job visits
 			const P = tall ? { you: [ w * 0.24, h * 0.21 ], rex: [ w * 0.72, h * 0.305 ], cat: [ w * 0.28, h * 0.655 ], back: [ w * 0.72, h * 0.72 ] }
 				: { you: [ w * 0.115, h * 0.5 ], rex: [ w * 0.355, h * 0.53 ], cat: [ w * 0.61, h * 0.54 ], back: [ w * 0.865, h * 0.46 ] };

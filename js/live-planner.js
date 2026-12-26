@@ -1,8 +1,8 @@
 // The event planner: two copies of the same building run the same lunch at the same moment. The left one sends everybody
 // to the lift; the right one is the visitor's. It is the Rehearsal's own crowd simulation (js/rehearsal-sim.js), so every
 // time shown is measured. The three-storey venue and its 200 guests are made up.
-import { FLOOR, LIFT_X, RULES, TABLES, clock, hallSeat, rehearse, stairPath } from './rehearsal-sim.js?v=9457da8b';
-import { C, alpha, blend, clamp } from './live-kit.js?v=9457da8b';
+import { FLOOR, LIFT_X, RULES, TABLES, clock, hallSeat, rehearse, stairPath } from './rehearsal-sim.js?v=077244c4';
+import { C, alpha, blend, clamp } from './live-kit.js?v=077244c4';
 
 const PACE = 60, STEP = 0.5; // one second here is a minute there
 const X0 = - 1.74, X1 = 2.2, Y0 = - 0.72, Y1 = 0.64;

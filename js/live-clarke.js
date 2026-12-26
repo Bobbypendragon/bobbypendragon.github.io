@@ -1,6 +1,6 @@
 // The Clarke Prize: a lunch room for 200 sets itself up one job at a time, then the doors open. Every piece is one of the
 // jobs on the page. The room is made up (30 by 18 m) and so is the pace: each food line serves one guest every 9 seconds.
-import { C, alpha, clamp, dice, ease, lerp, pop } from './live-kit.js?v=9457da8b';
+import { C, alpha, clamp, dice, ease, lerp, pop } from './live-kit.js?v=077244c4';
 
 const L = 30, D = 18, HALL = 5.2, EVERY = 9, ALONG = 38, WALK = 1.3, PACE = 85;
 const JOBS = [
@@ -71,6 +71,7 @@ export default ( ui ) => {
 
 	return {
 		layout() {
+			if ( ui.h < ui.w * 0.95 ) ui.tall = false; // a short phone: lie the room down instead
 			const top = ui.tall ? 54 : 54, W = ui.w - 24, H = ui.h - top - 14, long = L + HALL + 0.6;
 			S = ui.tall ? Math.min( W / D, H / long ) : Math.min( W / long, H / D );
 			ox = ui.tall ? ( ui.w - D * S ) / 2 : ( ui.w - long * S ) / 2;

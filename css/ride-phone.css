@@ -1,0 +1,17 @@
+/* The project ride on phones: a tighter card, so the room above it gets the space. */
+.stop { padding-inline: .75rem; padding-bottom: calc(var(--map, 3.2rem) + .75rem); }
+.page-ride .card { padding: .85rem 1rem .95rem; }
+.page-ride .card h1 { font-size: 1.75rem; margin-bottom: .4rem; }
+.page-ride .card h2 { font-size: 1.375rem; margin-bottom: .3rem; }
+.page-ride .card p, .page-ride .card .live-say { font-size: .9688rem; line-height: 1.4; }
+.page-ride .card .card-lede { font-size: 1rem; line-height: 1.4; }
+.page-ride .card .ride-meta { margin-top: .45rem; font-size: .875rem; }
+.page-ride .card .ride-small { margin-top: .5rem; font-size: .75rem; }
+.page-ride .card .card-fact { margin-top: .55rem; padding-top: .5rem; font-size: .875rem; }
+.page-ride .card .card-links { margin-top: .65rem; }
+.page-ride .card .live-bar { padding-top: .4rem; }
+.page-ride .card .live-btn { padding: 0 .6rem; }
+.page-ride .card .live-range { grid-template-columns: 9.5rem 1fr; align-items: center; gap: .5rem; }
+.card-stats { gap: .5rem; margin: .5rem 0; padding-top: .5rem; }
+.card-stats strong { font-size: 1.375rem; }
+.card-stats span { font-size: .75rem; line-height: 1.3; }

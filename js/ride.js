@@ -6,14 +6,26 @@ const header = document.querySelector( '.site-header' ), map = document.querySel
 const tall = window.matchMedia( '(orientation: portrait), (max-width: 59.99em) and (min-height: 32.01em)' );
 let here = null;
 
-// look at one point of the photo: it goes to the middle of what the card leaves free, and the photo always fills the screen
+// Wide screens: one point of the photo goes to the middle of what the card leaves free. Upright ones have their own
+// photo, and the whole room sits in the space above the card. Either way the photo fills the screen.
+const room = photo.dataset.room.split( ' ' ).map( Number );
 function aim() {
-	const [ x, y, zoom, tallX ] = here.dataset.cam?.split( ' ' ).map( Number ) ?? [ 0.5, 0.5, 1 ];
-	const W = photo.clientWidth, H = photo.clientHeight, card = here.querySelector( '.card' );
-	const base = Math.max( W / 1760, H / 1100 ), s = base * ( tall.matches ? 1 + ( zoom - 1 ) * 0.4 : zoom ), w = 1760 * s, h = 1100 * s;
-	const top = header.offsetHeight, left = tall.matches ? 0 : card.offsetLeft + card.offsetWidth;
-	const fx = tall.matches ? W / 2 : ( left + W - map.offsetWidth ) / 2, fy = tall.matches ? top + Math.max( 160, H - top - map.offsetHeight - card.offsetHeight ) / 2 : ( top + H ) / 2;
-	const px = Math.min( 0, Math.max( W - w, fx - ( tall.matches && tallX ? tallX : x ) * w ) ), py = Math.min( 0, Math.max( H - h, fy - y * h ) );
+	const [ x, y, zoom ] = here.dataset.cam?.split( ' ' ).map( Number ) ?? [ 0.5, 0.5, 1 ], up = tall.matches;
+	const W = photo.clientWidth, H = photo.clientHeight, card = here.querySelector( '.card' ), top = header.offsetHeight;
+	const pw = up ? 1100 : 1760, ph = up ? 2240 : 1100, base = Math.max( W / pw, H / ph );
+	let s = base * zoom, u = x * pw, v = y * ph, fx, fy;
+	if ( up ) {
+		const free = Math.max( 248, H - top - map.offsetHeight - card.offsetHeight - 16 );
+		s = Math.max( W / pw, H / ph, Math.min( W / pw * ( here.id === 'meet' ? 1.06 : 1.3 ), ( free - 16 ) / room[ 3 ] ) );
+		u = room[ 0 ] + x * room[ 2 ];
+		v = room[ 1 ] + room[ 3 ] / 2;
+		fx = W / 2;
+		fy = top + free / 2;
+	} else {
+		fx = ( card.offsetLeft + card.offsetWidth + W - map.offsetWidth ) / 2;
+		fy = ( top + H ) / 2;
+	}
+	const px = Math.min( 0, Math.max( W - pw * s, fx - u * s ) ), py = Math.min( 0, Math.max( H - ph * s, fy - v * s ) );
 	img.style.transform = `translate3d(${ px.toFixed( 1 ) }px, ${ py.toFixed( 1 ) }px, 0) scale(${ s.toFixed( 4 ) })`;
 }
 // on an upright screen the card sits under the picture: tell the picture how much room is left

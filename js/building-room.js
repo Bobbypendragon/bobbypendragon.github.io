@@ -4,9 +4,9 @@ import {
 	BufferAttribute, BufferGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
 	PointLight, Points, Scene, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { at, createSurfaces, loadRoom, smooth } from './night-kit.js?v=9457da8b';
-import { createPost, markGlow } from './post.js?v=9457da8b';
-import { createActs } from './building-acts.js?v=9457da8b';
+import { at, createSurfaces, loadRoom, smooth } from './night-kit.js?v=077244c4';
+import { createPost, markGlow } from './post.js?v=077244c4';
+import { createActs } from './building-acts.js?v=077244c4';
 
 const LAMPS = [ 'moon', 'rooms', 'street', 'dawn' ];
 const GAIN = { moon: 1.5, rooms: 1.35, street: 1.25, dawn: 0.85 };

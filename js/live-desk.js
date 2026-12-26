@@ -1,6 +1,6 @@
 // The Relationship Desk: a small team's partners and donors as stars. Months pass, and a star fades when nobody has been in
 // touch for longer than usual. The desk's rule picks who to call next; the visitor makes the call. Everyone here is invented.
-import { C, alpha, clamp, dice, ease, lerp } from './live-kit.js?v=9457da8b';
+import { C, alpha, clamp, dice, ease, lerp } from './live-kit.js?v=077244c4';
 
 const WHO = [ // name, kind, where (angle in turns, distance), usual months between talks, months since the last one
 	[ 'Northshore Trust', 'Donor', 0.03, 0.8, 6, 3 ], [ 'Harbourline Transit', 'Partner', 0.14, 0.86, 3, 2 ], [ 'Urban Water Lab', 'Program', 0.25, 0.8, 4, 0 ],

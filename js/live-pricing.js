@@ -1,6 +1,6 @@
 // Pricing: why "volume matters more than price". A higher price loses some learners, so near the best price the result
 // hardly moves; reaching a few more learners lifts all of it. Every number here is made up: the real workbook stays internal.
-import { C, alpha, clamp, dice, lerp } from './live-kit.js?v=9457da8b';
+import { C, alpha, clamp, dice, lerp } from './live-kit.js?v=077244c4';
 
 const PULL = 1.35, COST = 0.25, FIXED = 9, SEATS = 30; // how strongly price puts people off, cost per learner, cost of running it
 const learners = ( price, reach ) => Math.max( 0, reach * ( 1 - PULL * ( price - 1 ) ) );
@@ -33,7 +33,7 @@ export default ( ui ) => {
 			const k = ui.calm ? 1 : 1 - Math.exp( - dt * 10 );
 			p = lerp( p, price, k );
 			r = lerp( r, reach, k );
-			const { w, h, tall, ctx } = ui, x0 = tall ? 18 : 40, x1 = tall ? w - 18 : w * 0.6, y0 = tall ? 56 : 78, y1 = tall ? h * 0.53 : h - 52, top = 7.9;
+			const { w, h, tall, ctx } = ui, x0 = tall ? 18 : 40, x1 = tall ? w - 18 : w * 0.6, y0 = tall ? 56 : 78, y1 = tall ? Math.min( h * 0.53, h - 130 ) : h - 52, top = 7.9;
 			const X = ( v ) => lerp( x0, x1, ( v - 0.8 ) / 0.4 ), Y = ( v ) => lerp( y1, y0, ( v + 1.8 ) / ( top + 1.8 ) );
 			ui.text( 'What\u2019s left after costs', x0, tall ? 28 : 40, tall ? 17 : 22, C.white, 800 );
 			// even: the line it has to stay above
@@ -54,7 +54,7 @@ export default ( ui ) => {
 			ui.text( 'Higher price', x1, y1 + 22, 12.5, C.soft, 700, 'right' );
 			if ( Math.abs( r - 15 ) > 0.6 ) ui.text( 'as planned', X( 0.82 ), Y( left( 0.82, 15 ) ) + ( r > 15 ? 18 : - 10 ), 12.5, C.soft, 700 );
 			// the classroom: who signs up at this price
-			const n = learners( p, r ), rx = tall ? 18 : w * 0.66, rw = tall ? w - 36 : w * 0.34 - 40, ry = tall ? h * 0.7 : 78, rh = tall ? h - ry - 14 : h - ry - 52, cols = tall ? 10 : 6, rows = SEATS / cols;
+			const n = learners( p, r ), rx = tall ? 18 : w * 0.66, rw = tall ? w - 36 : w * 0.34 - 40, ry = tall ? Math.max( h * 0.7, Math.min( h * 0.53, h - 130 ) + 54 ) : 78, rh = tall ? h - ry - 14 : h - ry - 52, cols = tall ? 10 : 6, rows = SEATS / cols;
 			ui.text( `${ Math.round( n ) } learners sign up`, rx, ry - ( tall ? 14 : 38 ), tall ? 15 : 17, C.white, 800 );
 			ui.box( rx, ry, rw, rh, C.slab );
 			for ( let i = 0; i < SEATS; i ++ ) {
