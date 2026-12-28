@@ -4,3 +4,9 @@
 /* The hello card a little tighter, so the board shows above it on the first screen. */
 .stop-hello h1 { font-size: 2.125rem; margin-bottom: .5rem; }
 .card .card-lede { font-size: 1.0625rem; line-height: 1.45; }
+/* the opening card: its buttons share a row, so the whole card fits a small phone */
+.stop-hello .card-links { gap: .5rem; }
+.stop-hello .card-links a { flex: 1 1 auto; padding: .7rem .6rem; font-size: .875rem; text-align: center; justify-content: center; white-space: nowrap; }
+.stop-hello .card-stats span { font-size: .75rem; line-height: 1.3; }
+/* lifted clear of the stop list */
+.stop-hello { padding-bottom: 8.4rem; }

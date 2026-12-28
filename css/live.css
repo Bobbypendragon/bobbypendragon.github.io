@@ -16,6 +16,7 @@
 .live-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .live-btn:disabled { opacity: .45; cursor: default; }
 .live-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.live-choice .live-btn { min-width: 44px; }
 .live-choice > span { margin-right: .4rem; font-weight: 600; }
 .live-range { display: grid; gap: .1rem; min-width: 15rem; font-weight: 600; }
 .live-range output { margin-left: .35rem; color: var(--stamp); }

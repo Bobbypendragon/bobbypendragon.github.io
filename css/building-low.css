@@ -1,7 +1,4 @@
-/* The Projects building on a phone held sideways: the card beside the house. The header scrolls away here. */
-.has-tour .house.night { height: 100svh; }
-.has-tour .house .night-still, .has-tour .house-peek { left: 44%; width: 56%; height: 100%; }
-.has-tour .house .night-card { position: absolute; left: 0; top: 0; bottom: 0; right: auto; width: 44%; min-height: 0; border-top: 0; border-right: 4px solid var(--gold); padding: .7rem .9rem; }
-.has-tour .house .night-card h1 { font-size: 1.125rem; }
-.has-tour .house .night-card p { margin-bottom: .4rem; }
-.has-tour .house .house-steps { margin-top: .3rem; }
+/* The Projects building on a phone held sideways: the words beside the house. */
+.house .night-still, .house .house-windows { width: 56%; margin-left: 44%; }
+.house .house-windows { left: 0; margin-left: 0; width: 100%; aspect-ratio: auto; bottom: 0; }
+.house .night-card { position: absolute; left: 0; top: 0; bottom: 0; right: auto; width: 44%; border-top: 0; border-right: 4px solid var(--gold); padding: .9rem 1rem; }
