@@ -1,5 +1,5 @@
 /* Ties the page to the lights: the section in view picks the scene, buttons change it. */
-import {lights} from './stage-lights.js?v=293957d3'; import {build} from './stage-scenes.js?v=293957d3';
+import {lights} from './stage-lights.js?v=12ec0d5c'; import {build} from './stage-scenes.js?v=12ec0d5c';
 const canvas=document.querySelector('.stage'), root=document.documentElement, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const parts=[...document.querySelectorAll('[data-scene]')], rail=[...document.querySelectorAll('.rail a')];
 let L=null, cur=null, dwell=0;

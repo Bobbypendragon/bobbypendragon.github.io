@@ -161,19 +161,35 @@ S.atlas=(o)=>{
   return {gain:1.3,tint:[.26,.34,.85],key:[.75,.88,1.25],cams:{main:{eye:[2.6,10.2,7.4],at:[-.1,.1,.1],fov:35,ap:.02,far:1.35},street:{eye:[-5.6,2.5,5.8],at:[-2.2,.2,1.1],fov:38,ap:.035,far:1.2},door:{eye:[5.6,2.7,1.9],at:[2.6,.75,-2.0],fov:36,ap:.045,far:1.25}}};
 };
 
-// The Relationship Desk: partners as stars. One has gone quiet.
+// The Relationship Desk: a tree in blossom growing from a desk, a person under every branch. One branch has gone bare.
 function desk(o,back){
-  const C=[0,2.0,0], stars=[], cols=[TE,BL,VI,CH,CO]; const orb=(p,r,c,n,b=1)=>{ for(let i=0;i<o.n(n);i++){ const u=o.r()*2-1,a=o.r()*TAU,s=Math.sqrt(1-u*u),R=r*(.72+.28*Math.pow(o.r(),.4)); o.dot([p[0]+R*s*Math.cos(a),p[1]+R*u,p[2]+R*s*Math.sin(a)],mul(c,b*(.5+o.r()*.7)),r*.11+.008); } };
-  orb(C,.42,CH,1500,.8); for(let k=0;k<3;k++) for(let i=0;i<o.n(300);i++){ const a=i/o.n(300)*TAU, R=.62+k*.07; const t=.5+k*.7; o.dot([C[0]+R*Math.cos(a),C[1]+R*Math.sin(a)*Math.sin(t),C[2]+R*Math.sin(a)*Math.cos(t)],mul(AM,.9),.012); }
-  const N=22; for(let i=0;i<N;i++){ const u=1-2*(i+.5)/N, a=i*GA+.7, s=Math.sqrt(1-u*u), R=2.35+(i%3)*.5; stars.push([C[0]+R*s*Math.cos(a)*1.25,C[1]+R*u*.68,C[2]+R*s*Math.sin(a)]); }
-  let Q=0,best=-9; stars.forEach((p,i)=>{ const v=p[0]*.55+p[2]*.62-Math.abs(p[1]-2.4)*.5; if(v>best){best=v;Q=i;} });
-  stars.forEach((p,i)=>{ const quiet=i===Q&&!back, won=i===Q&&back, c=won?AM:quiet?RE:cols[i%5]; orb(p,won?.24:.12+(i%4)*.03,c,won?900:300,quiet?.5:won?1.0:1.05);
-    for(let k=0;k<o.n(quiet?70:won?1500:190);k++){ const t=o.r()*(quiet?.62:1), b=Math.sin(t*Math.PI)*.22; const q=[0,1,2].map(j=>C[j]+(p[j]-C[j])*t+(j===1?b:0)); const f=.06, w=[0,1,2].map(j=>q[j]+(p[j]-C[j])*f); const e=()=>o.j(won?.05:.014); o.dot(q.map(x=>x+e()),mul(quiet?RE:won?AM:c,quiet?.35:won?1.1:.8),won?.02:.014,w.map(x=>x+e()),-(.25+o.r()*.4)); }
-    for(let q=1;q<=2;q++){ const m=stars[(i+q*5)%N]; if((i+q)%2) o.line(p,m,46,mul(BL,.32),.01); }
-    if(i===Q){ for(let r=0;r<3;r++){ const R=.3+r*.13; for(let k=0;k<o.n(110);k++){ const a=k/o.n(110)*TAU; o.dot([p[0]+R*Math.cos(a),p[1]+R*Math.sin(a),p[2]],mul(won?AM:RE,(won?1.6:1.15)-r*.3),.017); } } } });
-  for(let i=0;i<o.n(5200);i++){ const u=o.r()*2-1,a=o.r()*TAU,s=Math.sqrt(1-u*u),R=8+o.r()*8; const b=Math.pow(o.r(),5); o.dot([R*s*Math.cos(a),2+R*u*.8,R*s*Math.sin(a)],mul(lerp(BL,WH,o.r()),.3+b*1.8),.02+b*.05); }
-  for(let i=0;i<o.n(6500);i++){ const a=o.r()*TAU, R=3.4+o.j(2.6); o.dot([Math.cos(a)*R*1.3,2+Math.sin(a*2+.6)*.35+o.j(.5),Math.sin(a)*R],mul(lerp(VI,BL,o.r()),.18+o.r()*.2),.03); }
-  const q=stars[Q], qa=Math.atan2(q[2],q[0])+1.05, side=[Math.cos(qa)*4.9,q[1]+.75,Math.sin(qa)*4.9]; return {mirror:false,tint:back?[.7,.5,.5]:[.42,.24,.85],key:[1,.95,1.1],cams:{main:{eye:[2.6,2.9,10.4],at:[0,2.0,0],fov:35,ap:.022,far:1.25},quiet:{eye:side,at:[q[0]*.72,q[1]*.8+.4,q[2]*.72],fov:34,ap:.03,far:1.2}}};
+  const add=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k), unit=a=>{ const l=Math.hypot(...a)||1; return a.map(x=>x/l); }, WD=[.15,.082,.07], big=o.Q<.5?1.4:1, PINK=[1,.4,.46], CREAM=[1,.8,.66], top=.62;
+  // grow the wood first, so both versions share the same tree
+  const LIMBS=9, tips=[], wood=[], spine=[];
+  const grow=(p,d,l,w,k,limb)=>{ const n=k>2?4:3; let q=p; for(let i=0;i<n;i++){ const e=add(q,d,l/n), w2=w*(1-.42*(i+1)/n); wood.push([q,e,w*(1-.42*i/n),limb]); if(k<3) tips.push([e,limb,k]); if(k===3&&limb===0) spine.push(e);
+        if(k>0&&(i||k<3)) for(let m=0;m<(k===3?2:1);m++){ const t=unit(add(d,[o.j(1.7),o.j(1.0)+.22,o.j(1.7)],.85)); grow(e,t,l*(.5+o.r()*.16),w2*.58,k-1,limb); }
+        q=e; d=unit(add(d,[o.j(.42),o.j(.3)+(k===3?.03:.05),o.j(.42)])); } };
+  const trunk=[[0,top,0],[.07,1.0,.03],[-.03,1.42,-.02],[.03,1.8,0]]; for(let i=1;i<4;i++) wood.push([trunk[i-1],trunk[i],.2-.03*i,-1]);
+  for(let i=0;i<7;i++){ const a=i/7*TAU+.3, m=[Math.cos(a)*.27,top+.1,Math.sin(a)*.2]; wood.push([[Math.cos(a)*.06,top+.36,Math.sin(a)*.06],m,.06,-1],[m,[Math.cos(a)*(.6+o.r()*.3),top+.01,Math.sin(a)*.42],.036,-1]); } // roots
+  const az=i=>i?1.5+(i-1)/(LIMBS-2)*(TAU-2.55):.3; for(let i=0;i<LIMBS;i++){ const a=az(i), up=i===0?.3:.3+(i%3)*.3; grow(trunk[i%2?3:2],unit([Math.cos(a),up,Math.sin(a)*.9]),i===0?2.2:1.75+o.r()*.25,.07,3,i); } grow(trunk[3],[-.12,1,.05],1.75,.075,3,LIMBS); grow(trunk[3],[.3,1,-.35],1.5,.06,3,LIMBS);
+  for(const [a,b,w,l] of wood){ const bare=l===0&&!back; o.beam(a,b,w,bare?[.3,.32,.42]:WD,l===0&&back?.5:.14,w>.05?8:5); }
+  // blossom: small petals gathered along the twigs, never round balls
+  const lit=tips.filter(t=>t[1]), mine=tips.filter(t=>!t[1]);
+  const bloom=(list,count,a,b,k)=>{ const n=o.n(count); for(let i=0;i<n;i++){ const t=list[Math.floor(o.r()*list.length)], s=t[2]?.17:.27, u=Math.pow(o.r(),1.6); o.dot([t[0][0]+o.j(s*1.5),t[0][1]+o.j(s*.8)+.02,t[0][2]+o.j(s*1.5)],mul(lerp(a,b,u),k*(.3+o.r()*.8)),.018*big+o.r()*.022*big); } };
+  bloom(lit,35000,PINK,CREAM,.7);
+  if(back){ bloom(mine,7600,AM,CREAM,1.15); o.stream([[0,top,0],...trunk.slice(1,3),...spine],1500,mul(AM,1.8),.024,.9,.05); }
+  else for(let i=0;i<o.n(130);i++){ const t=mine[Math.floor(o.r()*mine.length)][0], x=t[0]+o.j(.4), z=t[2]+o.j(.4); o.dot([x,t[1],z],mul(PINK,.7),.022,[x+o.j(.6),.03,z+o.j(.6)],-(.05+o.r()*.05)); } // its last petals
+  for(let i=0;i<o.n(1100);i++){ const t=lit[Math.floor(o.r()*lit.length)][0]; o.dot(t,mul(lerp(PINK,CREAM,o.r()),.9),.022,[t[0]+o.j(1.6),.03,t[2]+o.j(1.6)],-(.04+o.r()*.06)); }
+  for(let i=0;i<o.n(2600);i++){ const a=o.r()*TAU, q=.8+Math.sqrt(o.r())*2.9; if(!back&&Math.cos(a-.12)>.8) continue; o.dot([Math.cos(a)*q,.015,Math.sin(a)*q],mul(lerp(PINK,CREAM,o.r()),.4+o.r()*.35),.022); }
+  // the desk
+  const dw=[.36,.2,.11]; o.box(0,top-.08,0,2.1,.08,1.05,dw,.16); for(const x of [-.78,.78]) o.box(x,0,0,.42,top-.08,.9,mul(dw,.6),.08); for(const y of [.1,.27,.42]) for(const x of [-.78,.78]) o.box(x,y,.455,.34,.1,.02,dw,.12);
+  o.pool(0,top+.012,0,.95,AM,.7);
+  // a person for every branch, and the people they came with
+  for(let i=0;i<LIMBS;i++){ const a=az(i), R=2.15+(i%2)*.35, x=Math.cos(a)*R, z=Math.sin(a)*R*.95; if(!i||Math.abs(x)<1.45&&z>0) continue; const c=lerp(CH,i%2?CO:AM,.3); o.person(x,0,z,c,{h:.86,n:460,b:.8}); if(i%2) o.person(x-Math.sin(a)*.36,0,z+Math.cos(a)*.36,lerp(CH,PINK,.4),{h:.8,n:420,b:.7}); o.pool(x,.012,z,.75,AM,.5); }
+  const px=back?1.95:2.75, pz=back?.5:.95; o.person(px,0,pz,back?AM:[.42,.55,1],{h:.88,n:back?620:430,b:back?1.3:.6}); o.pool(px,.012,pz,back?1.1:.6,back?AM:BL,back?.9:.4);
+  if(back){ o.person(1.55,0,.85,CH,{h:.88,n:420,b:.95}); o.rise([px,.1,pz],.5,260,AM,.026,1.9,1.1); }
+  o.pool(0,.008,0,4.4,PINK,.34); o.cone([-.5,6.8,-1],[0,.6,0],2.6,CREAM,.2); o.dust(1100,[11,5,8],CREAM,.022,.4);
+  return {gain:1.15,tint:back?[.8,.42,.3]:[.5,.27,.42],key:[1.2,.95,.85],cams:{main:{eye:[1.8,2.2,11.0],at:[.1,1.98,0],fov:35,ap:.014,far:1.52},quiet:{eye:[5.2,1.6,7.4],at:[1.55,1.6,.2],fov:35,ap:.026,far:1.3,x:.5}}};
 }
 S.desk=o=>desk(o,false); S.deskFix=o=>desk(o,true);
 
