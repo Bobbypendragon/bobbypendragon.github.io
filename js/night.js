@@ -14,7 +14,7 @@ const phone = window.matchMedia( '(max-width: 59.99em)' );
 const side = window.matchMedia( '(max-width: 59.99em) and (orientation: landscape) and (max-height: 30em)' ); // a phone held sideways (css/night-side.css)
 const reduce = () => calm.matches;
 const small = phone.matches || navigator.connection?.saveData === true;
-const model = import( small ? '../models/night-phone.model.js?v=38ea66d8' : '../models/night.model.js?v=38ea66d8' ); // the big download starts first, while the drawing code loads
+const model = import( small ? '../models/night-phone.model.js?v=cdd138b2' : '../models/night.model.js?v=cdd138b2' ); // the big download starts first, while the drawing code loads
 model.catch( () => 0 );
 let room = null, run = 0, started = false, tagsOn = false, inside = null;
 
@@ -399,7 +399,7 @@ opening();
 document.documentElement.classList.add( 'night-js' );
 ( async () => {
 	try {
-		const { createRoom } = await import( './night-room.js?v=4b341a8b' );
+		const { createRoom } = await import( './night-room.js?v=293957d3' );
 		room = await createRoom( canvas, {
 			reduce, model, small, onFrame: placeTags,
 			onPick: ( { who, card: i, col } ) => { // anyone can be clicked, any time

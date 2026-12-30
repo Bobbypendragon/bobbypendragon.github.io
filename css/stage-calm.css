@@ -1,0 +1,2 @@
+/* Linked with media="(prefers-reduced-motion: reduce)" */
+*, *::before { transition: none !important; }

@@ -1,6 +1,0 @@
-/* A project's own page on a phone held sideways: the picture beside the words, and the try-it picture beside its controls. */
-.pj-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.pj-room { height: auto; min-height: 0; }
-.pj-try { display: grid; grid-template-columns: 20rem minmax(0, 1fr); padding: .75rem; background: #0B1430; }
-.pj-try .live-stage { height: 88svh; margin: 0; }
-.pj-panel { padding: .9rem 1rem; }

@@ -1,7 +1,0 @@
-/* The Projects building on phones: the whole house as a picture, from its roof sign to the street, then the words. */
-.house.night { display: block; height: auto; min-height: 0; background: none; }
-.house .night-still { position: relative; inset: auto; display: block; height: auto; aspect-ratio: 1 / 1.055; object-position: 50% 27.5%; }
-.house .night-scene { display: none; }
-.house .house-windows { bottom: auto; width: 100%; aspect-ratio: 1 / 1.055; }
-.house .night-card { position: relative; width: auto; max-height: none; box-shadow: none; }
-.house-window span { padding: .25rem .35rem; font-size: .75rem; }

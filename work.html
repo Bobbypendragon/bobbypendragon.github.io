@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#05070F">
 <title>Projects | Robert Nguyen</title>
 <meta name="description" content="Robert Nguyen&#x27;s projects: AI tools for a university office and the events I plan and run, each with where it stands, and how I work with Claude.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Projects | Robert Nguyen">
 <meta property="og:description" content="Robert Nguyen&#x27;s projects: AI tools for a university office and the events I plan and run, each with where it stands, and how I work with Claude.">
 <meta property="og:image" content="https://robnguyen.ca/img/social-card.jpg">
-<meta property="og:image:alt" content="Robert Nguyen: I craft experiences for donors and adult learners, and build the AI tools behind them. Beside it, a brick building at night with a cat at work in every lit window.">
+<meta property="og:image:alt" content="Robert Nguyen: I craft experiences for donors and adult learners, and build the AI tools behind them. Beside it, a ballroom at night drawn in points of light, with guests around lit tables.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,79 +22,42 @@
 <link rel="icon" href="img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/show.css">
-<link rel="stylesheet" href="css/wide.css" media="(min-width: 900px)">
-<link rel="stylesheet" href="css/desk.css" media="(min-width: 1024px)">
-<link rel="stylesheet" href="css/narrow.css" media="(max-width: 760px)">
-<link rel="stylesheet" href="css/small.css" media="(max-width: 480px)">
-<link rel="stylesheet" href="css/dark.css" media="(prefers-color-scheme: dark)" id="theme-dark">
-<link rel="stylesheet" href="css/show-short.css" media="(max-width: 760px) and (max-height: 700px)">
-<link rel="stylesheet" href="css/show-tiny.css" media="(max-width: 359px) and (max-height: 600px)">
-<link rel="stylesheet" href="css/show-flat.css" media="(max-height: 500px)">
-<link rel="stylesheet" href="css/motion.css" media="(prefers-reduced-motion: reduce)">
-<link rel="stylesheet" href="css/forced.css" media="(forced-colors: active)">
-<link rel="stylesheet" href="css/print.css" media="print">
-<link rel="stylesheet" href="css/show-motion.css" media="(prefers-reduced-motion: no-preference)">
-<link rel="stylesheet" href="css/show-hover.css" media="(hover: hover) and (prefers-reduced-motion: no-preference)">
+<link rel="stylesheet" href="css/stage.css?v=cbdbba4c">
+<link rel="stylesheet" href="css/stage-wide.css?v=cbdbba4c" media="(min-width: 48em)">
+<link rel="stylesheet" href="css/stage-upright.css?v=cbdbba4c" media="(max-width: 47.99em), (orientation: portrait) and (max-width: 64em)">
+<link rel="stylesheet" href="css/stage-phone.css?v=cbdbba4c" media="(max-width: 47.99em)">
+<link rel="stylesheet" href="css/stage-small.css?v=cbdbba4c" media="(max-width: 26em)">
+<link rel="stylesheet" href="css/stage-low.css?v=cbdbba4c" media="(max-height: 30em) and (orientation: landscape)">
+<link rel="stylesheet" href="css/stage-calm.css?v=cbdbba4c" media="(prefers-reduced-motion: reduce)">
+<link rel="stylesheet" href="css/stage-forced.css?v=cbdbba4c" media="(forced-colors: active)">
+<link rel="stylesheet" href="css/stage-lamp.css" media="(prefers-color-scheme: dark)" id="theme-dark">
 <link rel="stylesheet" href="css/transitions.css" media="(prefers-reduced-motion: no-preference)">
-<link rel="stylesheet" href="css/show-vt.css" media="(prefers-reduced-motion: no-preference)">
-<script src="js/theme.js?v=4b341a8b"></script>
-<script src="js/site.js?v=4b341a8b" defer></script>
-<script src="js/lamp.js?v=4b341a8b" defer></script>
-<script src="js/show.js?v=4b341a8b" defer></script>
-<script src="js/ahead.js?v=4b341a8b" defer></script>
-<link rel="stylesheet" href="css/scenes.css">
-<link rel="stylesheet" href="css/night.css?v=78611f2f">
-<link rel="stylesheet" href="css/night-narrow.css?v=78611f2f" media="(max-width: 59.99em)">
-<link rel="stylesheet" href="css/building.css?v=78611f2f">
-<link rel="stylesheet" href="css/building-narrow.css?v=78611f2f" media="(max-width: 59.99em)">
-<link rel="stylesheet" href="css/building-phone.css?v=78611f2f" media="(max-width: 40em)">
-<link rel="stylesheet" href="css/building-low.css?v=78611f2f" media="(max-width: 59.99em) and (max-height: 30em)">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/building-room.js?v=4b341a8b" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/building-acts.js?v=4b341a8b" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/night-kit.js?v=4b341a8b" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/post.js?v=4b341a8b" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/open-model.js?v=4b341a8b" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/picture.js?v=4b341a8b" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/vendor/three/three.core.js" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/vendor/three/three.module.js" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/vendor/three/GLTFLoader.js" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/vendor/three/BufferGeometryUtils.js" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="js/vendor/three/SkeletonUtils.js" fetchpriority="low">
-<link rel="modulepreload" href="models/building.model.js?v=38ea66d8" media="(min-width: 60em)" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="models/building-rooms-1k.pic.js?v=1e1deff1" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="models/building-street-1k.pic.js?v=b3847eb8" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="models/building-probe-night.pic.js?v=5838290b" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="models/building-probe-dawn.pic.js?v=2254a547" fetchpriority="low">
-<link media="(min-width: 60em)" rel="modulepreload" href="models/night-detail-1k.pic.js?v=cdaaadb5" fetchpriority="low">
-<script src="js/grow.js?v=4b341a8b"></script>
-<script type="module" src="js/building.js?v=4b341a8b"></script>
-<script src="js/scenes.js?v=4b341a8b" defer></script>
+<link rel="modulepreload" href="js/stage-lights.js?v=293957d3">
+<link rel="modulepreload" href="js/stage-scenes.js?v=293957d3">
+<script src="js/theme.js?v=293957d3"></script>
+<script src="js/lamp.js?v=293957d3" defer></script>
+<script src="js/ahead.js?v=293957d3" defer></script>
+<script type="module" src="js/stage.js?v=293957d3"></script>
 </head>
-<body class="show page-home page-about page-projects">
+<body class="stage-page" data-intro="1">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header show-header">
-<div class="wrap">
-<a class="brand" href="index.html"><svg class="mono-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32"/><text x="16" y="21.4" text-anchor="middle">RN</text></svg><span>Robert Nguyen</span></a>
-<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-<nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="index.html">Journey</a></li><li><a href="work.html" aria-current="page">Projects</a></li><li><a href="cv.html">CV &amp; contact</a></li></ul></nav>
-<button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="lamp" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="lamp-wire" d="M22 -4V8"/><path class="lamp-rays" d="M8 33l-4 4M22 38v4M15 36l-2 4"/><circle class="lamp-bulb" cx="22" cy="26" r="7"/><path class="lamp-shade" d="M18 8h8l9 16H9z"/></svg><svg class="rope" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="rope-line" d="M31 24V76"/><g class="rope-bob" transform="translate(31 76)"><rect x="-5" y="-1" width="10" height="15" rx="5"/></g></svg><span class="lamp-grab" aria-hidden="true"></span></button>
-</div>
-</header>
+<canvas class="stage" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<noscript><img class="stage-still" src="img/still-gala.webp" alt="A ballroom at night drawn in points of light: guests around lit tables under chandeliers."></noscript>
+<header class="top"><a class="brand" href="index.html"><svg class="mono-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32"/><text x="16" y="21.4" text-anchor="middle">RN</text></svg><span>Robert Nguyen</span></a>
+<div class="tools"><nav aria-label="Main"><ul><li><a href="index.html">Journey</a></li><li><a href="work.html" aria-current="page">Projects</a></li><li><a href="cv.html">CV<span class="nav-more">&nbsp;&amp; contact</span></a></li></ul></nav>
+<button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="lamp" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="lamp-wire" d="M22 -4V8"/><path class="lamp-rays" d="M8 33l-4 4M22 38v4M15 36l-2 4"/><circle class="lamp-bulb" cx="22" cy="26" r="7"/><path class="lamp-shade" d="M18 8h8l9 16H9z"/></svg><svg class="rope" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="rope-line" d="M31 24V76"/><g class="rope-bob" transform="translate(31 76)"><rect x="-5" y="-1" width="10" height="15" rx="5"/></g></svg><span class="lamp-grab" aria-hidden="true"></span></button></div></header>
 <main id="main" tabindex="-1">
-<section class="night house" aria-label="Projects, as a building at night" data-windows="{&quot;tall&quot;:{&quot;event-planner&quot;:[0.5167,0.3778,0.43,0.1101],&quot;virtual-office&quot;:[0.0605,0.3768,0.4228,0.1092],&quot;relationship-desk&quot;:[0.0597,0.255,0.2777,0.1008],&quot;atlas&quot;:[0.3664,0.255,0.2679,0.1013],&quot;micro-credential-pricing&quot;:[0.6636,0.2548,0.2838,0.1019],&quot;clarke-prize&quot;:[0.6087,0.5073,0.3374,0.1129],&quot;event-operations&quot;:[0.061,0.5048,0.3308,0.1117]},&quot;wide&quot;:{&quot;event-planner&quot;:[0.6539,0.4764,0.2232,0.2058],&quot;virtual-office&quot;:[0.4253,0.475,0.2116,0.2003],&quot;relationship-desk&quot;:[0.4247,0.2516,0.1383,0.1847],&quot;atlas&quot;:[0.5776,0.2486,0.1367,0.1879],&quot;micro-credential-pricing&quot;:[0.7293,0.2453,0.1485,0.1914],&quot;clarke-prize&quot;:[0.7008,0.7156,0.1757,0.2138],&quot;event-operations&quot;:[0.4259,0.7065,0.1647,0.2068]}}">
-<picture><source media="(max-width: 59.99em) and (prefers-color-scheme: light)" srcset="img/building-still-phone-day.webp"><source media="(prefers-color-scheme: light)" srcset="img/building-still-day.webp"><source media="(max-width: 59.99em) and (prefers-color-scheme: dark)" srcset="img/building-still-phone.webp"><img class="night-still" src="img/building-still.webp" width="1600" height="900" alt="A brick building with seven lit windows. In each one a cat is busy with a different project." fetchpriority="high"></picture>
-<canvas class="night-scene" aria-hidden="true"></canvas>
-<nav class="house-windows" aria-label="Projects, by window"></nav>
-<div class="night-card">
-<h1>I craft experiences for donors and adult learners, and build the AI tools behind them.</h1>
-<p class="house-role">I plan events at the University of Toronto and build AI tools for my team.</p>
-<p class="house-hint">Choose a window to open a project.</p>
-<p class="night-buttons"><a class="btn-stage" href="#all-projects">See all projects</a></p>
-</div>
-</section>
-<section class="wrap all" id="all-projects" aria-label="All projects"><h2>AI tools</h2><ul class="all-list"><li data-slug="event-planner" data-tour="0" data-short="Event planner"><img src="img/room-event-planner.webp" width="880" height="550" alt="A cat behind a model of a building full of tiny guests." loading="lazy" decoding="async"><div><h3><a href="projects/event-planner.html">Event planner</a></h3><p class="all-line">Finds the queues before they happen.</p><p class="all-meta"><span class="status status-in-use"><span class="status-dot" aria-hidden="true"></span>In use by my team</span><span class="when">Oct 2026</span></p><a class="all-play" href="rehearsal.html" data-game="Play The Rehearsal">Play The Rehearsal</a></div></li><li data-slug="virtual-office" data-tour="1" data-short="Virtual Office"><img src="img/room-virtual-office.webp" width="880" height="550" alt="Two cats passing paper between their desks." loading="lazy" decoding="async"><div><h3><a href="projects/virtual-office.html">Virtual Office</a></h3><p class="all-line">Claude drafts. A person checks.</p><p class="all-meta"><span class="status status-in-use"><span class="status-dot" aria-hidden="true"></span>In use</span><span class="when">Sept to Nov 2026</span></p><a class="all-play" href="night-shift.html" data-game="Visit The Night Shift">Visit The Night Shift</a></div></li><li data-slug="relationship-desk" data-tour="2" data-short="Relationship Desk"><img src="img/room-relationship-desk.webp" width="880" height="550" alt="A cat with a telescope and a map of stars." loading="lazy" decoding="async"><div><h3><a href="projects/relationship-desk.html">Relationship Desk</a></h3><p class="all-line">Notices when a partner goes quiet.</p><p class="all-meta"><span class="status">Concept</span><span class="when">Dec 2026</span></p></div></li><li data-slug="atlas" data-tour="3" data-short="Atlas"><img src="img/room-atlas.webp" width="880" height="550" alt="A cat at a desk with a globe and a floor plan." loading="lazy" decoding="async"><div><h3><a href="projects/atlas.html">Atlas</a></h3><p class="all-line">Walks visitors door to door.</p><p class="all-meta"><span class="status">Built</span><span class="when">Oct to Nov 2026</span></p></div></li></ul><h2>Events and planning</h2><ul class="all-list"><li data-slug="clarke-prize" data-tour="5" data-short="The Clarke Prize"><img src="img/room-clarke-prize.webp" width="880" height="550" alt="A cat between a model tower and a model bridge." loading="lazy" decoding="async"><div><h3><a href="projects/clarke-prize.html">The Clarke Prize</a></h3><p class="all-line">I&#x27;m in charge of planning and logistics.</p><p class="all-meta"><span class="status">In progress</span><span class="when">Jan 2027</span></p></div></li><li data-slug="event-operations" data-tour="6" data-short="Event operations"><img src="img/room-event-operations.webp" width="880" height="550" alt="A cat in a chef hat behind a catering table." loading="lazy" decoding="async"><div><h3><a href="projects/event-operations.html">Event operations</a></h3><p class="all-line">Catering, food cards and nametags.</p><p class="all-meta"><span class="status">Delivered</span><span class="when">Sept to Oct 2026</span></p></div></li><li data-slug="micro-credential-pricing" data-tour="4" data-short="Pricing"><img src="img/room-micro-credential-pricing.webp" width="880" height="550" alt="A cat with an abacus, coins and a bar chart." loading="lazy" decoding="async"><div><h3><a href="projects/micro-credential-pricing.html">Pricing a micro-credential</a></h3><p class="all-line">Volume matters more than price.</p><p class="all-meta"><span class="status">Proposal</span><span class="when">Nov 2026</span></p></div></li></ul></section><section class="wrap steps" aria-labelledby="how-i-work"><h2 id="how-i-work">How I work with Claude</h2><ol data-scene="steps"><li><span aria-hidden="true" data-a="growx 0.10 .45 0"></span><h3>Brief</h3><p>I set the goal and the rules.</p></li><li><span aria-hidden="true" data-a="growx 0.55 .45 0"></span><h3>Plan</h3><p>Nothing is built until I approve it.</p></li><li><span aria-hidden="true" data-a="growx 1.00 .45 0"></span><h3>Delegate</h3><p>Claude splits up the big jobs.</p></li><li><span aria-hidden="true" data-a="growx 1.45 .45 0"></span><h3>Check</h3><p>Tests, screenshots, measurements.</p></li><li><span aria-hidden="true" data-a="growx 1.90 .45 0"></span><h3>Decide</h3><p>I make the final call.</p></li></ol></section><div class="wrap folds"><details><summary><h2 id="ai-literacy">AI literacy, in practice</h2></summary>
+<section class="scene open" id="start" data-scene="gala"><div class="copy"><h1>I plan events and build the AI tools behind them.</h1><p class="say">At the University of Toronto. 20+ events with my team, for up to about 130 guests.</p><ul class="quick" id="all-projects" aria-label="Projects"><li><a href="#event-planner">Event planner</a></li><li><a href="#clarke-prize">The Clarke Prize</a></li><li><a href="#event-operations">Event operations</a></li><li><a href="#virtual-office">Virtual Office</a></li><li><a href="#relationship-desk">Relationship Desk</a></li><li><a href="#atlas">Atlas</a></li><li><a href="#micro-credential-pricing">Pricing</a></li></ul><p class="note">Drawn live in your browser. I direct, and Claude writes the code.</p></div></section>
+<section class="scene " id="event-planner" data-scene="planner" data-alt="plannerFix"><div class="copy"><h2><a href="projects/event-planner.html">Event planner</a></h2><p class="say">It rehearses a 200-person event and finds the queues before they happen.</p><p class="state"><span class="dot" aria-hidden="true"></span><b>In use by my team</b><span class="when">October 2026</span></p><p class="role">Product owner, event-domain expert and reviewer</p><p class="after" aria-live="polite" data-before="One lift. One stair. A queue in red." data-say="A second stair, and the queue clears. The planner tests a fix like this before it suggests it.">One lift. One stair. A queue in red.</p><div class="row"><a class="btn" href="projects/event-planner.html" aria-label="Open Event planner">Open the project</a><button type="button" class="act" hidden aria-pressed="false" data-on="Open the second stair" data-off="Start again">Open the second stair</button></div><p class="note extra"><a href="rehearsal.html">Play The Rehearsal</a></p></div></section>
+<section class="scene " id="clarke-prize" data-scene="clarke"><div class="copy"><h2><a href="projects/clarke-prize.html">The Clarke Prize</a></h2><p class="say">A donor-funded, three-day design challenge for about 200 people. I'm in charge of planning and logistics.</p><p class="state"><b>In progress</b><span class="when">January 22 to 24, 2027</span></p><div class="row"><a class="btn" href="projects/clarke-prize.html" aria-label="Open The Clarke Prize">Open the project</a></div></div></section>
+<section class="scene " id="event-operations" data-scene="meals"><div class="copy"><h2><a href="projects/event-operations.html">Event operations</a></h2><p class="say">210 meals over three days for 35 guests, with labels people can trust.</p><p class="state"><b>Delivered within budget</b><span class="when">September to October 2026</span></p><p class="role">Catering lead; food card and nametag design</p><div class="row"><a class="btn" href="projects/event-operations.html" aria-label="Open Event operations">Open the project</a></div></div></section>
+<section class="scene " id="virtual-office" data-scene="office" data-alt="officeFix"><div class="copy"><h2><a href="projects/virtual-office.html">Virtual Office</a></h2><p class="say">Staff pick a task, Claude writes the first draft, and a person checks it.</p><p class="state"><span class="dot" aria-hidden="true"></span><b>In use by my team of 10</b><span class="when">September to November 2026</span></p><p class="role">Concept, design, skills and releases</p><p class="after" aria-live="polite" data-before="The same office paperwork, all year." data-say="Every skill stops at a draft that a person checks.">The same office paperwork, all year.</p><div class="row"><a class="btn" href="projects/virtual-office.html" aria-label="Open Virtual Office">Open the project</a><button type="button" class="act" hidden aria-pressed="false" data-on="Turn it into drafts" data-off="Start again">Turn it into drafts</button></div><p class="note extra"><a href="night-shift.html">Visit The Night Shift</a></p></div></section>
+<section class="scene " id="relationship-desk" data-scene="desk" data-alt="deskFix"><div class="copy"><h2><a href="projects/relationship-desk.html">Relationship Desk</a></h2><p class="say">A concept for a CRM that notices when a partner goes quiet and suggests what to do.</p><p class="state"><b>Concept with a working demo</b><span class="when">December 2026</span></p><p class="role">Concept and design direction</p><p class="after" aria-live="polite" data-before="One partner, in red, has gone quiet." data-say="Back in touch. Claude suggests the step, and a person takes it.">One partner, in red, has gone quiet.</p><div class="row"><a class="btn" href="projects/relationship-desk.html" aria-label="Open Relationship Desk">Open the project</a><button type="button" class="act" hidden aria-pressed="false" data-on="Reach out" data-off="Start again">Reach out</button></div></div></section>
+<section class="scene " id="atlas" data-scene="atlas"><div class="copy"><h2><a href="projects/atlas.html">Atlas</a></h2><p class="say">23 printable guides and a 3D tool that walk visitors door to door.</p><p class="state"><b>Built</b><span class="when">October to November 2026</span></p><p class="role">Concept, routes and step text, testing</p><div class="row"><a class="btn" href="projects/atlas.html" aria-label="Open Atlas">Open the project</a></div></div></section>
+<section class="scene " id="micro-credential-pricing" data-scene="pricing" data-alt="pricingFix"><div class="copy"><h2><a href="projects/micro-credential-pricing.html">Pricing a micro-credential</a></h2><p class="say">What should a new course charge? Volume matters more than price.</p><p class="state"><b>Proposal</b><span class="when">November 2026</span></p><p class="role">Analysis lead</p><p class="after" aria-live="polite" data-before="Fifteen learners, still under the line." data-say="Five more, and it clears. A made-up picture of a real finding.">Fifteen learners, still under the line.</p><div class="row"><a class="btn" href="projects/micro-credential-pricing.html" aria-label="Open Pricing a micro-credential">Open the project</a><button type="button" class="act" hidden aria-pressed="false" data-on="Add five learners" data-off="Start again">Add five learners</button></div></div></section>
+<section class="scene " id="how-i-work" data-scene="method"><div class="copy"><h2>How I work with Claude</h2><ol class="steps"><li><h3>Brief</h3><p>I set the goal and the rules.</p></li><li><h3>Plan</h3><p>Nothing is built until I approve it.</p></li><li><h3>Delegate</h3><p>Claude splits up the big jobs.</p></li><li><h3>Check</h3><p>Tests, screenshots, measurements.</p></li><li><h3>Decide</h3><p>I make the final call.</p></li></ol></div></section>
+<section class="panel stage-folds" aria-label="AI literacy"><div class="wrap folds"><details><summary><h2 id="ai-literacy">AI literacy, in practice</h2></summary>
 <ul class="habit-cards">
 <li><h3>Test it, don't trust it.</h3><p>AI output is a draft. I test with data built to catch it out.</p><p class="see-it"><a href="projects/virtual-office.html">Virtual Office</a>, <a href="projects/event-planner.html">event planner</a></p></li>
 <li><h3>Know what data goes in.</h3><p>Data levels are built into my tools: "Level 4 never goes in."</p><p class="see-it"><a href="projects/virtual-office.html">Virtual Office</a></p></li>
@@ -110,14 +74,10 @@
 <li><strong>A simpler option</strong> first</li>
 </ol>
 <p class="vet-example">One I turned down: an AutoCAD connector for <a href="projects/event-planner.html">my event planner</a>.</p>
-</details></div>
+</details></div></section>
+<section class="scene finale" id="contact" data-scene="sign"><div class="copy"><h2>Get in touch</h2><p class="say">Happy to talk about events, partnerships or AI tools.</p><div class="row"><a class="btn" href="mailto:robert.ad.nguyen@gmail.com">Email me</a><a class="btn line" href="cv.html">CV and contact</a><a class="btn line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></div></div></section>
+<nav class="rail" aria-label="Scenes"><ul><li><a href="#start"><span>Start</span></a></li><li><a href="#event-planner"><span>Event planner</span></a></li><li><a href="#clarke-prize"><span>The Clarke Prize</span></a></li><li><a href="#event-operations"><span>Event operations</span></a></li><li><a href="#virtual-office"><span>Virtual Office</span></a></li><li><a href="#relationship-desk"><span>Relationship Desk</span></a></li><li><a href="#atlas"><span>Atlas</span></a></li><li><a href="#micro-credential-pricing"><span>Pricing</span></a></li><li><a href="#how-i-work"><span>How I work</span></a></li><li><a href="#contact"><span>Contact</span></a></li></ul></nav>
 </main>
-<footer class="site-footer stage-footer">
-<div class="wrap">
-<section class="footer-contact" id="contact" aria-labelledby="contact-h"><h2 id="contact-h">Get in touch</h2><ul class="hire-buttons"><li><a class="btn-stage" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></li><li><a class="btn-line" href="cv.html">CV and contact</a></li><li><a class="btn-line" href="https://www.linkedin.com/in/robert-ad-nguyen/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li></ul></section>
-<p class="footer-sign"><span class="wordmark">Robert Nguyen</span> Events and AI tools, Toronto</p>
-<p>A personal portfolio, not an official University of Toronto site. Marks in work samples belong to their owners. No cookies or tracking. <a href="credits.html">Credits and trademarks</a>.</p>
-</div>
-</footer>
+<footer class="panel foot"><p>The scenes are illustrations: their buildings, partners and shapes are made up. A personal portfolio, not an official University of Toronto site. Marks in work samples belong to their owners. No cookies or tracking. <a href="credits.html">Credits and trademarks</a></p></footer>
 </body>
 </html>

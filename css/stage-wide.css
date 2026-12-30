@@ -1,0 +1,4 @@
+/* Linked with media="(min-width: 48em)" */
+.stage-folds .habit-cards, .stage-folds .vet-list { grid-template-columns: 1fr 1fr; }
+.who { grid-template-columns: repeat(3, 1fr); gap: 3.5rem; }
+.real { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 5vw; }
