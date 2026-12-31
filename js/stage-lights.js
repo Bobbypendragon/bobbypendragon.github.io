@@ -147,12 +147,18 @@ export function lights(canvas, build, opt={}) {
   const bind=(g,i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(g,i);};
   const quad=(q,f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f?f.f:null);gl.viewport(0,0,f?f.w:W,f?f.h:H);gl.drawArrays(gl.TRIANGLES,0,3);};
   // state
-  let A,B,M=1,queue=null,camA,camB,C=1,now=null,T=opt.at||0,last=0,fresh=true,fade=still?0:1,yaw=0,yawTo=0,raf=0,run=false,slow=0,crawl=0,house=0,houseTo=0,frames=0,dur=1.75;
+  let A,B,M=1,queue=null,camA,camB,C=1,now=null,T=opt.at||0,last=0,fresh=true,fade=still?0:1,yaw=0,yawTo=0,raf=0,run=false,slow=0,crawl=0,house=0,houseTo=0,frames=0,dur=1.75,held=false,rush=1;
   const ptr=[9,9,0,0],pt=[9,9,0],rip=[0,0,9];
   const cam=(m,n)=>({...(m.cams?.[n]||m.cams.main)});
   function live(){ const e=ease(C); if(!camA) return camB; return {eye:mix3(camA.eye,camB.eye,e),at:mix3(camA.at,camB.at,e),fov:mix(camA.fov,camB.fov,e),ap:mix(camA.ap,camB.ap,e),off:[mix(camA.off[0],camB.off[0],e),mix(camA.off[1],camB.off[1],e)],far:mix(camA.far,camB.far,e)}; }
-  function shape(c,o){ const port=canvas.clientWidth/canvas.clientHeight<.8; return {ap:.05,fov:34,...c,off:port?[0,o?.py??.42]:[o?.x??c.x??.3,o?.y??0],far:port?(c.far||1.55):Math.max(1,Math.min(1.5,1.62/(canvas.clientWidth/canvas.clientHeight)))}; }
+  function shape(c,o){ const port=canvas.clientWidth/canvas.clientHeight<.8; return {ap:.05,fov:34,...c,off:port?[0,o?.py??.42]:[o?.x??c.x??.3,o?.y??0],far:port?(c.far||1.55)*(o?.far||1):Math.max(1,Math.min(1.5,1.62/(canvas.clientWidth/canvas.clientHeight)))}; }
+  // the page's scroll holds the change part way: m is 0 at the first scene and 1 at the second
+  function scrub(a,b,m){
+    const one=x=>[get(x[0]),shape(cam(get(x[0]),x[1]),x[2])]; queue=null; rush=1;
+    if(m<=0||m>=1){ const [s,c]=one(m<=0?a:b); if(A!==s||B!==s){ A=B=s; } M=1; C=1; camA=null; camB=c; held=false; return; }
+    const [p,c]=one(a),[q,d]=one(b); A=p; B=q; camA=c; camB=d; M=C=m; held=true; }
   function go(name,camName='main',o={}){
+    held=false; rush=1;
     const m=get(name), c=shape(cam(m,camName),o);
     if(!B){ A=B=m; M=1; camB=c; C=1; return; }
     const same=camB&&JSON.stringify(c)===JSON.stringify(camB);
@@ -164,8 +170,8 @@ export function lights(canvas, build, opt={}) {
     if(run) raf=requestAnimationFrame(frame);
     const raw=(t-last)/1000||.016, dt=Math.min(.05,raw); last=t; crawl=raw>.14&&raw<6?crawl+1:0; if(crawl>4&&run&&!opt.keep&&opt.tooSlow){ stop(); opt.tooSlow(); return; } size(); if(!B) return;
     if(still) T+=dt; if(fade<1) fade=Math.min(1,fade+dt/.35);
-    if(M<1){ M=Math.min(1,M+dt/(queue?.5:dur)); if(M===1){ A=B; if(queue){const q=queue;queue=null;go(...q);} } }
-    if(C<1) C=Math.min(1,C+dt/(dur*1.05));
+    if(!held&&M<1){ M=Math.min(1,M+dt*rush/(queue?.5:dur)); if(M===1){ A=B; if(queue){const q=queue;queue=null;go(...q);} } }
+    if(!held&&C<1) C=Math.min(1,C+dt*rush/(dur*1.05));
     yaw+=(yawTo-yaw)*Math.min(1,dt*3); for(let i=0;i<3;i++) ptr[i]+=(pt[i]-ptr[i])*Math.min(1,dt*(i<2?9:4)); rip[2]+=dt;
     house+=still?(houseTo-house)*Math.min(1,dt*3.5):houseTo-house;
     draw(); frames++;
@@ -204,7 +210,7 @@ export function lights(canvas, build, opt={}) {
   }
   const start=()=>{ if(!run&&!document.hidden){ run=true; last=performance.now(); raf=requestAnimationFrame(frame); } }, stop=()=>{ run=false; cancelAnimationFrame(raf); };
   document.addEventListener('visibilitychange',()=>{ if(!still) return; document.hidden?stop():start(); });
-  return { go, get, start, stop, turn:v=>{yawTo=v;}, house(on,now){ houseTo=on?1:0; if(now) house=houseTo; }, reshape(){ if(B&&camB) fresh=true; },
+  return { go, scrub, hurry(){ rush=3; }, at:()=>held||queue?.5:Math.min(M,C), get, start, stop, turn:v=>{yawTo=v;}, house(on,now){ houseTo=on?1:0; if(now) house=houseTo; }, reshape(){ if(B&&camB) fresh=true; },
     point(x,y,on){ if(on&&pt[2]===0){ptr[0]=x;ptr[1]=y;} if(on){pt[0]=x;pt[1]=y;} pt[2]=on?1:0; }, ripple(x,y){ rip[0]=x;rip[1]=y;rip[2]=0; },
     once(t){ if(t!=null) T=t; fresh=true; last=performance.now(); fade=1; frame(last+16); }, skip(s){ for(let i=0;i<s*60;i++){ T+=1/60; if(M<1){M=Math.min(1,M+1/60/dur);if(M===1)A=B;} if(C<1)C=Math.min(1,C+1/60/dur);} },
     info:()=>({scale,frac,W,H,N,name:B?.name,M}) };

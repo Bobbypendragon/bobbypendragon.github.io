@@ -88,7 +88,7 @@ function tower(o,fixed){
   else { hall(28,CH); for(let i=0;i<66;i++){ const r=.34+Math.sqrt(i)*.17, a=2.0+(i*GA%2.9); o.person(lx-.32+Math.cos(a)*r*.95,0,lz+.25+Math.sin(a)*r*.62,RE,{h:.37,n:95,b:1.25}); }
     o.pool(lx-.95,.015,.15,1.5,RE,.62); o.walk([[1.2,0,1.25],...s1,[1.7,Y[4],.9]],26,CH,.42,{h:.36,n:80}); for(let i=0;i<46;i++) o.person(-2.4+(i%12)*.27+o.j(.06),0,.45+Math.floor(i/12)*.27+o.j(.05),lerp(CH,BL,.35),{h:.36,n:75,b:.6}); }
   o.stream([[lx,.1,lz],[lx,4.5,lz]],fixed?520:160,mul(BL,1.3),.022,1.1,.12); o.dust(1500,[9,5,7],BL,.024,.5);
-  return {solidMirror:false,gain:1.6,tint:fixed?[.42,.46,.5]:[.62,.18,.24],key:[.85,.95,1.2],cams:{main:{eye:[4.9,4.5,11.4],at:[.1,2.15,0],fov:33,ap:.018,far:1.62},queue:{eye:[4.6,1.35,4.6],at:[1.5,.62,-.1],fov:33,ap:.03,far:1.25},top:{eye:[-4.2,5.9,6.0],at:[-.2,3.75,.2],fov:33,ap:.028,far:1.3}}};
+  return {solidMirror:false,gain:1.6,tint:fixed?[.42,.46,.5]:[.62,.18,.24],key:[.85,.95,1.2],cams:{main:{eye:[4.9,4.5,11.4],at:[.1,2.15,0],fov:33,ap:.018,far:1.95},queue:{eye:[4.6,1.35,4.6],at:[1.5,.62,-.1],fov:33,ap:.03,far:1.25},top:{eye:[-4.2,5.9,6.0],at:[-.2,3.75,.2],fov:33,ap:.028,far:1.3}}};
 }
 S.planner=o=>tower(o,false); S.plannerFix=o=>tower(o,true);
 
@@ -203,7 +203,7 @@ function price(o,more){
   o.word('break-even',more?[0,line-.42,R+.55]:[0,line+.42,-R-.5],[1,0,0],[0,1,0],.46,4200,mul(RE,more?1.3:.62),more?.013:.011);
   if(more) o.rise([0,y+.1,0],R*.95,1500,AM,.032,2.2,1.5);
   o.pool(0,.01,0,4.6,c,.55); o.cone([0,6.4,0],[0,y,0],2.2,more?AM:VI,.3); o.dust(1500,[10,5,8],c,.024,.55);
-  return {gain:1.25,tint:more?[1,.58,.2]:[.5,.22,.62],key:[1.15,.95,.85],cams:{main:{eye:[1.7,4.6,9.6],at:[0,1.7,0],fov:35,ap:.02,far:1.5},peak:{eye:[-1.9,4.2,8.0],at:[0,1.7,0],fov:35,ap:.022,far:1.75},crowd:{eye:[1.7,3.7,5.2],at:[0,2.85,.3],fov:35,ap:.028,far:1.6}}};
+  return {gain:1.25,tint:more?[1,.58,.2]:[.5,.22,.62],key:[1.15,.95,.85],cams:{main:{eye:[1.7,4.6,9.6],at:[0,1.7,0],fov:35,ap:.02,far:1.75},peak:{eye:[-1.9,4.2,8.0],at:[0,1.7,0],fov:35,ap:.022,far:1.95},crowd:{eye:[1.7,3.7,5.2],at:[0,2.85,.3],fov:35,ap:.028,far:1.6}}};
 }
 S.pricing=o=>price(o,false); S.pricingFix=o=>price(o,true);
 

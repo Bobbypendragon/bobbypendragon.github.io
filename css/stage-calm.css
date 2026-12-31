@@ -1,2 +1,3 @@
 /* Linked with media="(prefers-reduced-motion: reduce)" */
 *, *::before { transition: none !important; }
+.scene:not(.finale) { min-height: 112svh; }

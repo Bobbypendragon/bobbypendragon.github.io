@@ -26,7 +26,7 @@ main:focus { outline: none; }
 .top li a:hover, .top li a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--gold); }
 
 /* one scene, one short text */
-.scene { position: relative; min-height: 128svh; padding: 0 var(--gut); }
+.scene { position: relative; min-height: 135svh; padding: 0 var(--gut); }
 .copy { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 100svh; width: min(100%, 27rem); padding: 5.5rem 0 3rem; }
 h1 { font-weight: 740; font-size: clamp(2.5rem, 5vw, 5rem); line-height: .99; letter-spacing: -.04em; text-wrap: balance; }
 h2 { font-weight: 720; font-size: clamp(2.25rem, 4.3vw, 4.25rem); line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
@@ -58,7 +58,7 @@ h2 a { display: inline-block; min-height: 45px; padding: .12em 0; margin: -.12em
 .steps li { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; }
 .steps h3 { font-size: 1.1875rem; font-weight: 700; letter-spacing: -.015em; }
 .steps p { color: var(--soft); }
-.panel { position: relative; padding: clamp(3.5rem, 7vw, 6.5rem) var(--gut); background: rgb(5 7 15 / .93); }
+.panel { position: relative; padding: clamp(3.5rem, 7vw, 6.5rem) var(--gut); background: #060914; }
 .panel h2 { font-size: clamp(1.875rem, 3.2vw, 3rem); }
 .stage-folds details { border-top: 1px solid var(--line); } .stage-folds details:last-child { border-bottom: 1px solid var(--line); }
 .stage-folds summary { padding: 1.1rem 0; cursor: pointer; } .stage-folds summary h2 { display: inline; font-size: 1.25rem; font-weight: 650; letter-spacing: -.015em; }
@@ -67,6 +67,14 @@ h2 a { display: inline-block; min-height: 45px; padding: .12em 0; margin: -.12em
 .stage-folds .see-it a, .vet-example a { display: inline-block; padding: .65rem 0; } .vet-example { padding-bottom: 1.2rem; }
 .foot { padding: 0 var(--gut) 2.5rem; } .foot p { max-width: 46rem; font-size: .9375rem; color: var(--soft); } .foot a { display: inline-block; padding: .7rem 0; }
 .finale { min-height: 100svh; }
+/* js/stage.js pins the words, and the scroll drives the lights */
+.is-pinned .copy { position: fixed; z-index: 1; top: 0; left: var(--gut); max-width: calc(100% - 2 * var(--gut)); height: 100svh; }
+.is-pinned .finale .copy { transform: translateY(var(--lift, 0)); }
+.is-pinned .copy.is-off { pointer-events: none; }
+.is-pinned .copy > * { transform: translateY(calc(var(--p, 0) * var(--go, 5rem) * -1)); }
+.copy > :nth-child(2) { --go: 7rem; } .copy > :nth-child(3) { --go: 9rem; } .copy > :nth-child(n+4) { --go: 11rem; }
+.is-pinned .panel { z-index: 2; }
+.bar { position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: 0 0; }
 .facts, .open .say { max-width: 27rem; }
 
 /* project pages */

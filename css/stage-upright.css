@@ -2,5 +2,5 @@
 .rail { display: none; }
 .veil { background: linear-gradient(180deg, rgb(5 7 15 / 0) 38%, rgb(5 7 15 / .78) 60%, rgb(5 7 15 / .95) 80%); }
 .is-open .veil { background: linear-gradient(180deg, rgb(5 7 15 / 0) 26%, rgb(5 7 15 / .78) 44%, rgb(5 7 15 / .95) 70%); }
-.scene { min-height: 112svh; }
+.is-pinned .veil { background: linear-gradient(180deg, rgb(5 7 15 / 0) calc(var(--cut, 50vh) + var(--lift, 0px) - 90px), rgb(5 7 15 / .8) calc(var(--cut, 50vh) + var(--lift, 0px) - 12px), rgb(5 7 15 / .97) calc(var(--cut, 50vh) + var(--lift, 0px) + 50px)); }
 .copy, .open .copy { width: min(100%, 34rem); justify-content: flex-end; padding: 0 0 1.75rem; }
