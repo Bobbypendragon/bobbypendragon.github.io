@@ -399,7 +399,7 @@ opening();
 document.documentElement.classList.add( 'night-js' );
 ( async () => {
 	try {
-		const { createRoom } = await import( './night-room.js?v=8c1e8682' );
+		const { createRoom } = await import( './night-room.js?v=fa5e22c6' );
 		room = await createRoom( canvas, {
 			reduce, model, small, onFrame: placeTags,
 			onPick: ( { who, card: i, col } ) => { // anyone can be clicked, any time

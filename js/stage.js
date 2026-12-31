@@ -1,8 +1,8 @@
 /* Ties the page to the lights: the section in view picks the scene, buttons change it. */
-import {lights} from './stage-lights.js?v=8c1e8682'; import {build} from './stage-scenes.js?v=8c1e8682';
+import {lights} from './stage-lights.js?v=fa5e22c6'; import {build} from './stage-scenes.js?v=fa5e22c6';
 const canvas=document.querySelector('.stage'), root=document.documentElement, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const parts=[...document.querySelectorAll('[data-scene]')], rail=[...document.querySelectorAll('.rail a')];
-let L=null, cur=null, dwell=0, paint=null;
+let touch=false, L=null, cur=null, dwell=0, paint=null;
 const still=()=>{ root.classList.add('is-still'); const show=paint=()=>{ const s=pick(); if(s===cur) return; cur=s; canvas.hidden=true; let i=document.querySelector('.stage-still'); if(!i){ i=new Image(); i.className='stage-still'; i.alt=''; canvas.after(i); } i.src=new URL('../img/still-'+(s.on?s.dataset.alt:s.dataset.scene)+(innerWidth<innerHeight?'-tall':'')+'.webp',import.meta.url).href; mark(s); }; addEventListener('scroll',show,{passive:true}); show(); };
 function pick(){ const mid=innerHeight*.5; let best=parts[0], d=1e9; for(const s of parts){ const r=s.getBoundingClientRect(); const e=r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid)); if(e<d){d=e;best=s;} } return best; }
 const copies=[...document.querySelectorAll('.scene:not(.finale) .copy')];
@@ -11,8 +11,8 @@ function mark(s){ root.classList.toggle('is-open',s.classList.contains('open'));
 function set(s){ if(!L||pinned) return; cur=s; mark(s); const d=s.dataset, o={}; if(d.x) o.x=+d.x; if(d.py) o.py=+d.py;
   L.go(s.on?d.alt:d.scene, (s.on&&d.altCam)||d.cam||'main', o); if(calm) L.once(4);
   clearTimeout(dwell); call(s); }
-// the button asks once to be pressed; nothing changes by itself under a reader's thumb
-function call(s){ if(!calm&&s.dataset.alt&&!s.touched) dwell=setTimeout(()=>{ if(cur===s&&!s.touched) s.querySelector('.act')?.animate([{boxShadow:'0 0 0 0 rgb(245 181 68 / .75)',borderColor:'#F5B544'},{boxShadow:'0 0 0 14px rgb(245 181 68 / 0)',borderColor:'#F5B544'}],{duration:1000,iterations:3,easing:'ease-out'}); },900); }
+// each project's moment plays once by itself; the button plays it again. Never while someone is using the words or buttons.
+function call(s){ if(calm||!s.dataset.alt||s.touched||s.on) return; dwell=setTimeout(function play(){ if(cur!==s||s.touched||s.on||!L) return; if(touch||jump||s.contains(document.activeElement)||s.querySelector('.copy:hover .act:hover')||String(getSelection())){ dwell=setTimeout(play,1200); return; } s.touched=true; flip(s,true); },2200); }
 function flip(s,on){ s.on=on; const b=s.querySelector('.act'), t=s.querySelector('.after'); if(b){ b.textContent=on?b.dataset.off:b.dataset.on; } if(t) t.textContent=on?t.dataset.say:t.dataset.before; if(!L){ cur=null; paint?.(); } else if(pinned) refresh(s); else if(cur===s) set(s); }
 /* Pinned: the words stay put and change in place, and the scroll itself carries the lights from one scene to the next.
    pos is where we are (2.4 = 40% of the way from scene 2 to scene 3). Stop part way and it finishes on its own. */
@@ -38,7 +38,7 @@ function wait(s){ clearTimeout(dwell); call(s); }
 function refresh(s){ const i=parts.indexOf(s); if(jump||Math.abs(pos-i)>.02) return; clearTimeout(dwell); pin(); if(!pinned){ cur=null; return set(s); } show(i,i,0); jump={from:i,to:i}; L.go(...scene(i)); run(); } // the new words may be taller: frame the picture again
 function begin(intro){ aim=goal(); pos=Math.round(aim); const i=pos; near(i); root.style.setProperty('--n',parts.length);
   if(intro){ L.go('dark'); words.forEach(c=>c.style.opacity=0); show(i,i,0); L.prep(scene(i)[0],()=>{ if(L&&pinned&&!jump){ L.go(...scene(i)); jump={from:i,to:i}; run(); } }); } else { jump=null; L.scrub(scene(i),scene(i),0); show(i,i,0); wait(parts[i]); run(); } }
-let touch=false, dir=1, lastY=scrollY, sent=false;
+let dir=1, lastY=scrollY, sent=false;
 for(const [n,v] of [['touchstart',true],['touchend',false],['touchcancel',false]]) addEventListener(n,()=>{ touch=v; if(!v&&L&&pinned) follow(); },{passive:true});
 // Stopped part way: move the page itself on to the scene it was heading for, so the scroll bar and the picture agree.
 function land(){ const f=aim%1; if(sent||touch||f<.02||f>.98) return; const a=Math.floor(aim); if(stops[a+1].solid) return; sent=true; scrollTo({top:stops[a+(dir>0?+(f>.12):+(f>.88))].y,behavior:'smooth'}); }
