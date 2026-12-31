@@ -2,3 +2,6 @@
    reduced motion never opt in. Browsers without cross-document View Transitions just change pages. */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+/* js/arrive.js: the last picture of the flight lies on top until the new page has drawn the same view */
+:root[data-arrive]::view-transition-old(root) { animation: none; z-index: 1; mix-blend-mode: normal; }
+:root[data-arrive]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

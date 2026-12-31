@@ -266,7 +266,7 @@ function venue(o,fixed){
     for(const l of LM){ if(yy<l[7]||yy>l[8]) continue; const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z, q=dx*dx+dy*dy+dz*dz, k=(Math.max(0,(dx*nx+dy*ny+dz*nz)/Math.sqrt(q+.01))*.8+.22)/(1+q/l[6]*2.6); r+=l[3]*k; g+=l[4]*k; b+=l[5]*k; }
     const m=Math.max(r,g,b,.001); s[i+6]*=.6+.4*r/m; s[i+7]*=.6+.4*g/m; s[i+8]*=.6+.4*b/m; s[i+9]+=m; }
   return {mood:fixed?1:-.35, edge:[.12,.08,.04], lamp:fixed?{p:[-1.3,2.4,1.5],c:[2.4,1.5,.65],r:1.5}:{p:[1.62,1.15,.1],c:[2.2,.32,.2],r:.7},
-    cams:{queue:shot([.9,1.0,.3],5.9/PS,20,16),top:shot([.25,4.0,.1],7.2/PS,20,20)}};
+    cams:{open:shot([-1.1,.95,.4],6.3/PS,32,11,{far:1.8}),queue:shot([-.35,.95,.3],6.3/PS,20,16,{far:2}),top:shot([-.25,3.9,.1],7.2/PS,20,20,{far:1.75})}};
 }
 S.planner=o=>venue(o,false); S.plannerFix=o=>venue(o,true);
 FIT.planner={s:PS,man:1};
@@ -360,7 +360,7 @@ function valley(o,green){
     for(let r=0;r<3;r++){ const z=1.66+r*.15, x0=-1.72+r*.1; o.as(x0,G,z,1,0,()=>{ o.box(x0,G,z,.62,.028,.085,mul(SOIL,.9)); for(let k=0;k<5;k++) o.clump(x0-.24+k*.12,G+.05,z,.038,r%2?M.leaf2:M.leaf); }); }
     o.dust(260,[5,3,3],CH,.012,.3);
   }
-  return {mood:green?1:-.35,...(green?{lamp:{p:[1.5,.75,.55],c:[2.2,1.2,.45],r:.9}}:{}),cams:{close:shot([-.4,.86,1.5],5.5,-4,11),teams:shot([.35,.75,1.0],8,16,20)}};
+  return {mood:green?1:-.35,...(green?{lamp:{p:[1.5,.75,.55],c:[2.2,1.2,.45],r:.9}}:{}),cams:{open:shot([.02,1.05,.8],6.0,4,10,{far:1.9}),close:shot([-1.0,1.0,1.4],5.7,-4,11,{far:1.75}),teams:shot([-.05,.85,1.0],8,16,18)}};
 }
 S.clarke=o=>valley(o,false); S.clarkeFix=o=>valley(o,true);
 }
@@ -453,7 +453,7 @@ function office(o,fix){
     for(const [x,z] of [[AX+.43,AZ+.02],...D.map(d=>[d[0]-.3,d[1]+.06])]) o.pool(x,t+.004,z,.17,AM,.4,20);
   }
   o.dust(300,[5,3,3],CH,.012,.3);
-  return {mood:fix?1:-.35,gather:[MX+.1,y+.85,MZ],lamp:{p:[AX+.36,y+DH+.32,AZ+.2],c:fix?[2.6,1.5,.62]:[.8,.52,.3],r:fix?1.2:.8},cams:{close:shot([.8,.5,1.2],5.5,16,17)}};
+  return {mood:fix?1:-.35,gather:[MX+.1,y+.85,MZ],lamp:{p:[AX+.36,y+DH+.32,AZ+.2],c:fix?[2.6,1.5,.62]:[.8,.52,.3],r:fix?1.2:.8},cams:{open:shot([-.32,.7,1.0],5.6,32,11,{far:1.95}),close:shot([-.1,.6,1.1],5.7,16,17,{far:1.95})}};
 }
 S.office=o=>office(o,false); S.officeFix=o=>office(o,true);
 }
@@ -532,7 +532,7 @@ function desk(o,back){
   else { who(...L0,C.navy,.185,{to2:true,b:.3,via:[L1[0],F,L1[1]]});
     for(let i=0;i<13;i++){ const a=o.r()*TAU, q=.2+o.r()*.55, x=1.95+Math.cos(a)*q, z=.6+Math.sin(a)*q*.8; o.as(x,F+.02,z,3,0,()=>petal(x,F+.02,z,.055,mul(PINK,.8),o.r()*6)); } }
   o.dust(300,[5,3,3],CH,.012,.3);
-  return {mood:back?1:-.35,gather:G,lamp:{p:[2.35,.85,1.15],c:back?[2.2,1.4,.7]:[3,2.4,1.7],r:back?1.1:1},cams:{quiet:shot([1.0,.55,1.0],8.0,16,15,{far:1.75})}};
+  return {mood:back?1:-.35,gather:G,lamp:{p:[2.35,.85,1.15],c:back?[2.2,1.4,.7]:[3,2.4,1.7],r:back?1.1:1},cams:{open:shot([.3,1.08,.7],6.3,24,10,{far:2}),quiet:shot([.6,.8,1.0],6.9,16,14,{far:1.8})}};
 }
 S.desk=o=>desk(o,false); S.deskFix=o=>desk(o,true);
 }
@@ -647,7 +647,7 @@ S.atlas=(o)=>{
   // the light that spills out of the door
   { const q=(x,z,k)=>[x,F+.11*(1-Math.min(1,(z-pz)/.3))+.04,z,...AM,k]; for(let i=0;i<16;i++){ const a=i/8-1,b=(i+1)/8-1,ka=.7*(1-a*a),kb=.7*(1-b*b); o.g.push(...q(px+a*dw,pz+.03,ka),...q(px+b*dw,pz+.03,kb),...q(px+b*.75,pz+1.05,0),...q(px+a*dw,pz+.03,ka),...q(px+b*.75,pz+1.05,0),...q(px+a*.75,pz+1.05,0)); } }
   o.dust(300,[5,3,3],CH,.012,.3);
-  return {mood:.8,lamp:{p:[px,F+.6,pz+.35],c:[2.6,1.45,.5],r:1.3},cams:{street:shot([-1.0,.72,1.5],6.0,14,17),door:shot([.6,1.0,-.9],5.6,16,14)}};
+  return {mood:.8,lamp:{p:[px,F+.6,pz+.35],c:[2.6,1.45,.5],r:1.3},cams:{open:shot([-.5,.8,.8],6.0,-11,11,{far:1.8}),street:shot([-1.0,.72,1.3],6.1,8,16,{far:1.85}),door:shot([.5,.8,-.9],5.8,16,14)}};
 };
 }
 {
@@ -749,7 +749,7 @@ function balloon(o,full){
   else { o.spin=[0,0,0,0]; FIVE.forEach(([x,z],i)=>{ who(200+i*5,x,F,z,gold,{via:boards(x,z,IN[i][0])}); const X=x-.145, Z=z+.05; o.as(X,F,Z,3,0,()=>pack(X,F,Z,.25*(i%3-1),PACK[i])); });
     for(const [x,y,z] of ST){ const s=Math.sign(x), t=Math.sign(z); o.as(x,y,z,1,0,()=>o.beam([x,y+.09,z],[s*.4,y0+.22,t*.22],.011,mul(M.cream,.8),0,5)); } }
   o.dust(300,[5,3,3],CH,.012,.3);
-  return {ride:y0,mood:full?1:-.35,gather:[0,LOW+.35,.3],lamp:{p:[0,y0+.66,.3],c:full?[2.8,1.45,.5]:[1.1,.55,.22],r:full?1.1:.8},cams:full?{peak:shot([0,2.6,0],8.4,18,12),crowd:shot([.05,1.22,.8],7.4,12,14)}:{peak:shot([0,1.32,0],8,18,13),crowd:shot([-.1,.8,.9],6,10,16)}};
+  return {ride:y0,mood:full?1:-.35,gather:[0,LOW+.35,.3],lamp:{p:[0,y0+.66,.3],c:full?[2.8,1.45,.5]:[1.1,.55,.22],r:full?1.1:.8},cams:{open:full?shot([0,1.85,.4],6.6,16,9,{far:1.85}):shot([0,1.05,.6],6.6,16,10,{far:1.85}),peak:full?shot([0,2.6,0],8.4,18,12):shot([0,1.32,0],8,18,13),crowd:full?shot([.05,1.3,.8],7.6,12,14):shot([-.1,.8,.9],6.4,10,16)}};
 }
 S.pricing=o=>balloon(o,false); S.pricingFix=o=>balloon(o,true);
 }
@@ -850,6 +850,190 @@ S.sign=o=>{ const R=o.room({wins:4,side:1}), y=F; o.chandelier(.1,2.0,-.35,.36);
   for(const [x,z,h] of [[-.04,.72,.2],[.1,.62,.27],[.2,.76,.16]]){ o.as(x,t,z,1,0,()=>{ o.disc(x,t,z,.035,.012,M.brass,0,14); o.beam([x,t,z],[x,t+h,z],.013,M.paper,0,8); }); o.as(x,t+h,z,7,.3,()=>o.beam([x,t+h+.005,z],[x,t+h+.05,z],.011,[1,.66,.25],4,6)); }
   o.dust(500,[5,2.4,3],CH,.012,.35);
   return {mood:.55,lamp:{p:[.08,t+.32,.72],c:[2.4,1.3,.55],r:1.1},cams:{}}; };
+}
+{
+// Who did what: a small workshop in three steps, left to right. The press drafts, a person decides at the signpost, a checker goes over it with a glass and a list. An illustration.
+S.team=o=>{
+  o.board(M.oak); const y=F, AMB=[1,.56,.10];
+  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], unit=a=>{ const l=Math.hypot(...a)||1; return a.map(v=>v/l); }, cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const ball=(c,r,col,n=12,e=0)=>{ const P=(i,j)=>{ const a=i/n*TAU, b=j/(n/2)*Math.PI; return [Math.cos(a)*Math.sin(b),Math.cos(b),Math.sin(a)*Math.sin(b)]; }; for(let j=0;j<n/2;j++) for(let i=0;i<n;i++) for(const [a,b] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){ const q=P(a,b); o.s.push(c[0]+q[0]*r[0],c[1]+q[1]*r[1],c[2]+q[2]*r[2],...unit([q[0]/r[0],q[1]/r[1],q[2]/r[2]]),...col,e,...o.spin); } };
+  // a round thing with axis n (default: towards the front), d thick
+  const puck=(c,R,d,col,n=[0,0,1],N=28,e=0)=>{ const u=unit(cross(Math.abs(n[1])>.9?[1,0,0]:[0,1,0],n)), v=cross(n,u), t=add(c,n,d), P=i=>{ const a=i/N*TAU; return add(add(t,u,Math.cos(a)*R),v,Math.sin(a)*R); }; o.beam(c,t,R,col,e,N); for(let i=0;i<N;i++) o.tri(t,P(i),P(i+1),n,col,e); };
+  const lathe=(x,yy,z,pr,col,n=18)=>{ for(let k=0;k<pr.length-1;k++){ const [r0,h0]=pr[k],[r1,h1]=pr[k+1], s=unit([h1-h0,r0-r1,0]); for(let i=0;i<n;i++) for(const [a,t] of [[i,0],[i,1],[i+1,1],[i,0],[i+1,1],[i+1,0]]){ const g=a/n*TAU, r=t?r1:r0; o.s.push(x+Math.cos(g)*r,yy+(t?h1:h0),z+Math.sin(g)*r,Math.cos(g)*s[0],s[1],Math.sin(g)*s[0],...col,0,...o.spin); } } };
+  // a flat solid of any outline (points a,b along u and v), d thick towards n, lit edges
+  const plate=(c,u,v,pts,d,col,e=0)=>{ const n=unit(cross(u,v)), P=(q,k)=>add(add(add(c,u,q[0]),v,q[1]),n,k), m=pts.length, g=pts.reduce((a,q)=>[a[0]+q[0]/m,a[1]+q[1]/m],[0,0]); for(let i=0;i<m;i++){ const a=pts[i],b=pts[(i+1)%m]; o.tri(P(g,d),P(a,d),P(b,d),n,col,e); o.tri(P(g,0),P(b,0),P(a,0),n.map(q=>-q),mul(col,.8),e); o.quad(P(a,0),P(b,0),P(b,d),P(a,d),mul(col,.86),e); } };
+  const X_=[1,0,0], Y_=[0,1,0], rect=(w,h)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
+  // a solid tick, s wide
+  const tick=(c,u,v,s,col,d=.02)=>{ const n=unit(cross(u,v)), P=(a,b)=>add(add(c,u,a*s),v,b*s), bar=(a,b,k)=>{ const A=P(...a),B=P(...b),D=add(B,A,-1),l=Math.hypot(...D),U=unit(D),V=cross(n,U); plate(A.map((q,i)=>(q+B[i])/2),U,V,rect(l+k*.9,k),d,col); }; bar([-.42,.02],[-.12,-.3],s*.26); bar([-.12,-.3],[.44,.36],s*.26); };
+  const sheet=(c,u,v,w=.24,h=.31,mark=false,col=M.paper)=>{ const n=unit(cross(u,v)), P=(a,b,d=0)=>add(add(add(c,u,a*w),v,b*h),n,d), T=.007; plate(c,u,v,rect(w,h),T,col);
+    for(let k=0;k<(mark?2:4);k++){ const q=.32-k*.18, e=[.12,.34,.28,.34][k]; o.quad(P(-.34,q-.035,T+.002),P(e,q-.035,T+.002),P(e,q+.035,T+.002),P(-.34,q+.035,T+.002),mul(M.slate,k?1.5:.7)); }
+    if(mark){ const m=add(add(c,u,.12*w),v,-.2*h); puck(add(m,n,T),w*.29,.004,mul(M.brass,1.15),n,14); } };
+  const pile=(x,yy,z,n,w=.24,d=.31,seed=1)=>{ for(let k=0;k<n;k++){ const f=Math.abs(Math.sin(k*12.99+seed*7)*43.7)%1; o.box(x+(f-.5)*.02,yy+k*.016,z+(f*7%1-.5)*.02,w,.014,d,mul(M.paper,.66+.34*f),0,(f-.5)*.12); } };
+  // a smooth ring
+  const ring=(c,u,v,n,R,r,col,N=44,K=10)=>{ const Q=(i,j)=>{ const a=i/N*TAU,b=j/K*TAU, d=u.map((q,k)=>q*Math.cos(a)+v[k]*Math.sin(a)), m=d.map((q,k)=>q*Math.cos(b)+n[k]*Math.sin(b)); return [add(add(c,d,R),m,r),m]; }; for(let i=0;i<N;i++) for(let j=0;j<K;j++) for(const [a,b] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){ const [p,m]=Q(a,b); o.s.push(...p,...m,...col,0,...o.spin); } };
+  // draw f, then make it k times as big about (x,yy,z)
+  const big=(x,yy,z,k,f)=>{ const a=o.s.length, c=[x,yy,z]; f(); for(let i=a;i<o.s.length;i+=14){ for(let q=0;q<3;q++) o.s[i+q]=c[q]+(o.s[i+q]-c[q])*k; if(o.s[i+13]) for(let q=0;q<2;q++) o.s[i+10+q]=c[q]+(o.s[i+10+q]-c[q])*k; } };
+  const man=(x,yy,z,col,f,q={})=>{ const r=o.r; let k=0; o.r=()=>[.5,f][k++]??r(); o.person(x,yy,z,col,{h:.46,n:0,b:1.5,v:0,...q}); o.r=r; };
+
+  // ---- the back of the workshop: a timber front in three bays, the middle one with a gable
+  const Z=-1.5, L=-2.5, R=2.5, A=-1.16, B=.56, C=(A+B)/2, H=2.2, HC=2.45, RG=3.42, TB=mul(M.oak,1.15), zf=Z+.05;
+  o.as(0,0,0,0,0,()=>{
+    o.box((L+A)/2,y,Z,A-L,H,.1,M.wall); o.box((B+R)/2,y,Z,R-B,H,.1,M.wall); o.box(C,y,Z,B-A,HC,.1,M.wall); plate([C,y+HC,Z-.05],X_,Y_,[[-(B-A)/2,0],[(B-A)/2,0],[0,RG-HC]],.1,M.wall);
+    o.box(0,y,zf+.015,R-L,.6,.04,M.dado); o.box(0,y+.6,zf+.02,R-L,.035,.06,M.cream); o.box(0,y,zf+.03,R-L,.06,.05,M.walnut); for(let i=0;i<13;i++) o.box(L+(i+.5)*(R-L)/13,y+.12,zf+.035,.28,.38,.02,mul(M.dado,1.35));
+    for(const [a,b] of [[L,A],[B,R]]) o.box((a+b)/2,y+H,Z+.02,b-a+.06,.055,.2,M.cream);
+    for(const [x,h] of [[L+.05,H],[A,HC],[B,HC],[R-.05,H]]) o.box(x,y,zf+.04,.12,h,.12,TB);
+    for(const [a,b] of [[L,A],[B,R]]) o.box((a+b)/2,y+H-.12,zf+.035,b-a,.12,.1,TB); o.box(C,y+HC-.1,zf+.045,B-A+.1,.13,.13,TB);
+    // the roof over the middle bay: two slopes of slate and cream boards
+    const hw=1.06, ry=RG-.02, ey=HC-.1, sl=Math.hypot(hw,ry-ey); for(const s of [-1,1]){ const U=unit([s*hw,ey-ry,0]), V=[0,0,1], N=[-U[1]*s,U[0]*s,0].map((v,i)=>i===1?Math.abs(v):v), K=6; for(let k=0;k<K;k++) for(let j=0;j<4;j++){ const c=add([C,y+ry,Z+.2],U,(k+.5)*sl/K), w=.6/4; const q=[c[0],c[1],Z+.13+(j-1.5)*w], T=(a,b,d)=>add(add([q[0],q[1],q[2]+b],U,a),N,d), col=mul(k%2?M.cream:M.slate,(k%2?.8:1.5)+.2*o.r()), a=sl/K*.56,b=w*.48; const e0=.05+(.03),e1=.05; o.quad(T(-a,-b,e1),T(a,-b,e0),T(a,b,e0),T(-a,b,e1),col); o.quad(T(a,-b,0),T(a,b,0),T(a,b,e0),T(a,-b,e0),mul(col,.7)); o.quad(T(-a,b,0),T(a,b,0),T(a,b,e0),T(-a,b,e1),mul(col,.8)); }
+      o.beam([C,y+ry-.02,Z+.4],[C+s*hw,y+ey-.02,Z+.4],.045,TB,0,4); o.beam([C+s*(B-A)/2,y+HC-.5,zf+.05],[C+s*(B-A)/2,y+HC-.06,Z+.4],.03,TB,0,4); }
+    o.beam([C,y+ry+.05,Z-.22],[C,y+ry+.05,Z+.45],.045,M.cream,0,8);
+    puck([C,y+2.76,zf],.17,.035,M.cream); puck([C,y+2.76,zf+.03],.125,.012,[1,.62,.22],[0,0,1],24,.8); o.box(C,y+2.63,zf+.045,.018,.26,.01,M.cream); o.box(C,y+2.751,zf+.045,.26,.018,.01,M.cream);
+  });
+  o.window('back',C,y+.85,zf,.78,1.4,'dusk'); o.window('back',-1.5,y+.85,zf,.4,1.1,'dusk'); o.window('back',2.08,y+.85,zf,.46,1.1,'dusk');
+  // shelves with binders
+  const shelf=(x,w,n,y0=0)=>o.as(x,y,Z+.16,0,0,()=>{ const z=zf+.15, h=n*.36+.06; for(const s of [-1,1]) o.box(x+s*w/2,y+y0,z,.04,h,.24,M.oak); o.box(x,y+y0,z-.11,w,h,.02,M.walnut); o.box(x,y+y0+h,z,w+.1,.04,.28,mul(M.oak,1.5)); for(let k=0;k<n;k++){ const Y=y+y0+.05+k*.36; o.box(x,Y-.03,z,w,.03,.23,mul(M.oak,1.4)); let q=x-w/2+.03; while(q<x+w/2-.09){ const b=.065+o.r()*.025, t=.22+o.r()*.06, c=[M.slate,M.cream,M.leaf,M.oak,M.navy][Math.floor(o.r()*5)]; if(o.r()>.1){ o.box(q+b/2,Y,z+.01,b*.92,t,.18,mul(c,1.3)); o.box(q+b/2,Y+t*.5,z+.102,b*.6,t*.3,.004,M.paper); } q+=b; } } });
+  shelf(-2.08,.62,4); shelf(1.2,.86,4);
+
+  const S0=o.s.length, O0=o.o.length, F0=o.f.length, G0=o.g.length;
+  // ---- three round plinths
+  const P1=[-1.86,.3], P2=[.1,.86], P3=[2.02,.22], Y1=y+.08, Y2=y+.2, Y3=y+.08;
+  const plinth=([x,z],R,h,top)=>o.as(x,y,z,0,0,()=>{ o.disc(x,y,z,R,h-.03,M.walnut,0,64); o.disc(x,y+h-.03,z,R+.012,.018,M.brass,0,64); o.disc(x,y+h-.012,z,R-.03,.012,top,0,64); o.disc(x,y+h,z,R-.13,.003,mul(M.brass,.8),0,64); o.disc(x,y+h+.001,z,R-.155,.004,top,0,64); });
+  plinth(P1,.95,.08,mul(M.navy,1.7)); plinth(P3,.95,.08,mul(M.navy,1.7)); o.as(P2[0],y,P2[1],0,0,()=>{ o.disc(P2[0],y,P2[1],1.13,.09,mul(M.oak,1.5),0,64); }); plinth(P2,1,.2,M.ivory);
+
+  // ---- 1: the press from the Virtual Office, the same machine, larger
+  const MX=-1.98, MZ=.16, K1=1.5, H1=.62;
+  o.as(MX,Y1,MZ,1,0,()=>big(MX,Y1,MZ,K1,()=>{ const y=Y1, H=H1, B=mul(M.cream,1.05); o.box(MX,y,MZ,.74,.07,.52,M.walnut); o.box(MX,y+.07,MZ,.66,H-.07,.44,B); for(const Y of [.07,H-.03]) o.box(MX,y+Y,MZ,.69,.03,.47,M.brass); for(const s of [-1,1]) for(const q of [-1,1]) o.beam([MX+s*.33,y+.07,MZ+q*.22],[MX+s*.33,y+H,MZ+q*.22],.022,M.brass,0,8);
+    const n=12; for(let i=0;i<n;i++){ const a=i/n*Math.PI,b=(i+1)/n*Math.PI, P=(t,x)=>[MX+x,y+H+Math.sin(t)*.17,MZ+Math.cos(t)*.21]; for(const [t,x] of [[a,-.29],[a,.29],[b,.29],[a,-.29],[b,.29],[b,-.29]]) o.s.push(...P(t,x),0,Math.sin(t),Math.cos(t),...B,0,...o.spin); for(const s of [-1,1]) o.tri([MX+s*.29,y+H,MZ],P(a,s*.29),P(b,s*.29),[s,0,0],mul(B,.9)); for(const x of [-.29,0,.29]) o.beam(P(a,x),P(b,x),.012,M.brass,0,5); }
+    o.box(MX-.13,y+.24,MZ+.22,.29,.26,.02,M.brass); o.box(MX-.13,y+.262,MZ+.226,.246,.216,.02,[1,.66,.28],.75); sheet([MX-.13,y+.37,MZ+.247],X_,Y_,.13,.165); o.box(MX-.13,y+.12,MZ+.22,.29,.075,.018,mul(M.oak,1.5)); o.box(MX-.13,y+.15,MZ+.235,.07,.014,.014,M.brass);
+    lathe(MX-.12,y+H+.16,MZ,[[.05,0],[.06,.05],[.13,.14],[.14,.14],[.14,.155],[.12,.155],[.05,.06]],M.brass,20);
+    o.box(MX+.34,y+.47,MZ,.06,.13,.3,M.brass); o.box(MX+.366,y+.5,MZ,.012,.07,.24,M.ink); }));
+  o.as(MX+.25,Y1+.54,MZ+.36,1,0,()=>big(MX,Y1,MZ,K1,()=>{ const wx=MX+.17, wy=Y1+.36, R=.115, z=MZ+.265; o.spin=[wx,wy,0,-1.3]; for(let i=0;i<24;i++){ const a=i/24*TAU,b=(i+1)/24*TAU; o.beam([wx+Math.cos(a)*R,wy+Math.sin(a)*R,z],[wx+Math.cos(b)*R,wy+Math.sin(b)*R,z],.016,M.brass,0,6); } for(let i=0;i<5;i++){ const a=i/5*TAU; o.beam([wx,wy,z],[wx+Math.cos(a)*R,wy+Math.sin(a)*R,z],.009,M.brass,0,5); } puck([wx,wy,MZ+.22],.028,.07,M.walnut,[0,0,1],12); o.spin=[0,0,0,0]; }));
+
+  // ---- the way of the paper: two brass tracks and one chain of sheets, each moving into the next one's place
+  const DH=.27, DX=.1, DZ=1.06, T=Y2+DH, E1=[DX-.36,T+.006,DZ+.02], S1=[DX+.44,T+.006,DZ+.02], TX=1.68, TZ=.72, TT=Y3+.3, E2=[TX-.02,TT+.006,TZ], flat=[X_,[0,0,-1]];
+  const track=(A,E,N,arch,legs)=>{ const at=s=>[A[0]+(E[0]-A[0])*s,A[1]+(E[1]-A[1])*(s*s*(3-2*s)*.35+s*.65)+Math.sin(Math.min(1,s*1.02)*Math.PI)*arch*(1-.35*s),A[2]+(E[2]-A[2])*s], fr=s=>{ const u=unit(add(at(Math.min(1,s+.02)),at(Math.max(0,s-.02)),-1)), k=.8*Math.sin(Math.PI*Math.min(1,Math.max(0,s*.9+.1))); let v=[0,Math.sin(k),-Math.cos(k)]; const d=v[0]*u[0]+v[1]*u[1]+v[2]*u[2]; v=unit(add(v,u,-d)); return [u,v]; };
+    const rail=(s,q)=>{ const [u,v]=fr(s); return add(add(at(s),v,q*.115),cross(u,v),-.016); }, e=.94;
+    o.as(...at(.5),1,0,()=>{ for(const q of [-1,1]) for(let i=0;i<26;i++) o.beam(rail(i/26*e,q),rail((i+1)/26*e,q),.015,M.brass,0,6); for(let i=1;i<12;i++) o.beam(rail(i/12*e,-1),rail(i/12*e,1),.009,M.brass,0,5); for(const [s,g] of legs){ const p=rail(s,-1),q=rail(s,1), m=[(p[0]+q[0])/2,(p[1]+q[1])/2-.06,(p[2]+q[2])/2]; o.beam([m[0],g,m[2]],m,.018,M.brass,0,8); o.disc(m[0],g,m[2],.085,.025,M.brass,0,18); for(const e of [p,q]) o.beam(m,e,.012,M.brass,0,5); } });
+    return i=>()=>sheet(at(i/N),...fr(i/N),.22,.3); };
+  const N1=6, N2=5, D1=track([MX+.55,Y1+.8,MZ],E1,N1,.5,[[.42,y]]), D2=track([S1[0]+.12,S1[1],S1[2]],E2,N2,.42,[[.62,y]]);
+  const on=(c,m,k=.24)=>()=>sheet(c,...flat,k,.31,m);
+  for(let i=0;i<N1;i++) o.morph(MX+.6+i*.2,Y1+1,MZ+i*.12,10,D1(i),i===N1-1?on(E1):D1(i+1));
+  o.morph(...E1,10,on(E1),on(S1,true)); for(let i=0;i<N2;i++) o.morph(S1[0]+i*.24,S1[1]+.2,S1[2],10,i?D2(i):on(S1,true),i===N2-1?on(E2):D2(i+1));
+
+  // ---- 2: the person who decides, at an oak desk, under a signpost with two arms
+  o.as(DX,Y2,DZ,1,0,()=>{ const w=1.28,d=.44,y=Y2, q=mul(M.oak,1.1); o.box(DX,y+DH-.04,DZ,w,.04,d,mul(M.oak,1.8)); o.box(DX,y+DH-.055,DZ,w-.05,.015,d-.05,M.walnut); for(const s of [-1,1]){ const X=DX+s*(w/2-.18); o.box(X,y,DZ,.28,DH-.055,d-.08,q); for(let k=0;k<2;k++){ o.box(X,y+.025+k*.095,DZ+d/2-.04,.24,.08,.014,mul(M.oak,1.7)); o.box(X,y+.058+k*.095,DZ+d/2-.03,.07,.016,.016,M.brass); } } o.box(DX,y+.04,DZ+.04,w-.5,DH-.1,.02,mul(M.oak,.8)); });
+  o.as(DX,Y2,.68,0,0,()=>{ o.box(DX-.1,Y2,.68,.62,.17,.3,M.walnut); o.box(DX-.1,Y2+.17,.68,.66,.016,.33,mul(M.oak,1.6)); });
+  man(DX-.2,Y2+.186,.74,AMB,.13);
+  // the signpost: the brass arm points on to the check, the slate arm back
+  const SX=.14, SZ=.28; o.as(SX,Y2,SZ,1,0,()=>{ const G=[Math.cos(.31),0,-Math.sin(.31)], n=cross(G,Y_), at=(a,b,d=0)=>add([SX+G[0]*a,Y2+b,SZ+G[2]*a],n,d); lathe(SX,Y2,SZ,[[.17,0],[.17,.05],[.1,.09],[.055,.13]],M.walnut,20); o.beam([SX,Y2,SZ],[SX,Y2+2.12,SZ],.045,mul(M.oak,1.3),0,10); ball([SX,Y2+2.17,SZ],[.085,.085,.085],mul(M.brass,1.1),14);
+    const arm=(b,s,l,h,c,c2)=>{ const O=[[-.2*s,-h/2],[l*s,-h/2],[(l+h*.72)*s,0],[l*s,h/2],[-.2*s,h/2]], f=k=>{ const m=[(l*.5)*s,0], q=O.map(p=>[m[0]+(p[0]-m[0])*(k===1?1:.9),p[1]*(k===1?1:.76)]); return s>0?q:q.reverse(); }; plate(at(0,b,.05),G,Y_,f(1),.05,c); plate(at(0,b,.1),G,Y_,f(0),.012,c2); };
+    arm(1.78,1,.72,.4,mul(M.brass,1.4),mul(M.brass,.8)); tick(at(.32,1.78,.112),G,Y_,.31,mul(M.paper,1.25),.025);
+    arm(1.32,-1,.62,.32,M.cream,mul(M.slate,1.3)); plate(at(-.28,1.32,.112),G,Y_,rect(.34,.06),.015,M.cream); });
+  // the set-aside box
+  const QX=DX-.52, QZ=1.52; o.as(QX,Y2,QZ,1,0,()=>{ const w=.34,d=.26,h=.17,c=mul(M.slate,1.2); o.box(QX,Y2,QZ,w,.02,d,c); for(const s of [-1,1]){ o.box(QX+s*w/2,Y2,QZ,.02,h,d+.02,c); o.box(QX,Y2,QZ+s*d/2,w,h,.02,c); } for(let i=0;i<4;i++) sheet([QX-.08+i*.05,Y2+.17+(i%2)*.02,QZ-.07+i*.03],unit([1,.1*(i-1),.1]),unit([0,1,-.2]),.24,.26,false,mul(M.paper,.75)); });
+  o.morph(...E1,10,on(add(E1,[0,.006,0]),false),()=>sheet([QX,Y2+.2,QZ-.02],X_,unit([0,1,-.25]),.24,.28,false,mul(M.paper,.8)));
+  // the stamp press: a brass arm holds it; it comes down on the sheet that may go on
+  { const [x,,z]=S1, bz=z-.19, br=mul(M.brass,1.15); o.as(x,T,bz,1,0,()=>{ o.box(x,T,bz+.02,.2,.035,.12,M.walnut); o.beam([x,T+.03,bz],[x,T+.5,bz],.034,br,0,12); let p=[x,T+.5,bz]; for(let i=1;i<=8;i++){ const a=i/8*Math.PI/2, q=[x,T+.5+Math.sin(a)*.09,bz+(1-Math.cos(a))*.09]; o.beam(p,q,.034,br,0,12); p=q; } o.beam(p,[x,T+.59,z+.03],.034,br,0,12); ball([x,T+.59,z+.04],[.04,.04,.04],br,10); puck([x-.035,T+.59,z],.062,.07,mul(M.brass,.9),[1,0,0],18); });
+    o.as(...S1,10,0,()=>{ o.spin=[0,.14,0,0]; const Y=T+.016; o.disc(x,Y,z,.095,.045,br,0,22); lathe(x,Y+.045,z,[[.07,0],[.05,.05],[.028,.08],[.028,.36]],mul(M.walnut,2.2),16); o.spin=[0,0,0,0]; }); }
+  // ---- 3: the check: a glass on a stand over the sheet, and a list with ticks
+  o.as(TX,Y3,TZ,1,0,()=>{ o.disc(TX,Y3+.26,TZ,.3,.04,mul(M.oak,1.7),0,32); o.beam([TX,Y3,TZ],[TX,Y3+.27,TZ],.045,M.walnut,0,10); o.disc(TX,Y3,TZ,.17,.03,M.walnut,0,24); });
+  const LX=1.54, LZ=.26, LR=.42, LC=[LX,Y3+1.12,LZ], nv=unit([.32,.16,.94]), lu=unit(cross(Y_,nv)), lv=cross(nv,lu);
+  o.as(LX,Y3,LZ,1,0,()=>{ const P=(a,r,d=0)=>add(add(add(LC,lu,Math.cos(a)*r),lv,Math.sin(a)*r),nv,d); lathe(LX,Y3,LZ,[[.22,0],[.22,.04],[.12,.08],[.05,.13]],mul(M.brass,.8),24); const neck=P(-Math.PI/2,LR); o.beam([LX,Y3+.06,LZ],add(neck,lv,-.1),.034,mul(M.walnut,1.8),0,10); o.beam(add(neck,lv,-.16),neck,.05,M.brass,0,12);
+    ring(LC,lu,lv,nv,LR,.052,mul(M.brass,1.15));
+    // what the glass shows: the same sheet, large
+    puck(add(LC,nv,-.02),LR,.02,mul(M.slate,1.7),nv,48,.12); const c=add(LC,nv,.004); plate(c,lu,lv,Array.from({length:24},(_,i)=>{ const a=i/24*TAU, x=Math.cos(a)*(LR-.05), z=Math.sin(a)*(LR-.05); return [Math.max(-.25,Math.min(.25,x)),z]; }),.012,M.paper);
+    for(const [b,w] of [[.2,.3],[.1,.38],[0,.34]]) plate(add(add(c,lv,b),nv,.012),lu,lv,rect(w,.036),.004,mul(M.slate,1.2)); tick(add(add(add(c,lv,-.17),lu,.05),nv,.012),lu,lv,.2,mul(M.leaf,2)); });
+  const BX=2.42, BZ=-.36; o.as(BX,Y3,BZ,1,0,()=>{ const u=[Math.cos(.2),0,-Math.sin(.2)], v=unit([0,1,-.1]), n=cross(u,v), c=[BX,Y3+1.2,BZ], at=(a,b,d=0)=>add(add(add(c,u,a),v,b),n,d), w=.78,h=1.36; for(const s of [-1,1]) o.beam(at(s*.3,.2,-.03),[BX+s*.36,Y3,BZ+.08],.03,mul(M.oak,1.3),0,6); o.beam(at(0,.5,-.03),[BX,Y3,BZ-.4],.03,M.oak,0,6);
+    plate(at(0,0),u,v,rect(w,h),.05,mul(M.oak,1.6)); plate(at(0,-.02,.05),u,v,rect(w-.09,h-.12),.012,M.cream); plate(at(0,h/2-.02,.05),u,v,rect(.3,.1),.04,M.brass);
+    for(let k=0;k<4;k++){ const b=.42-k*.29; plate(at(-.2,b,.062),u,v,rect(.22,.22),.01,mul(M.paper,1.1)); tick(at(-.19,b,.072),u,v,.24,mul(M.leaf,2),.022); plate(at(.13,b+.035,.062),u,v,rect(.3,.045),.01,mul(M.slate,1.3)); plate(at(.09,b-.045,.062),u,v,rect(.22,.035),.01,mul(M.slate,2)); } });
+  man(2.18,Y3,.62,[.80,.72,.58],.62);
+  // a small test model on a stool
+  o.as(2.56,Y3,.42,1,0,()=>{ const x=2.56,z=.42; o.disc(x,Y3+.2,z,.17,.03,mul(M.oak,1.7),0,20); for(let i=0;i<3;i++){ const a=i/3*TAU+.4; o.beam([x+Math.cos(a)*.06,Y3+.2,z+Math.sin(a)*.06],[x+Math.cos(a)*.14,Y3,z+Math.sin(a)*.14],.015,M.oak,0,5); } o.box(x,Y3+.23,z,.19,.12,.15,M.cream); plate([x,Y3+.35,z-.09],X_,Y_,[[-.12,0],[.12,0],[0,.11]],.18,M.brick); o.box(x,Y3+.23,z+.076,.045,.08,.006,[1,.62,.22],.8); });
+
+  // ---- helpers, lamps, plants, the cat
+  man(-2.62,Y1,.72,[.34,.48,.62],.62,{b:.5}); o.as(-2.6,Y1+.3,.8,1,0,()=>sheet([-2.6,Y1+.27,.8],X_,unit([0,1,-.2]),.15,.18));
+  // everything on the plinths stands a little further to the front
+  const DZF=.27; for(let i=S0;i<o.s.length;i+=14) o.s[i+2]+=DZF; for(let i=O0;i<o.o.length;i++) o.o[i][4]+=DZF; for(let i=F0;i<o.f.length;i+=20){ o.f[i+2]+=DZF; o.f[i+6]+=DZF; }
+  const carry=(x,z,col,f)=>{ man(x,y,z,col,f,{b:.5+1}); o.as(x,y+.2,z+.1,1,0,()=>pile(x,y+.19,z+.1,7,.17,.18)); };
+  carry(1.0,-.5,[.36,.48,.28],.35); carry(-1.12,1.95,[.34,.48,.62],.02);
+  o.post(-2.95,y,-.02,.95); o.post(2.88,y,-.62,.95);
+  const pot=(x,z,R,h)=>o.as(x,y,z,1,0,()=>lathe(x,y,z,[[R*.7,0],[R,h*.85],[R*1.12,h*.85],[R*1.12,h],[R*.9,h],[0,h*.9]],M.cream)); pot(-1.08,-1.0,.12,.2); o.tree(-1.08,y+.15,-1.0,1.05,M.leaf); pot(1.72,2.0,.12,.18); o.clump(1.72,y+.31,2.0,.19,M.leaf2);
+  // two archive boxes, and a brass trolley with the finished papers
+  o.as(-1.62,y,1.72,1,0,()=>{ for(const [x,Y,z,g] of [[-1.62,0,1.72,.25],[-1.6,.2,1.72,-.1]]){ o.box(x,y+Y,z,.36,.15,.27,mul(M.oak,1.3),0,g); o.box(x,y+Y+.145,z,.385,.05,.295,mul(M.cream,1),0,g); } });
+  o.as(.98,y,2.25,1,0,()=>{ const x=.98,z=2.25; for(const Y of [.07,.24]) { o.box(x,y+Y,z,.52,.022,.3,mul(M.oak,1.7)); } for(const a of [-1,1]) for(const b of [-1,1]){ o.beam([x+a*.24,y+.05,z+b*.13],[x+a*.24,y+(a>0?.36:.26),z+b*.13],.012,M.brass,0,6); puck([x+a*.24,y+.035,z+b*.13-.01],.035,.02,M.ink,[0,0,1],12); } o.beam([x+.24,y+.36,z-.13],[x+.24,y+.36,z+.13],.014,M.brass,0,6); pile(x-.1,y+.262,z,8,.2,.24,3); pile(x+.12,y+.092,z,6,.2,.24,5); pile(x-.12,y+.092,z,4,.2,.24,6); });
+  man(1.42,y,2.2,[.80,.72,.58],.13);
+  const cx=-.02, cz=1.8, ky=Y2, G=mul(M.ink,1.7); o.as(cx,ky,cz,8,.35,()=>{ ball([cx,ky+.062,cz],[.145,.075,.115],G,14); ball([cx-.095,ky+.06,cz+.085],[.058,.05,.052],G,12); for(const s of [-1,1]) o.quad3([cx-.095+s*.045-.02,ky+.092,cz+.085],[cx-.095+s*.045+.02,ky+.092,cz+.09],[cx-.095+s*.05,ky+.145,cz+.085],G); ball([cx-.095,ky+.045,cz+.13],[.024,.018,.016],M.cream,8); let p=null; for(let i=0;i<=9;i++){ const a=.1+i/9*2.1, q=[cx+Math.cos(a)*.155,ky+.028,cz+Math.sin(a)*.135]; if(p) o.beam(p,q,.022-.0008*i,i>7?M.cream:G,0,7); p=q; } });
+  o.pool(DX,T+.004,DZ+DZF,.4,AM,.3,24); o.dust(300,[5,3,3],CH,.012,.3);
+  return {mood:.8,gather:[MX,Y1+1,MZ],lamp:{p:[DX+.1,Y2+.95,1.7],c:[2.6,1.5,.62],r:1.3},cams:{}};
+};
+}
+{
+// The screening room. The page lays the real demo exactly over this rectangle (see screen, W, H): never put anything in front of it.
+const SC=[0,1.72,-.9], SW=3.6, SH=2.25, ST=8/57.2958, SN=[0,Math.sin(ST),Math.cos(ST)], SU=[0,Math.cos(ST),-Math.sin(ST)];
+const onS=(u,v,d=0)=>[SC[0]+u+SN[0]*d,SC[1]+SU[1]*v+SN[1]*d,SC[2]+SU[2]*v+SN[2]*d];
+S.screen=o=>{ const y=F, cos=Math.cos, sin=Math.sin, PI=Math.PI, VEL=[.21,.017,.014], GOLD=mul(M.brass,1.1), Z0=-1.34, G=y+.2;
+  o.board(M.oak); o.as(0,0,0,0,0,()=>o.quad(onS(-SW/2,-SH/2),onS(SW/2,-SH/2),onS(SW/2,SH/2),onS(-SW/2,SH/2),[.028,.036,.072],.7));
+  // ---- helpers: a smooth surface from f(u,v), u and v 0 to 1; a body of revolution; a little frame of reference turned by ry
+  const sheet=(f,n,m,col)=>{ const N=(u,v)=>{ const e=.004, a=f(u-e,v), b=f(u+e,v), c=f(u,v-e), d=f(u,v+e), p=b.map((x,i)=>x-a[i]), q=d.map((x,i)=>x-c[i]), k=[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]], l=Math.hypot(...k)||1; return k.map(x=>x/l); }, g=[];
+    for(let j=0;j<=m;j++) for(let i=0;i<=n;i++) g.push([f(i/n,j/m),N(i/n,j/m)]); const C=typeof col==='function'?col:()=>col; for(let j=0;j<m;j++) for(let i=0;i<n;i++) for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ const [p,q]=g[(j+b)*(n+1)+i+a]; o.s.push(...p,...q,...C((i+a)/n,(j+b)/m),0,...o.spin); } };
+  const frame=(x,Y,z,ry)=>{ const c=cos(ry), s=sin(ry), P=(u,v,w)=>[x+u*c+w*s,Y+v,z-u*s+w*c]; return {P,box:(u,v,w,a,b,d,col,e=0)=>{ const p=P(u,v,w); o.box(...p,a,b,d,col,e,ry); },bar:(a,b,r,col,e=0,n=6)=>o.beam(P(...a),P(...b),r,col,e,n),
+    wheel:(u,v,w,R,r,col,k=8)=>{ const q=a=>P(u,v+sin(a)*R,w+cos(a)*R); for(let i=0;i<20;i++) o.beam(q(i/20*TAU),q((i+1)/20*TAU),r,col,0,5); for(let i=0;i<k;i++) o.beam(P(u,v,w),q(i/k*TAU),r*.55,col,0,4); } }; };
+  // a drum lying along local x
+  const drum=(Q,u,v,w,R,t,col,n=22)=>{ const A=Q.P(1,0,0).map((x,i)=>x-Q.P(0,0,0)[i]); for(let i=0;i<n;i++){ const a=i/n*TAU,b=(i+1)/n*TAU, p=(s,g)=>Q.P(u+s*t/2,v+sin(g)*R,w+cos(g)*R), q=g=>{ const c=Q.P(0,0,0); return Q.P(0,sin(g),cos(g)).map((x,k)=>x-c[k]); }; for(const s of [-1,1]) o.tri(Q.P(u+s*t/2,v,w),p(s,a),p(s,b),A.map(x=>x*s),col); for(const [s,g] of [[-1,a],[1,a],[1,b],[-1,a],[1,b],[-1,b]]) o.s.push(...p(s,g),...q(g),...col,0,...o.spin); } };
+  const bead=(x,h,z,r,col,e=0)=>{ const V=[[1,0,0],[0,0,1],[-1,0,0],[0,0,-1]], P=n=>o.s.push(x+n[0]*r,h+n[1]*r,z+n[2]*r,...n,...col,e,...o.spin); for(let i=0;i<4;i++) for(const u of [[0,1.1,0],[0,-1.1,0]]){ P(V[i]); P(V[(i+1)%4]); P(u); } };
+  // ---- the back wall: navy panels, a walnut skirting, a cream cornice with a low arched crest
+  o.as(0,0,0,0,0,()=>{ const W=2.62, T=3.24; o.box(0,y,Z0-.05,W*2,T-y,.1,M.dado); for(const [h0,h1] of [[.42,1.0],[1.1,3.0]]) for(const s of [-1,1]) o.box(s*2.3,h0,Z0+.005,.5,h1-h0,.02,mul(M.dado,1.4)); for(const s of [-1,1]) o.box(s*(W+.0),y,Z0-.03,.07,T-y,.17,M.cream);
+    o.box(0,T,Z0+.06,W*2+.12,.05,.36,M.cream); o.box(0,T+.05,Z0+.08,W*2+.18,.022,.42,GOLD); o.box(0,T+.072,Z0+.06,W*2+.1,.04,.34,M.cream);
+    const n=20, w=.62, h=.2, b=T+.112, z=Z0+.2, a=(k,q=0)=>{ const t=(k/n)*PI; return [-cos(t)*(w+q),b+sin(t)*(h+q)]; }; for(let i=0;i<n;i++){ const A=a(i),B=a(i+1); o.tri([0,b,z],[...A,z],[...B,z],[0,0,1],M.cream); o.tri([0,b,z-.12],[...A,z-.12],[...B,z-.12],[0,0,-1],M.cream); o.quad([...A,z],[...B,z],[...B,z-.12],[...A,z-.12],M.cream); o.beam([...A,z],[...B,z],.016,GOLD,0,6); }
+    for(let i=0;i<7;i++){ const t=(i+.5)/7*PI; o.beam([-cos(t)*.09,b+.012+sin(t)*.05,z+.006],[-cos(t)*w*.78,b+.012+sin(t)*h*.76,z+.006],.012,GOLD,0,5); } o.disc(0,b,z,.05,.05,GOLD,0,14); });
+  // ---- low panelled wings that hold the room together
+  for(const s of [-1,1]) o.as(s*2.9,y,-.5,0,0,()=>{ const R=2.95, a0=2.05, a1=1.47, n=10, h=.52, P=(a,r,v)=>[s*sin(a)*r,y+v,cos(a)*r]; for(let i=0;i<n;i++){ const a=a0+(a1-a0)*i/n, b=a0+(a1-a0)*(i+1)/n; for(const r of [R-.07,R]) o.quad(P(a,r,0),P(b,r,0),P(b,r,h),P(a,r,h),M.dado); const e=.013; for(const [r,q] of [[R+.008,1],[R-.078,-1]]) o.quad(P(a-e,r,.13),P(b+e,r,.13),P(b+e,r,h-.09),P(a-e,r,h-.09),mul(M.dado,1.5)); for(const [r0,r1,v0,v1,c] of [[R-.1,R+.03,h,h+.04,M.cream],[R-.085,R+.015,0,.06,M.walnut]]){ o.quad(P(a,r0,v1),P(b,r0,v1),P(b,r1,v1),P(a,r1,v1),c); for(const r of [r0,r1]) o.quad(P(a,r,v0),P(b,r,v0),P(b,r,v1),P(a,r,v1),c); } } const E=P(a1,R-.035,0); o.box(E[0],y,E[2],.13,h+.07,.13,M.dado); o.box(E[0],y+h+.07,E[2],.17,.03,.17,M.cream); });
+  // ---- the stage: oak boards, a walnut front, a brass edge and footlights
+  const edge=(t,k=0)=>{ const c=cos(t), s=sin(t), g=.55; return [(2.52+k)*Math.sign(c)*Math.abs(c)**g,Z0+(.98+k)*s**g]; };
+  o.as(0,y,-.8,0,0,()=>{ const n=48; for(let i=0;i<n;i++){ const f=k=>PI*(k/n-(.045*sin(TAU*2*k/n))*0), A=edge(f(i)), B=edge(f(i+1)), L=(a,b)=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1; return [(b[1]-a[1])/l,0,-(b[0]-a[0])/l]; }; o.tri([0,G,Z0],[A[0],G,A[1]],[B[0],G,B[1]],[0,1,0],mul(M.oak,1.05),7.7); o.quad([A[0],y,A[1]],[B[0],y,B[1]],[B[0],G,B[1]],[A[0],G,A[1]],M.walnut); o.beam([A[0],G-.004,A[1]],[B[0],G-.004,B[1]],.02,GOLD,0,6); const C=edge(f(i),.012), D=edge(f(i+1),.012); o.beam([C[0],y+.02,C[1]],[D[0],y+.02,D[1]],.018,M.walnut,0,4); } });
+  for(let i=0;i<9;i++){ const x=-1.6+i*.4, c=(Math.abs(x)/2.52)**(1/.55), z=Z0+.98*Math.sqrt(1-c*c)**.55-.075; o.as(x,G,z,1,0,()=>{ o.box(x,G,z+.012,.13,.02,.07,GOLD); for(let k=0;k<6;k++){ const a=k/6*PI,b=(k+1)/6*PI; o.quad([x+cos(a)*.062,G,z+sin(a)*.045],[x+cos(b)*.062,G,z+sin(b)*.045],[x+cos(b)*.05,G+.02+.05*sin(b),z+sin(b)*.03],[x+cos(a)*.05,G+.02+.05*sin(a),z+sin(a)*.03],GOLD); } bead(x,G+.04,z-.012,.026,[1,.72,.36],3); }); o.pool(x,G+.006,z-.1,.24,AM,.22,18); }
+  // ---- the frame, in the tilt of the screen: brass bead, cream moulding, brass outer edge, a small moulded top
+  o.as(0,1.72,-.9,0,0,()=>{ const bar=(u0,v0,u1,v1,d0,d1,c)=>{ const q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]; o.quad(...q.map(p=>onS(...p,d1)),c); for(let i=0;i<4;i++){ const a=q[i],b=q[(i+1)%4]; o.quad(onS(...a,d0),onS(...b,d0),onS(...b,d1),onS(...a,d1),c); } };
+    const a=SW/2, b=SH/2, ring=(p,q,d,c)=>{ bar(-a-q,-b-q,-a-p,b+q,-.06,d,c); bar(a+p,-b-q,a+q,b+q,-.06,d,c); bar(-a-p,b+p,a+p,b+q,-.06,d,c); bar(-a-p,-b-q,a+p,-b-p,-.06,d,c); }; ring(0,.03,.03,GOLD); ring(.03,.12,.055,M.cream); ring(.12,.145,.035,GOLD);
+    bar(-a-.18,b+.12,a+.18,b+.16,-.06,.085,M.cream); bar(-a-.2,b+.16,a+.2,b+.178,-.06,.1,GOLD); for(const s of [-1,1]) for(const t of [-1,1]) bar(s*(a+.075)-.055,t*(b+.075)-.055,s*(a+.075)+.055,t*(b+.075)+.055,0,.066,GOLD);
+    bar(-a-.03,-b-.29,a+.03,-b-.145,-.1,.0,M.walnut); });
+  // ---- velvet: two curtains drawn aside and tied, and a swagged valance above
+  for(const s of [-1,1]){ const top=3.12, foot=G+.008, H=top-foot, tie=.62, x0=1.965, x1=2.53, C=[s*2.40,top-H*tie,-.86];
+    const f=(u,v)=>{ const k=v<tie?1-(v/tie)**2.6:1-(1-(v-tie)/(1-tie))**1.8, q=v<tie?k:k*.8, a=2.30+(x0-2.30)*q, b=2.50+(x1-2.50)*q, g=.016+.034*q, w=u*TAU*6.5; return [s*(a+(b-a)*u+.012*cos(w)*q),top-H*v,-.93+g*sin(w)+.03*(1-q)*sin(u*PI)+.012*sin(w*.37+v*5)*q]; };
+    o.as(s*2.3,top,-.93,0,0,()=>{ sheet(f,78,16,VEL); const m=40; for(let i=0;i<m;i++){ const A=f(i/m,1), B=f((i+1)/m,1); o.beam([A[0],A[1]+.012,A[2]+.004],[B[0],B[1]+.012,B[2]+.004],.011,GOLD,0,4); }
+      let p=null; for(let i=0;i<=16;i++){ const t=i/16*PI, q=[C[0]-cos(t)*.125*s,C[1]+.035*cos(t)*-1,-.93+.105*sin(t)]; if(p) o.beam(p,q,.024,GOLD,0,6); p=q; } const X=s*2.36; o.beam([X,C[1]-.02,-.80],[X,C[1]-.09,-.79],.018,GOLD,0,8); o.beam([X,C[1]-.09,-.79],[X,C[1]-.21,-.79],.03,GOLD,0,8); bead(X,C[1]-.085,-.79,.036,GOLD); }); }
+  o.as(0,3.2,-1,0,0,()=>{ o.box(0,3.19,-1.06,5.14,.06,.4,M.walnut); const n=7, w=5.08/n; for(let k=0;k<n;k++){ const xa=-2.54+k*w, f=(u,v)=>[xa+u*w,3.215-v*(.095+.075*sin(PI*Math.min(1,Math.max(0,u)))**.8),-.845+.022*sin(v*9+u*0)*sin(PI*Math.min(1,Math.max(0,u)))+.02*v]; sheet(f,14,7,VEL); for(let i=0;i<14;i++) o.beam(f(i/14,1),f((i+1)/14,1),.011,GOLD,0,4); } for(let k=1;k<n;k++){ const x=-2.54+k*w; o.beam([x,3.2,-.835],[x,3.07,-.83],.022,VEL,0,7); bead(x,3.065,-.83,.03,GOLD); } });
+  // ---- carpet up the aisle, a raised step for the back row
+  const CX=[0,-1.9], ring=(a,r,s=1)=>[s*sin(a)*r,CX[1]+cos(a)*r];
+  o.as(0,y,1,0,0,()=>{ o.box(0,y,1.17,.40,.008,3.06,mul(M.brass,.7)); o.box(0,y,1.17,.36,.011,3.06,M.rug); });
+  const L1=.09, L2=.29, riser=(r0,r1,a1,L,n)=>{ for(const s of [-1,1]) o.as(s*.9,y,ring(.3,r0)[1],0,0,()=>{ const A=(i,r)=>{ const lo=.215/r; return lo+(a1-lo)*i/n; }, P=(i,r,v)=>{ const p=ring(A(i,r),r,s); return [p[0],y+v,p[1]]; }; for(let i=0;i<n;i++){ o.quad(P(i,r0,L),P(i+1,r0,L),P(i+1,r1,L),P(i,r1,L),mul(M.oak,.9),7.7); for(const r of [r0,r1]){ o.quad(P(i,r,0),P(i+1,r,0),P(i+1,r,L),P(i,r,L),M.walnut); o.beam(P(i,r,L),P(i+1,r,L),.012,GOLD,0,5); } if(L>.2&&i%2===0) o.quad(P(i+.14,r1+.006,.05),P(i+1.86,r1+.006,.05),P(i+1.86,r1+.006,L-.05),P(i+.14,r1+.006,L-.05),mul(M.oak,.62)); } for(const i of [0,n]){ o.quad(P(i,r0,0),P(i,r1,0),P(i,r1,L),P(i,r0,L),M.walnut); o.beam(P(i,r0,L),P(i,r1,L),.012,GOLD,0,5); } }); };
+  riser(1.98,2.56,.60,L1,10); riser(2.58,3.25,.59,L2,10);
+  // ---- red chairs and the audience, seen from behind
+  const RED=[.30,.022,.016], COAT=[[.16,.24,.48],[.95,.84,.66],[.38,.54,.30],[.30,.48,.62],[.70,.17,.11],[.95,.84,.66],[.16,.24,.48],[.38,.54,.30],[.70,.17,.11],[.30,.48,.62]]; let turn=0;
+  const seat=(a,R,lift,who)=>{ const [x,z]=ring(Math.abs(a),R,Math.sign(a)), Y=y+lift, ry=a+PI; const Q=frame(x,Y,z,ry); o.as(x,Y,z,1,0,()=>{ for(const u of [-1,1]) for(const w of [-.07,.07]) Q.bar([u*.085,0,w],[u*.085,.1,w],.012,GOLD,0,5); Q.box(0,.09,0,.2,.055,.2,RED); Q.box(0,.09,-.105,.22,.2,.045,RED); Q.bar([-.088,.29,-.105],[.088,.29,-.105],.0225,RED,0,10); for(const u of [-1,1]){ Q.box(u*.108,.06,-.01,.02,.15,.2,M.walnut); Q.box(u*.108,.21,-.005,.028,.014,.2,GOLD); } Q.box(0,.13,-.13,.14,.11,.006,mul(RED,.6)); }); if(who){ const p=Q.P(0,.12,.035); o.person(...p,COAT[turn++],{h:.46,n:1,b:.3,seated:true}); } };
+  [-.49,-.305,-.14,.14,.305,.49].forEach((a,i)=>seat(a,2.24,L1,[1,1,0,0,1,1][i])); [-.495,-.375,-.255,-.135,.135,.255,.375,.495].forEach((a,i)=>seat(a,2.96,L2,[1,0,1,1,1,0,1,0][i]));
+  // ---- the host in the amber coat
+  { const x=1.7, z=.06; o.as(x,y,z,1,0,()=>{ o.disc(x,y,z,.2,.03,GOLD,0,28); o.disc(x,y+.03,z,.19,.11,M.walnut,0,28); o.disc(x,y+.14,z,.165,.004,M.navy,0,28); }); o.person(x,y+.144,z,[1,.66,.16],{h:.46,n:1,b:1.5,v:0}); o.f[o.f.length-7]=.62; o.pool(x,y+.15,z,.19,AM,.3,28); }
+  // ---- the projector on its stand
+  { const x=-1.98, z=1.5, d=[0-x,-.9-z], ry=Math.atan2(d[0],d[1]), Q=frame(x,y,z,ry), t=.62; o.as(x,y,z,1,0,()=>{ for(let i=0;i<3;i++){ const a=i/3*TAU+.5; Q.bar([0,t-.06,0],[sin(a)*.2,0,cos(a)*.2],.016,M.walnut,0,6); } Q.box(0,t-.06,0,.2,.035,.28,M.walnut); Q.box(0,t-.025,0,.15,.2,.3,GOLD); Q.box(0,t+.0,0,.162,.03,.31,M.ink); Q.box(0,t+.14,0,.162,.012,.31,M.ink); Q.bar([0,t+.09,.15],[0,t+.09,.25],.045,M.ink,0,14); Q.bar([0,t+.09,.245],[0,t+.09,.27],.055,GOLD,0,14); Q.bar([0,t+.09,.268],[0,t+.09,.274],.036,[1,.86,.6],2.2,12);
+      for(const [w,v,R] of [[.14,.36,.15],[-.15,.33,.15]]){ for(const s of [-1,1]) Q.wheel(.0+s*.022,t+v,w,R,.011,GOLD,5); drum(Q,0,t+v,w,R*.72,.03,M.ink); drum(Q,0,t+v,w,.03,.08,GOLD,12); Q.bar([0,t+.17,w*.6],[0,t+v,w],.016,M.ink,0,6); } drum(Q,.09,t+.06,-.06,.035,.03,M.walnut,12); });
+    const l=Q.P(0,t+.09,.29), D=SC.map((v,i)=>v-l[i]); o.cone(l,l.map((v,i)=>v+D[i]*.17),.13,CH,.55,.035);
+    o.as(x+.36,y,z+.5,1,0,()=>{ for(let i=0;i<3;i++) o.disc(x+.36+i*.008,y+i*.04,z+.5,.1,.036,i%2?M.cream:GOLD,0,22); }); }
+  // ---- the popcorn cart
+  { const x=1.78, z=2.0, Q=frame(x,y,z,.16), W=.42, D=.28; o.as(x,y,z,1,0,()=>{ for(let i=0;i<7;i++) Q.box((i-3)*W/7,.13,0,W/7,.22,D,i%2?M.cream:RED); for(const s of [-1,1]) Q.box(s*(W/2+.003),.13,0,.006,.22,D,RED); Q.box(0,.115,0,W+.03,.025,D+.03,GOLD); Q.box(0,.35,0,W+.04,.025,D+.04,GOLD);
+      for(const s of [-1,1]) for(const q of [-1,1]) Q.bar([s*W*.46,.37,q*D*.44],[s*W*.46,.62,q*D*.44],.012,GOLD,0,6); Q.box(0,.375,0,W*.88,.23,D*.05,[1,.66,.28],.5);
+      for(let i=0;i<80;i++){ const a=o.r()*TAU, r=Math.sqrt(o.r()), h=(1-r*r)*.15; const p=Q.P(cos(a)*r*W*.42,.385+h*o.r()+.01,sin(a)*r*D*.4); bead(...p,.02+.008*o.r(),[.62,.48,.26],.45); }
+      const n=8, T=.62; for(let i=0;i<n;i++){ const u0=(i/n-.5)*(W+.12), u1=((i+1)/n-.5)*(W+.12), c=i%2?M.cream:RED, k=.5; for(const s of [-1,1]){ o.quad(Q.P(u0,T,s*(D/2+.06)),Q.P(u1,T,s*(D/2+.06)),Q.P(u1*k,T+.13,0),Q.P(u0*k,T+.13,0),c); o.quad(Q.P(u0,T-.05,s*(D/2+.06)),Q.P(u1,T-.05,s*(D/2+.06)),Q.P(u1,T,s*(D/2+.06)),Q.P(u0,T,s*(D/2+.06)),c); } } for(const s of [-1,1]){ const e=s*(W+.12)/2; o.quad3(Q.P(e,T,-D/2-.06),Q.P(e,T,D/2+.06),Q.P(e*.5,T+.13,0),RED); o.quad(Q.P(e,T-.05,-D/2-.06),Q.P(e,T-.05,D/2+.06),Q.P(e,T,D/2+.06),Q.P(e,T,-D/2-.06),RED); } Q.bar([-.13,T+.13,0],[.13,T+.13,0],.014,GOLD); bead(...Q.P(0,T+.165,0),.032,GOLD);
+      const wh=(u,w)=>{ const c=Q.P(u,.115,w), R=.112, q=a=>{ const p=Q.P(u+cos(a)*R,.115+sin(a)*R,w); return p; }; for(let i=0;i<20;i++) o.beam(q(i/20*TAU),q((i+1)/20*TAU),.013,M.ink,0,5); for(let i=0;i<8;i++) o.beam(c,q(i/8*TAU),.007,GOLD,0,4); bead(...c,.024,GOLD); }; for(const w of [-D/2-.03,D/2+.03]) wh(-.12,w); Q.box(.17,0,.1,.025,.12,.025,M.walnut); Q.box(.17,0,-.1,.025,.12,.025,M.walnut); }); }
+  o.person(2.12,y,1.86,[1,.92,.78],{h:.46,n:1,b:1.5,v:0}); o.f[o.f.length-7]=.36; o.person(1.44,y,2.36,COAT[3],{h:.46,n:1,b:.3,v:1});
+  // ---- brass posts and velvet ropes at the way in
+  for(const s of [-1,1]){ const A=[s*.36,2.3], B=[s*.98,2.12]; for(const [x,z] of [A,B]) o.as(x,y,z,1,0,()=>{ o.disc(x,y,z,.062,.018,GOLD,0,18); o.beam([x,y,z],[x,y+.3,z],.013,GOLD,0,8); bead(x,y+.325,z,.03,GOLD); }); o.as((A[0]+B[0])/2,y+.28,2.2,1,0,()=>{ let p=null; for(let i=0;i<=12;i++){ const t=i/12, q=[A[0]+(B[0]-A[0])*t,y+.27-.36*t*(1-t),A[1]+(B[1]-A[1])*t]; if(p) o.beam(p,q,.018,VEL,0,7); p=q; } }); }
+  // ---- lamps and two small trees
+  for(const s of [-1,1]){ o.post(s*2.66,y,.62,.82); const x=s*2.42, z=-.2; o.as(x,y,z,1,0,()=>{ o.disc(x,y,z,.1,.13,M.cream,0,18); o.disc(x,y+.13,z,.112,.022,M.cream,0,18); }); o.tree(x,y+.13,z,.62,M.leaf); }
+  // ---- the secret: a cat sits in the aisle, watching too
+  { const x=.02, z=1.62, f=y+.012, c=[.40,.33,.24], d=[.30,.15,.055]; o.as(x,f,z,8,.25,()=>{ const turn=(Y,Z,L)=>{ const n=18, N=i=>{ const a=L[Math.max(0,i-1)], b=L[Math.min(L.length-1,i+1)], l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[1]-a[1])/l,-(b[0]-a[0])/l]; }; for(let i=0;i<L.length-1;i++) for(let k=0;k<n;k++) for(const [p,q] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ const [R,v]=L[i+p], m=N(i+p), a=(k+q)/n*TAU; o.s.push(x+cos(a)*R,Y+v,Z+sin(a)*R,cos(a)*m[0],m[1],sin(a)*m[0],...c,0,...o.spin); } }; turn(f,z,[[.05,0],[.078,.02],[.08,.05],[.066,.09],[.048,.13],[.034,.165],[0,.175]]); turn(f+.145,z-.012,[[0,0],[.034,.01],[.052,.035],[.054,.055],[.044,.08],[.024,.095],[0,.1]]); for(const s of [-1,1]){ o.tri([x+s*.045,f+.205,z-.022],[x+s*.008,f+.232,z-.022],[x+s*.034,f+.272,z-.026],[0,0,1],d); o.tri([x+s*.045,f+.205,z-.034],[x+s*.008,f+.232,z-.034],[x+s*.034,f+.272,z-.03],[0,0,-1],d); } for(const [v,R] of [[.045,.0795],[.085,.067],[.125,.0495]]) for(let i=-3;i<3;i++){ const q=k=>[x+sin(k*.2)*R*1.02,f+v+.01*cos(k*.2),z+cos(k*.2)*R*1.02]; o.beam(q(i),q(i+1),.0065,d,0,4); } let p=null; const K=11; for(let i=0;i<=K;i++){ const t=i/K, a=PI*(.62-1.02*t), q=[x+.06+.085*cos(a)+.03*t,f+.02+.03*t*t,z+.02+.075*sin(a)]; if(p) o.beam(p,q,.016,i>K-3?d:c,0,7); p=q; } bead(...p,.02,d); }); }
+  o.dust(260,[4.6,3,3],CH,.012,.25);
+  return {mood:.42,lamp:{p:[0,1.15,-1.1],c:[5,4,2.7],r:2.2},screen:{at:SC,u:[1,0,0],v:SU,w:SW,h:SH},cams:{watch:{eye:SC.map((x,i)=>x+SN[i]*6.9),at:SC,fov:30,ap:.02,far:1.86,x:.31,hold:1}}}; };
 }
 
 // Puts a scene on the table: scale, turn, move (before anything is matched or packed).

@@ -22,22 +22,23 @@
 <link rel="icon" href="../img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="../css/stage.css?v=1b72f7af">
-<link rel="stylesheet" href="../css/stage-wide.css?v=1b72f7af" media="(min-width: 48em)">
-<link rel="stylesheet" href="../css/stage-upright.css?v=1b72f7af" media="(max-width: 47.99em), (orientation: portrait) and (max-width: 64em)">
-<link rel="stylesheet" href="../css/stage-phone.css?v=1b72f7af" media="(max-width: 47.99em)">
-<link rel="stylesheet" href="../css/stage-small.css?v=1b72f7af" media="(max-width: 26em)">
-<link rel="stylesheet" href="../css/stage-low.css?v=1b72f7af" media="(max-height: 30em) and (orientation: landscape)">
-<link rel="stylesheet" href="../css/stage-calm.css?v=1b72f7af" media="(prefers-reduced-motion: reduce)">
-<link rel="stylesheet" href="../css/stage-forced.css?v=1b72f7af" media="(forced-colors: active)">
+<link rel="stylesheet" href="../css/stage.css?v=8d260c4a">
+<link rel="stylesheet" href="../css/stage-wide.css?v=8d260c4a" media="(min-width: 48em)">
+<link rel="stylesheet" href="../css/stage-upright.css?v=8d260c4a" media="(max-width: 47.99em), (orientation: portrait) and (max-width: 64em)">
+<link rel="stylesheet" href="../css/stage-phone.css?v=8d260c4a" media="(max-width: 47.99em)">
+<link rel="stylesheet" href="../css/stage-small.css?v=8d260c4a" media="(max-width: 26em)">
+<link rel="stylesheet" href="../css/stage-low.css?v=8d260c4a" media="(max-height: 30em) and (orientation: landscape)">
+<link rel="stylesheet" href="../css/stage-calm.css?v=8d260c4a" media="(prefers-reduced-motion: reduce)">
+<link rel="stylesheet" href="../css/stage-forced.css?v=8d260c4a" media="(forced-colors: active)">
 <link rel="stylesheet" href="../css/stage-lamp.css" media="(prefers-color-scheme: dark)" id="theme-dark">
 <link rel="stylesheet" href="../css/transitions.css" media="(prefers-reduced-motion: no-preference)">
-<link rel="modulepreload" href="../js/stage-lights.js?v=b1ef03e1">
-<link rel="modulepreload" href="../js/stage-scenes.js?v=b1ef03e1">
-<script src="../js/theme.js?v=b1ef03e1"></script>
-<script src="../js/lamp.js?v=b1ef03e1" defer></script>
-<script src="../js/ahead.js?v=b1ef03e1" defer></script>
-<script type="module" src="../js/stage.js?v=b1ef03e1"></script>
+<link rel="modulepreload" href="../js/stage-lights.js?v=869a8ba0">
+<link rel="modulepreload" href="../js/stage-scenes.js?v=869a8ba0">
+<script src="../js/theme.js?v=869a8ba0"></script>
+<script src="../js/arrive.js?v=869a8ba0"></script>
+<script src="../js/lamp.js?v=869a8ba0" defer></script>
+<script src="../js/ahead.js?v=869a8ba0" defer></script>
+<script type="module" src="../js/stage.js?v=869a8ba0"></script>
 </head>
 <body class="stage-page">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -48,13 +49,13 @@
 <div class="tools"><nav aria-label="Main"><ul><li><a href="../index.html">Journey</a></li><li><a href="../work.html" aria-current="page">Projects</a></li><li><a href="../cv.html">CV<span class="nav-more">&nbsp;&amp; contact</span></a></li></ul></nav>
 <button type="button" class="theme-toggle" aria-label="Switch colour mode" hidden><svg class="lamp" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="lamp-wire" d="M22 -4V8"/><path class="lamp-rays" d="M8 33l-4 4M22 38v4M15 36l-2 4"/><circle class="lamp-bulb" cx="22" cy="26" r="7"/><path class="lamp-shade" d="M18 8h8l9 16H9z"/></svg><svg class="rope" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false"><path class="rope-line" d="M31 24V76"/><g class="rope-bob" transform="translate(31 76)"><rect x="-5" y="-1" width="10" height="15" rx="5"/></g></svg><span class="lamp-grab" aria-hidden="true"></span></button></div></header>
 <main id="main" tabindex="-1">
-<section class="scene open" id="top" data-scene="planner"><div class="copy"><h1>Event planner</h1><p class="say">It rehearses a 200-person event and finds the queues before they happen.</p><dl class="facts"><div><dt>Status</dt><dd><span class="dot" aria-hidden="true"></span>In use by my team</dd></div><div><dt>When</dt><dd>October 2026</dd></div><div><dt>My role</dt><dd>Product owner, event-domain expert and reviewer</dd></div></dl><div class="row"><a class="btn line" href="../rehearsal.html">Play The Rehearsal</a></div></div></section>
+<section class="scene open" id="top" data-scene="planner" data-cam="open"><div class="copy"><h1>Event planner</h1><p class="say">It rehearses a 200-person event and finds the queues before they happen.</p><dl class="facts"><div><dt>Status</dt><dd><span class="dot" aria-hidden="true"></span>In use by my team</dd></div><div><dt>When</dt><dd>October 2026</dd></div><div><dt>My role</dt><dd>Product owner, event-domain expert and reviewer</dd></div></dl><div class="row"><a class="btn line" href="../rehearsal.html">Play The Rehearsal</a></div></div></section>
 <section class="scene " id="part-1" data-scene="planner" data-alt="plannerFix" data-cam="queue" data-alt-cam="queue"><div class="copy"><h2>A queue starts at one lift.</h2><p class="say">A spreadsheet can't show what a late start does to 200 people. The planner replays every move, through doors, lifts and stairs.</p><p class="after" aria-live="polite" data-before="Red means waiting." data-say="The same guests, two stairs.">Red means waiting.</p><div class="row"><button type="button" class="act" hidden data-on="Open the second stair" data-off="Start again">Open the second stair</button></div></div></section>
 <section class="scene " id="part-2" data-scene="plannerFix" data-cam="top"><div class="copy"><h2>It only offers fixes it has simulated.</h2><p class="say">In its demo, one fix cut the lift queue from 47 people to 29, and the slowest move from about 5 minutes to about 4.</p></div></section>
-<section class="panel"><h2>Who did what</h2><div class="who"><div><h3>Claude did</h3><p>Much of the code and the tests.</p></div><div><h3>I decided</h3><p>What to act on from six rounds of AI review panels, as product owner and event-domain expert.</p></div><div><h3>How it was checked</h3><p>49 automated tests, all passing, including crowd checks such as more lift cars never being slower.</p></div></div></section>
-<section class="panel real"><div><h2>The real planner</h2><p>One offline file: plan, staff, simulate, report. 33 seconds, no sound. The building and event shown are fictional.</p></div><video controls preload="none" playsinline poster="../img/real-planner.webp" width="1440" height="900" aria-label="The event planner replaying a fictional event"><source src="../assets/event-planner/demo/simulation.mp4" type="video/mp4"></video></section>
+<section class="scene " id="who" data-scene="team"><div class="copy"><h2>Who did what</h2><dl class="who"><div><dt>Claude did</dt><dd>Much of the code and the tests.</dd></div><div><dt>I decided</dt><dd>What to act on from six rounds of AI review panels, as product owner and event-domain expert.</dd></div><div><dt>How it was checked</dt><dd>49 automated tests, all passing, including crowd checks such as more lift cars never being slower.</dd></div></dl></div></section>
+<section class="scene show" id="real" data-scene="screen" data-cam="watch"><div class="copy"><h2>The real planner</h2><p class="say">One offline file: plan, staff, simulate, report. 33 seconds, no sound. The building and event shown are fictional.</p></div><figure class="reel"><video controls preload="none" playsinline poster="../img/real-planner.webp" width="1440" height="900" aria-label="The event planner replaying a fictional event"><source src="../assets/event-planner/demo/simulation.mp4" type="video/mp4"></video></figure></section>
 <section class="scene " id="call" data-scene="plannerFix" data-cam="main"><div class="copy"><h2>28 warnings became 5.</h2><p class="say">I grouped the problems by cause, so the planner's Simulate tab went from 28 cards to 5.</p></div></section>
-<section class="scene finale" id="next" data-scene="clarke"><div class="copy"><p class="say">Next project</p><h2><a href="clarke-prize.html">The Clarke Prize</a></h2><div class="row"><a class="btn" href="clarke-prize.html" aria-label="Open The Clarke Prize">Open it</a><a class="btn line" href="../work.html">All projects</a><a class="btn line" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></div></div></section>
+<section class="scene finale" id="next" data-scene="clarke"><div class="copy"><p class="say">Next project</p><h2><a data-fly href="clarke-prize.html">The Clarke Prize</a></h2><div class="row"><a class="btn" data-fly href="clarke-prize.html" aria-label="Open The Clarke Prize">Open it</a><a class="btn line" href="../work.html">All projects</a><a class="btn line" href="mailto:robert.ad.nguyen@gmail.com">Email me</a></div></div></section>
 </main>
 <footer class="panel foot"><p>The scenes are illustrations: their buildings, partners and shapes are made up. A personal portfolio, not an official University of Toronto site. Marks in work samples belong to their owners. No cookies or tracking. <a href="../credits.html">Credits and trademarks</a></p></footer>
 </body>

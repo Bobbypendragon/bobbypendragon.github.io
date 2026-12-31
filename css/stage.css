@@ -78,14 +78,19 @@ h2 a { display: inline-block; min-height: 45px; padding: .12em 0; margin: -.12em
 .bar { position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: 0 0; }
 .facts, .open .say { max-width: 27rem; }
 
+/* opening a project: the words step aside while the camera flies in */
+.copy, .rail { transition: opacity .3s; } .is-pinned:not(.is-leaving) .copy, .is-live:not(.is-leaving) .copy { transition: none; }
+.is-leaving .copy, .is-leaving .rail, .is-leaving .foot { opacity: 0 !important; pointer-events: none; }
+.is-leaving .veil { opacity: .55 !important; transition: opacity .8s; }
+
 /* project pages */
-.facts { display: grid; gap: .55rem; margin-top: 1.6rem; }
+.facts { display: grid; gap: .45rem; margin-top: 1.5rem; padding: .95rem 1.15rem 1.05rem; background: #F2EAD7; color: #13233D; border-top: 4px solid var(--gold); }
 .facts div { display: grid; grid-template-columns: 5rem 1fr; align-items: baseline; }
-.facts dt { font-size: .9375rem; color: var(--soft); } .facts dd { font-weight: 650; } .facts .dot { display: inline-block; margin-right: .5rem; }
-.who { display: grid; gap: 2rem; margin-top: 2.2rem; } .who h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.015em; } .who p { margin-top: .5rem; color: var(--soft); }
-.real { display: grid; gap: 2.5rem; align-items: center; background: #131B32; } .real p { margin-top: .9rem; max-width: 26rem; color: var(--soft); }
-.real video, .real img { width: 100%; } .real .pair { display: grid; gap: 1rem; } .real .pair img { background: #fff; }
-.next .copy { min-height: 100svh; }
+.facts dt { font-size: .9375rem; color: #4A5468; } .facts .dot { background: #1F8A4C; } .facts dd { font-weight: 650; } .facts .dot { display: inline-block; margin-right: .5rem; }
+.who { display: grid; gap: 1.1rem; margin-top: 1.6rem; } .who dt { font-weight: 700; font-size: 1.1875rem; letter-spacing: -.015em; } .who dd { margin-top: .2rem; color: var(--soft); text-wrap: pretty; }
+.reel { margin: 0; padding-bottom: 4rem; max-width: 60rem; } .reel > * { width: 100%; background: #0B0F1C; }
+.is-pinned .reel { position: fixed; z-index: 1; padding: 0; max-width: none; } .is-pinned .reel > * { height: 100%; object-fit: contain; } .is-pinned .reel.paper > * { background: #fff; }
+.is-pinned .reel.is-off { pointer-events: none; }
 
 /* The lamp (js/theme.js and js/lamp.js, as on every page). Here it turns the house lights up or down; the page stays dark. */
 .top .tools { display: flex; align-items: center; gap: 1.8rem; }
@@ -101,3 +106,6 @@ h2 a { display: inline-block; min-height: 45px; padding: .12em 0; margin: -.12em
 .is-dragging, .is-dragging .lamp-grab { cursor: grabbing; }
 [data-mode="light"] .stage-still { filter: brightness(1.35); }
 .top { view-transition-name: site-header; }
+.nb { white-space: nowrap; }
+.stage-folds { background: var(--night); } .folds { max-width: 60rem; padding: .4rem 1.5rem; background: #161D33; border-top: 4px solid var(--gold); }
+.stage-folds details:first-child { border-top: 0; } .stage-folds details:last-child { border-bottom: 0; }

@@ -222,7 +222,7 @@ export function lights(canvas, build, opt={}) {
   // scenes are built off the page's own thread, so a scroll never waits for one unless it gets there first
   let maker=null; const asked={};
   function prep(name,then=()=>{}){ if(made[name]||asked[name]) return then(); asked[name]=1;
-    try { if(!maker){ maker=new Worker(new URL('./stage-build.js?v=b1ef03e1',import.meta.url),{type:'module'}); maker.calls={}; maker.onmessage=e=>{ const {name,s}=e.data, f=maker.calls[name]; if(s&&!made[name]&&!gl.isContextLost()) get(name,s); f?.(); }; maker.onerror=()=>{ const all=Object.values(maker.calls); maker.calls={}; all.forEach(f=>f()); }; } maker.calls[name]=then; maker.postMessage({name,N,Q}); } catch { then(); } }
+    try { if(!maker){ maker=new Worker(new URL('./stage-build.js?v=869a8ba0',import.meta.url),{type:'module'}); maker.calls={}; maker.onmessage=e=>{ const {name,s}=e.data, f=maker.calls[name]; if(s&&!made[name]&&!gl.isContextLost()) get(name,s); f?.(); }; maker.onerror=()=>{ const all=Object.values(maker.calls); maker.calls={}; all.forEach(f=>f()); }; } maker.calls[name]=then; maker.postMessage({name,N,Q}); } catch { then(); } }
   function get(name,ready){ if(made[name]) return made[name];
     const s=ready||build(name,N,Q,phone); gl.bindVertexArray(null); const m={...s,name,pb:buf(s.pts)};
     m.sv=gl.createVertexArray(); gl.bindVertexArray(m.sv); buf(s.solid); solidAt(); m.sn=s.solid.length/14;
@@ -260,11 +260,11 @@ export function lights(canvas, build, opt={}) {
   const bind=(g,i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(g,i);};
   const quad=(q,f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f?f.f:null);gl.viewport(0,0,f?f.w:W,f?f.h:H);gl.drawArrays(gl.TRIANGLES,0,3);};
   // state
-  let A,B,M=1,queue=null,camA,camB,C=1,now=null,T=opt.at||0,last=0,fresh=true,fade=still?0:1,yaw=0,yawTo=0,raf=0,run=false,slow=0,crawl=0,house=0,houseTo=0,frames=0,sum=0,cnt=0,capped=false,tries=[],dur=1.75,held=false,rush=1;
+  let A,B,M=1,queue=null,camA,camB,C=1,now=null,T=opt.at||0,last=0,fresh=true,fade=still&&!opt.at?0:1,yaw=opt.yaw||0,yawTo=0,raf=0,run=false,slow=0,crawl=0,house=0,houseTo=0,frames=0,sum=0,cnt=0,capped=false,tries=[],dur=1.75,held=false,rush=1;
   let up=0; const ptr=[9,9,0,0],pt=[9,9,0],rip=[0,0,9];
   const cam=(m,n)=>({...(n&&n!=='main'&&m.cams?.[n]||RIG.cam)});
-  function live(){ const e=ease(C); if(!camA) return camB; return {eye:mix3(camA.eye,camB.eye,e),at:mix3(camA.at,camB.at,e),fov:mix(camA.fov,camB.fov,e),ap:mix(camA.ap,camB.ap,e),off:[mix(camA.off[0],camB.off[0],e),mix(camA.off[1],camB.off[1],e)],far:mix(camA.far,camB.far,e)}; }
-  function shape(c,o){ const port=canvas.clientWidth/canvas.clientHeight<.8; return {ap:.05,fov:34,...c,off:port?[0,o?.py??.42]:[o?.x??c.x??.3,o?.y??0],far:port?(c.far||1.55)*Math.min(1.12,Math.max(1,o?.far||1)):Math.max(1,Math.min(1.5,1.62/(canvas.clientWidth/canvas.clientHeight)))}; }
+  function live(){ const e=ease(C); if(!camA) return camB; return {eye:mix3(camA.eye,camB.eye,e),at:mix3(camA.at,camB.at,e),fov:mix(camA.fov,camB.fov,e),ap:mix(camA.ap,camB.ap,e),off:[mix(camA.off[0],camB.off[0],e),mix(camA.off[1],camB.off[1],e)],far:mix(camA.far,camB.far,e),hold:mix(camA.hold,camB.hold,e)}; }
+  function shape(c,o){ const port=canvas.clientWidth/canvas.clientHeight<.8; return {ap:.05,fov:34,hold:0,...c,off:port?[0,o?.py??.42]:[o?.x??c.x??.3,o?.y??0],far:port?(c.hold?3.6*canvas.clientHeight/canvas.clientWidth/(1.8*Math.tan((c.fov||34)*Math.PI/360)*Math.hypot(...sub(c.eye,c.at))):(c.far||1.55)*Math.min(1.12,Math.max(1,o?.far||1))):Math.max(1,Math.min(1.5,1.62/(canvas.clientWidth/canvas.clientHeight)))}; }
   // the page's scroll holds the change part way: m is 0 at the first scene and 1 at the second
   function scrub(a,b,m){
     const one=x=>[get(x[0]),shape(cam(get(x[0]),x[1]),x[2])]; queue=null; rush=1;
@@ -276,7 +276,7 @@ export function lights(canvas, build, opt={}) {
     if(!B){ A=B=m; M=1; camB=c; C=1; return; }
     const same=camB&&JSON.stringify(c)===JSON.stringify(camB);
     if(m!==B){ if(M<1){ if(m===A&&M<.5){ [A,B]=[B,A]; M=1-M; } else if(M<.4) B=m; else { queue=[name,camName,o]; return; } } else { A=B; B=m; M=0; } dur=A.name.replace('Fix','')===B.name.replace('Fix','')?3.4:2; }
-    queue=null; if(!same){ camA=live(); camB=c; C=0; }
+    queue=null; if(!same){ camA=live(); camB=c; C=0; } if(o.dur) dur=o.dur;
     if(!still||opt.cut){ M=1; C=1; A=B; fresh=true; }
   }
   function frame(t){
@@ -294,8 +294,8 @@ export function lights(canvas, build, opt={}) {
         if(scale>.55) scale=Math.max(.55,scale*.8); else if(frac>.45) frac=Math.max(.45,frac*.75); else if(dt>.045&&opt.tooSlow){ stop(); opt.tooSlow(); return; } } }
   }
   function draw(){
-    const c0=live(), c={...c0,off:[c0.off[0],c0.off[1]+up/Math.max(1,canvas.clientHeight)]}, asp=W/H, d0=sub(c.eye,c.at), mv=A===B?0:Math.sin(Math.PI*Math.min(1,M))*still, pairUp=A.name.replace('Fix','')===B.name.replace('Fix',''), a=still*(yaw+Math.sin(T*.19)*.085)+mv*(pairUp?.2:.55)+ptr[0]*(ptr[2]>.01?.02*ptr[2]:0), cs=Math.cos(a), sn=Math.sin(a);
-    const d=[d0[0]*cs+d0[2]*sn,d0[1]+still*Math.sin(T*.23)*.16+mv*(pairUp?.25:1.1),-d0[0]*sn+d0[2]*cs].map(x=>x*c.far*(1+still*.022*Math.sin(T*.31))*(1-mv*(pairUp?.13:.24))), eye=[0,1,2].map(i=>c.at[i]+d[i]);
+    const c0=live(), c={...c0,off:[c0.off[0],c0.off[1]+up/Math.max(1,canvas.clientHeight)]}, asp=W/H, d0=sub(c.eye,c.at), mv=A===B?0:Math.sin(Math.PI*Math.min(1,M))*still, pairUp=A.name.replace('Fix','')===B.name.replace('Fix',''), free=still*(1-(c0.hold||0)), a=free*(yaw+Math.sin(T*.19)*.085)+mv*(pairUp?.2:.55)+ptr[0]*(ptr[2]>.01?.02*ptr[2]*free:0), cs=Math.cos(a), sn=Math.sin(a);
+    const d=[d0[0]*cs+d0[2]*sn,d0[1]+free*Math.sin(T*.23)*.16+mv*(pairUp?.25:1.1),-d0[0]*sn+d0[2]*cs].map(x=>x*c.far*(1+free*.022*Math.sin(T*.31))*(1-mv*(pairUp?.13:.24))), eye=[0,1,2].map(i=>c.at[i]+d[i]);
     const vp=viewProj(eye,c.at,c.fov,asp), focus=len(d), px=H/(2*Math.tan(c.fov*Math.PI/360)), e=ease(M), mood=mix(A.mood??1,B.mood??1,e), twin=A!==B&&!A.travel&&A.name.replace('Fix','')===B.name.replace('Fix','')?1:0;
     const fl=1+still*(.05*Math.sin(T*7.3)*Math.sin(T*2.1)+.04*Math.sin(T*3.7)); const NL={p:[0,5,2],c:[0,0,0],r:4}, la=A.lamp||NL, lb=B.lamp||NL, lamp=u=>{ gl.uniform3fv(u.lp,mix3(la.p,lb.p,e)); gl.uniform3fv(u.lc,mix3(la.c,lb.c,e).map(x=>x*fl)); gl.uniform1f(u.lr,mix(la.r,lb.r,e)); };
     gl.bindVertexArray(none); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
@@ -333,7 +333,9 @@ export function lights(canvas, build, opt={}) {
   }
   const start=()=>{ if(!run&&!document.hidden){ run=true; last=performance.now(); raf=requestAnimationFrame(frame); } }, stop=()=>{ run=false; cancelAnimationFrame(raf); };
   document.addEventListener('visibilitychange',()=>{ if(!still) return; document.hidden?stop():start(); });
-  return { go, scrub, prep, raise(k){ up=k; }, hurry(){ rush=3; }, at:()=>held||queue?.5:Math.min(M,C), get, start, stop, turn:v=>{yawTo=v;}, house(on,now){ houseTo=on?1:0; if(now) house=houseTo; }, reshape(){ if(B&&camB) fresh=true; },
+  // where a flat thing in the scene sits on the page, in CSS pixels (only true while the camera holds still in front of it)
+  function place(name){ const m=made[name], s=m?.screen; if(!s||!camB) return null; const c=live(), w=canvas.clientWidth, h=canvas.clientHeight, eye=c.at.map((x,i)=>x+(c.eye[i]-x)*c.far), vp=viewProj(eye,c.at,c.fov,w/h), P=(a,b)=>{ const p=s.at.map((x,i)=>x+s.u[i]*s.w*a/2+s.v[i]*s.h*b/2), q=k=>vp[k]*p[0]+vp[4+k]*p[1]+vp[8+k]*p[2]+vp[12+k], z=q(3); return [((q(0)/z+c.off[0])*.5+.5)*w,(.5-(q(1)/z+c.off[1]+up/h)*.5)*h]; }, a=P(-1,1), b=P(1,-1); return {x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1]}; }
+  return { go, scrub, prep, place, clock:()=>({T,yaw}), raise(k){ up=k; }, hurry(){ rush=3; }, at:()=>held||queue?.5:Math.min(M,C), get, start, stop, turn:v=>{yawTo=v;}, house(on,now){ houseTo=on?1:0; if(now) house=houseTo; }, reshape(){ if(B&&camB) fresh=true; },
     point(x,y,on){ if(on&&pt[2]===0){ptr[0]=x;ptr[1]=y;} if(on){pt[0]=x;pt[1]=y;} pt[2]=on?1:0; }, ripple(x,y){ rip[0]=x;rip[1]=y;rip[2]=0; },
     once(t){ if(t!=null) T=t; fresh=true; last=performance.now(); fade=1; frame(last+16); }, skip(s){ for(let i=0;i<s*60;i++){ T+=1/60; if(M<1){M=Math.min(1,M+1/60/dur);if(M===1)A=B;} if(C<1)C=Math.min(1,C+1/60/dur);} },
     info:()=>({scale,frac,W,H,N,name:B?.name,M}) };

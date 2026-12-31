@@ -1,5 +1,5 @@
 // The Rehearsal's chart and the labels on the model (Dec 2026). The numbers come from js/rehearsal-sim.js.
-import { RULES, clock } from './rehearsal-sim.js?v=b1ef03e1';
+import { RULES, clock } from './rehearsal-sim.js?v=869a8ba0';
 
 const SVG = document.querySelector( 'svg' ).namespaceURI; // from the lamp in the header
 const svg = ( tag, props = {}, ...kids ) => {
