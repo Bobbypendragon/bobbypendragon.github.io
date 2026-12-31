@@ -49,651 +49,824 @@ class Set3 {
 }
 
 const S={};
-// Lights scattered in the dark, before anything forms.
-S.dark=(o)=>{ const n=o.n(5200); for(let i=0;i<n;i++){ const a=o.r()*TAU, q=1+Math.pow(o.r(),.6)*8; o.dot([Math.cos(a)*q,.05+Math.pow(o.r(),2.2)*5,Math.sin(a)*q],mul(lerp(AM,CH,o.r()),.25+o.r()*.7),.024); } o.pool(0,.005,0,7,AM,.12);
-  return {tint:[.4,.25,.16],key:[1,.8,.6],cams:{main:{eye:[6.5,4.6,11],at:[0,1.1,0],fov:36,ap:.09}}}; };
+// How each scene is sized to sit on the table (see fit below).
+const FIT={};
 
-// The Relationship Desk: a tree in blossom growing from a desk, a person under every branch. One branch has gone bare.
-function desk(o,back){
-  const add=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k), unit=a=>{ const l=Math.hypot(...a)||1; return a.map(x=>x/l); }, WD=[.15,.082,.07], big=o.Q<.5?1.4:1, PINK=[1,.4,.46], CREAM=[1,.8,.66], top=.62;
-  // grow the wood first, so both versions share the same tree
-  const LIMBS=9, tips=[], wood=[], spine=[];
-  const grow=(p,d,l,w,k,limb)=>{ const n=k>2?4:3; let q=p; for(let i=0;i<n;i++){ const e=add(q,d,l/n), w2=w*(1-.42*(i+1)/n); wood.push([q,e,w*(1-.42*i/n),limb]); if(k<3) tips.push([e,limb,k]); if(k===3&&limb===0) spine.push(e);
-        if(k>0&&(i||k<3)) for(let m=0;m<(k===3?2:1);m++){ const t=unit(add(d,[o.j(1.7),o.j(1.0)+.22,o.j(1.7)],.85)); grow(e,t,l*(.5+o.r()*.16),w2*.58,k-1,limb); }
-        q=e; d=unit(add(d,[o.j(.42),o.j(.3)+(k===3?.03:.05),o.j(.42)])); } };
-  const trunk=[[0,top,0],[.07,1.0,.03],[-.03,1.42,-.02],[.03,1.8,0]]; for(let i=1;i<4;i++) wood.push([trunk[i-1],trunk[i],.2-.03*i,-1]);
-  for(let i=0;i<7;i++){ const a=i/7*TAU+.3, m=[Math.cos(a)*.27,top+.1,Math.sin(a)*.2]; wood.push([[Math.cos(a)*.06,top+.36,Math.sin(a)*.06],m,.06,-1],[m,[Math.cos(a)*(.6+o.r()*.3),top+.01,Math.sin(a)*.42],.036,-1]); } // roots
-  const az=i=>i?1.5+(i-1)/(LIMBS-2)*(TAU-2.55):.3; for(let i=0;i<LIMBS;i++){ const a=az(i), up=i===0?.3:.3+(i%3)*.3; grow(trunk[i%2?3:2],unit([Math.cos(a),up,Math.sin(a)*.9]),i===0?2.2:1.75+o.r()*.25,.07,3,i); } grow(trunk[3],[-.12,1,.05],1.75,.075,3,LIMBS); grow(trunk[3],[.3,1,-.35],1.5,.06,3,LIMBS);
-  for(const [a,b,w,l] of wood){ const bare=l===0&&!back; o.beam(a,b,w,bare?[.3,.32,.42]:WD,l===0&&back?.5:.14,w>.05?8:5); }
-  // blossom: small petals gathered along the twigs, never round balls
-  const lit=tips.filter(t=>t[1]), mine=tips.filter(t=>!t[1]);
-  const bloom=(list,count,a,b,k)=>{ const n=o.n(count); for(let i=0;i<n;i++){ const t=list[Math.floor(o.r()*list.length)], s=t[2]?.17:.27, u=Math.pow(o.r(),1.6); o.dot([t[0][0]+o.j(s*1.5),t[0][1]+o.j(s*.8)+.02,t[0][2]+o.j(s*1.5)],mul(lerp(a,b,u),k*(.3+o.r()*.8)),.018*big+o.r()*.022*big); } };
-  bloom(lit,35000,PINK,CREAM,.7);
-  if(back){ bloom(mine,7600,AM,CREAM,1.15); o.stream([[0,top,0],...trunk.slice(1,3),...spine],1500,mul(AM,1.8),.024,.9,.05); }
-  else for(let i=0;i<o.n(130);i++){ const t=mine[Math.floor(o.r()*mine.length)][0], x=t[0]+o.j(.4), z=t[2]+o.j(.4); o.dot([x,t[1],z],mul(PINK,.7),.022,[x+o.j(.6),.03,z+o.j(.6)],-(.05+o.r()*.05)); } // its last petals
-  for(let i=0;i<o.n(1100);i++){ const t=lit[Math.floor(o.r()*lit.length)][0]; o.dot(t,mul(lerp(PINK,CREAM,o.r()),.9),.022,[t[0]+o.j(1.6),.03,t[2]+o.j(1.6)],-(.04+o.r()*.06)); }
-  for(let i=0;i<o.n(2600);i++){ const a=o.r()*TAU, q=.8+Math.sqrt(o.r())*2.9; if(!back&&Math.cos(a-.12)>.8) continue; o.dot([Math.cos(a)*q,.015,Math.sin(a)*q],mul(lerp(PINK,CREAM,o.r()),.4+o.r()*.35),.022); }
-  // the desk
-  const dw=[.36,.2,.11]; o.box(0,top-.08,0,2.1,.08,1.05,dw,.16); for(const x of [-.78,.78]) o.box(x,0,0,.42,top-.08,.9,mul(dw,.6),.08); for(const y of [.1,.27,.42]) for(const x of [-.78,.78]) o.box(x,y,.455,.34,.1,.02,dw,.12);
-  o.pool(0,top+.012,0,.95,AM,.7);
-  // a person for every branch, and the people they came with
-  for(let i=0;i<LIMBS;i++){ const a=az(i), R=2.15+(i%2)*.35, x=Math.cos(a)*R, z=Math.sin(a)*R*.95; if(!i||Math.abs(x)<1.45&&z>0) continue; const c=lerp(CH,i%2?CO:AM,.3); o.person(x,0,z,c,{h:.86,n:460,b:.8}); if(i%2) o.person(x-Math.sin(a)*.36,0,z+Math.cos(a)*.36,lerp(CH,PINK,.4),{h:.8,n:420,b:.7}); o.pool(x,.012,z,.75,AM,.5); }
-  const px=back?1.95:2.75, pz=back?.5:.95; o.person(px,0,pz,back?AM:[.42,.55,1],{h:.88,n:back?620:430,b:back?1.3:.6,v:0,to2:true,via:back?[2.75,0,.95]:[1.95,0,.5]}); o.pool(px,.012,pz,back?1.1:.6,back?AM:BL,back?.9:.4);
-  if(back){ o.person(1.55,0,.85,CH,{h:.88,n:420,b:.95,via:[.75,0,.75]}); o.rise([px,.1,pz],.5,260,AM,.026,1.9,1.1); }
-  o.pool(0,.008,0,4.4,PINK,.34); o.cone([-.5,6.8,-1],[0,.6,0],2.6,CREAM,.2); o.dust(1100,[11,5,8],CREAM,.022,.4);
-  return {wind:[.004,1.1,0],gain:1.15,tint:back?[.8,.42,.3]:[.5,.27,.42],key:[1.2,.95,.85],cams:{main:{eye:[1.8,2.2,11.0],at:[.1,1.98,0],fov:35,ap:.014,far:1.52},quiet:{eye:[5.2,1.6,7.4],at:[1.55,1.6,.2],fov:35,ap:.026,far:1.3,x:.5}}};
-}
-S.desk=o=>desk(o,false); S.deskFix=o=>desk(o,true);
+// The kit: the same base, room, window, chair, dining table, tree and lamp post in every scene, so they look like one set.
+const F=.1; // the top of every model's base: stand everything on y=F
+const M={ ivory:[.34,.285,.215], cream:[.42,.35,.265], wall:[.20,.105,.072], dado:[.026,.036,.066], navy:[.014,.024,.052], walnut:[.062,.028,.015], oak:[.175,.088,.040], brass:[.38,.21,.055], brick:[.15,.048,.030], slate:[.045,.062,.095], stone:[.16,.135,.11], paving:[.115,.098,.085], grass:[.052,.088,.030], leaf:[.045,.095,.036], leaf2:[.085,.13,.040], blossom:[.46,.19,.20], red:[.42,.030,.020], rug:[.15,.020,.016], paper:[.50,.455,.385], ink:[.014,.018,.034], glass:[.03,.05,.11] };
+Object.assign(Set3.prototype,{
+  // every model stands on this round base; col is its surface (floor, grass, paving)
+  board(col=M.oak,R=3.12){ this.as(0,0,0,0,0,()=>{ this.disc(0,0,0,R,F-.025,M.navy,0,72); this.disc(0,F-.025,0,R-.05,.025,col,col===M.oak?7.7:0,72); }); },
+  // a point on a wall that faces the front ('back' wall) or the right ('left' wall): u along, v up, d out from it
+  on(face,x,y,z){ return face==='left'?(u,v,d=0)=>[x+d,y+v,z-u]:(u,v,d=0)=>[x+u,y+v,z+d]; },
+  // an arched window with a frame, bars and a sill. lit: 'dusk' (blue), 'warm' (amber) or 'dark'
+  window(face,x,y,z,w=.52,h=1.15,lit='dusk',arch=true){ const P=this.on(face,x,y,z), N=face==='left'?[1,0,0]:[0,0,1], g=lit==='warm'?[[1,.62,.22],.95]:lit==='dusk'?[[.11,.15,.40],.34]:[M.glass,.06], r=w/2, y1=arch?h-r:h, n=arch?14:1, O=q=>{ const L=[[-r-q,-q]]; if(arch) for(let i=0;i<=n;i++){ const a=Math.PI-i/n*Math.PI; L.push([Math.cos(a)*(r+q),y1+Math.sin(a)*(r+q)]); } else L.push([-r-q,h+q],[r+q,h+q]); L.push([r+q,-q]); return L; }, A=O(0), B=O(.045), c=M.cream;
+    this.as(x,y,z,0,0,()=>{ for(let i=1;i<A.length-1;i++) this.tri(P(...A[0],.012),P(...A[i+1],.012),P(...A[i],.012),N,g[0].map(v=>v*.5),g[1]);
+      for(let i=0;i<A.length;i++){ const j=(i+1)%A.length; this.quad(P(...B[i],.05),P(...B[j],.05),P(...A[j],.05),P(...A[i],.05),c); this.quad(P(...A[i],.05),P(...A[j],.05),P(...A[j],0),P(...A[i],0),mul(c,.7)); this.quad(P(...B[j],.05),P(...B[i],.05),P(...B[i],0),P(...B[j],0),c); }
+      const bar=(u0,v0,u1,v1)=>this.quad(P(u0,v0,.03),P(u1,v0,.03),P(u1,v1,.03),P(u0,v1,.03),c); bar(-.011,0,.011,h-.01); for(let k=1;k<=(arch?2:1);k++) bar(-r,y1*k/2-.011,r,y1*k/2+.011);
+      const s=P(0,-.075,.05); this.box(s[0],s[1],s[2],face==='left'?.13:w+.16,.045,face==='left'?w+.16:.13,c); }); },
+  // an open room on the base: back wall and left wall, panelled below, cream cap on top. wins: how many windows on the back wall
+  room({wins=4,lit='dusk',side=1,wall=M.wall,floor=M.oak,H=2.3}={}){ const X0=-2.42,X1=2.42,Z0=-1.62,Z1=1.35,T=.1; this.board(floor);
+    this.as(0,0,0,0,0,()=>{ this.box(0,F,Z0-T/2,X1-X0+2*T,H,T,wall); this.box(X0-T/2,F,(Z0+Z1)/2,T,H,Z1-Z0,wall); this.box(0,F,Z0+.02,X1-X0,.62,.04,M.dado); this.box(X0+.02,F,(Z0+Z1)/2,.04,.62,Z1-Z0,M.dado); this.box(0,F+.62,Z0+.03,X1-X0,.035,.06,M.cream); this.box(X0+.03,F+.62,(Z0+Z1)/2,.06,.035,Z1-Z0,M.cream);
+      this.box(0,F+H,Z0-T/2,X1-X0+2*T+.06,.055,T+.06,M.cream); this.box(X0-T/2,F+H,(Z0+Z1)/2+.03,T+.06,.055,Z1-Z0,M.cream); this.box(0,F,Z0+.045,X1-X0,.06,.05,M.walnut); this.box(X0+.045,F,(Z0+Z1)/2,.05,.06,Z1-Z0,M.walnut);
+      for(let i=0;i<13;i++) this.box(X0+(i+.5)*(X1-X0)/13,F+.12,Z0+.045,.27,.4,.02,mul(M.dado,1.35)); for(let i=0;i<8;i++) this.box(X0+.045,F+.12,Z0+(i+.5)*(Z1-Z0)/8,.02,.4,.27,mul(M.dado,1.35)); });
+    for(let i=0;i<wins;i++) this.window('back',X0+(i+.5)*(X1-X0)/wins,F+.8,Z0,.52,1.2,lit); for(let i=0;i<side;i++) this.window('left',X0,F+.8,Z0+(i+.5)*(Z1-Z0)/side,.52,1.2,lit);
+    return {X0,X1,Z0,Z1,H}; },
+  // a dining chair facing the direction ry (0: towards the front)
+  chair(x,y,z,ry=0,col=M.oak,seat=M.rug){ const c=Math.cos(ry), s=Math.sin(ry), P=(u,v,w)=>[x+u*c+w*s,y+v,z-u*s+w*c]; this.as(x,y,z,1,0,()=>{ const p=P(0,.2,0); this.box(p[0],p[1],p[2],.2,.03,.19,seat,0,ry); for(const [a,b] of [[-1,1],[1,1]]) this.beam(P(a*.085,0,b*.08),P(a*.085,.2,b*.08),.012,col,0,4); for(const a of [-1,1]) this.beam(P(a*.085,0,-.085),P(a*.085,.46,-.11),.012,col,0,4); this.beam(P(-.085,.45,-.11),P(.085,.45,-.11),.014,col,0,4); this.beam(P(-.085,.34,-.1),P(.085,.34,-.1),.01,col,0,4); }); },
+  // a round dining table with a cloth to the floor (top at y+.36)
+  cloth(x,y,z,R=.36,col=M.cream,h=.36){ this.as(x,y,z,1,0,()=>{ const n=72, w=(a,t)=>R*(1+.02*t)+t*(.045*Math.cos(a*12)+.02*Math.cos(a*5+x*9)), p=(a,t)=>[x+Math.cos(a)*w(a,t),y+h*(1-t),z+Math.sin(a)*w(a,t)], q=(a,t)=>{ const e=.02,A=p(a-e,t),B=p(a+e,t),u=[B[0]-A[0],0,B[2]-A[2]],l=Math.hypot(u[0],u[2]); return [u[2]/l,.12,-u[0]/l]; };
+    for(let i=0;i<n;i++){ const a=i/n*TAU,b=(i+1)/n*TAU; this.tri([x,y+h,z],p(b,0),p(a,0),[0,1,0],col); for(const [k,m] of [[0,.4],[.4,1]]) for(const [c,t] of [[a,k],[a,m],[b,m],[a,k],[b,m],[b,k]]) this.s.push(...p(c,t),...q(c,t),...col,0,...this.spin); } }); },
+  // a clump of leaves, hedge or bush: a faceted ball
+  clump(x,y,z,R,col=M.leaf,sq=.85){ const t=(1+Math.sqrt(5))/2, V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]], I=[0,11,5,0,5,1,0,1,7,0,7,10,0,10,11,1,5,9,5,11,4,11,10,2,10,7,6,7,1,8,3,9,4,3,4,2,3,2,6,3,6,8,3,8,9,4,9,5,2,4,11,6,2,10,8,6,7,9,8,1], u=v=>{ const l=Math.hypot(...v), k=1+.1*Math.sin(v[0]/l*7+x*9)*Math.cos(v[2]/l*6+z*7); return [x+v[0]/l*R*k,y+v[1]/l*R*k*sq,z+v[2]/l*R*k]; }, mid=(a,b)=>a.map((q,i)=>(q+b[i])/2);
+    for(let i=0;i<60;i+=3){ const [a,b,c]=[V[I[i]],V[I[i+1]],V[I[i+2]]], d=mid(a,b),e=mid(b,c),f=mid(c,a); const n0=v=>{const l=Math.hypot(...v);return v.map(q=>q/l*1.9);}; for(const T of [[a,d,f],[d,b,e],[f,e,c],[d,e,f]]){ const [p,q,r]=T.map(v=>u(n0(v))); this.quad3(p,q,r,mul(col,.88+.24*this.r())); } } },
+  quad3(a,b,c,col,e=0){ const u=b.map((x,i)=>x-a[i]), v=c.map((x,i)=>x-a[i]), n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]], l=Math.hypot(...n)||1; this.tri(a,b,c,n.map(q=>q/l),col,e); },
+  // a round tree, h tall, that sways a little
+  tree(x,y,z,h=1,col=M.leaf){ this.as(x,y,z,2,.012,()=>{ this.beam([x,y,z],[x,y+h*.55,z],h*.035,M.walnut,0,6); const R=h*.24; for(const [a,b,c,k] of [[0,.72,0,1.15],[.62,.6,.25,.8],[-.6,.62,.2,.82],[.1,.6,-.6,.8],[-.1,.98,.05,.72]]) this.clump(x+a*R,y+h*b,z+c*R,R*k,col); }); },
+  // a street or room lamp on a post, with its glow
+  post(x,y,z,h=.8){ this.as(x,y,z,1,0,()=>{ this.beam([x,y,z],[x,y+h,z],.014,M.ink,0,6); this.disc(x,y,z,.045,.03,M.ink,0,12); this.box(x,y+h,z,.075,.1,.075,[1,.7,.32],1.6); this.box(x,y+h+.1,z,.1,.018,.1,M.ink); }); this.pool(x,y+.012,z,.42,AM,.16,24); },
+  // a chandelier that hangs from nothing (a thin cord going up)
+  chandelier(x,y,z,R=.3){ this.as(x,y,z,4,.01,()=>{ this.beam([x,y,z],[x,y+R*1.5,z],.008,M.brass,0,4); for(const [q,v,n] of [[R,0,10],[R*.55,R*.38,6]]){ for(let i=0;i<24;i++){ const a=i/24*TAU,b=(i+1)/24*TAU; this.beam([x+Math.cos(a)*q,y+v,z+Math.sin(a)*q],[x+Math.cos(b)*q,y+v,z+Math.sin(b)*q],.011,M.brass,0,4); } for(let i=0;i<n;i++){ const a=i/n*TAU, X=x+Math.cos(a)*q, Z=z+Math.sin(a)*q; this.beam([X,y+v,Z],[X,y+v+.05,Z],.009,M.cream,0,4); this.beam([X,y+v+.05,Z],[X,y+v+.09,Z],.008,[1,.72,.32],3,4); this.beam([X,y+v,Z],[x,y+R*.9,z],.004,M.brass,0,3); } } }); },
+});
+// The one camera: same lens and height for every close view. turn: degrees round (18 is the main view), up: degrees above (10 to 24)
+const shot=(at,dist,turn=18,up=16,more={})=>{ const a=turn/57.2958, b=up/57.2958; return {eye:[at[0]+dist*Math.sin(a)*Math.cos(b),at[1]+dist*Math.sin(b),at[2]+dist*Math.cos(a)*Math.cos(b)],at,fov:30,ap:.02,far:1.7,x:.31,...more}; };
+
+// The empty table, with sparks in the air, before anything is built on it.
+S.dark=(o)=>{ const n=o.n(5200); for(let i=0;i<n;i++){ const a=o.r()*TAU, q=.4+Math.pow(o.r(),.7)*3.6; o.dot([Math.cos(a)*q,.05+Math.pow(o.r(),1.6)*3.6,Math.sin(a)*q],mul(lerp(AM,CH,o.r()),.2+o.r()*.5),.02); }
+  return {mood:-.75,cams:{}}; };
 
 {
-// Two places: a candlelit ballroom (the opening shot) and an imaginary campus at night with one lit way through it.
-const unit3=v=>{ const l=Math.hypot(...v)||1; return v.map(x=>x/l); };
-// a turned shape: profile is [radius, height] pairs; smooth normals; f(angle, i) may shape the radius and the shade
-function lathe(o,x,y,z,pr,n,col,e=0,f=null){
-  const m=pr.length, P=[], K=[]; for(let i=0;i<n;i++){ const a=i/n*TAU, c=Math.cos(a), s=Math.sin(a); for(let k=0;k<m;k++){ const q=f?f(a,k):null, r=pr[k][0]*(q?q[0]:1); P.push(c*r,pr[k][1],s*r); K.push(q?q[1]:1); } }
-  const G=new Array(n*m), at=(i,k)=>{ const h=i*m+k; if(G[h]) return G[h]; const u=((i+1)%n*m+k)*3, v=((i+n-1)%n*m+k)*3, p=(i*m+Math.min(m-1,k+1))*3, q=(i*m+Math.max(0,k-1))*3, w=h*3, A=P[u]-P[v],B=P[u+1]-P[v+1],C=P[u+2]-P[v+2],D=P[p]-P[q],E=P[p+1]-P[q+1],F=P[p+2]-P[q+2];
-    let a=C*E-B*F,b=A*F-C*D,c=B*D-A*E; const l=Math.hypot(a,b,c)||1; const g=K[h]; return G[h]=[x+P[w],y+P[w+1],z+P[w+2],a/l,b/l,c/l,col[0]*g,col[1]*g,col[2]*g,e.length?e[k]:e,0,0,0,0]; };
-  for(let i=0;i<n;i++){ const j=(i+1)%n; for(let k=0;k<m-1;k++){ const a=at(i,k),b=at(i,k+1),c=at(j,k+1),d=at(j,k); o.s.push(...a,...b,...c,...a,...c,...d); } } }
-// make a thing once at the origin, then set copies of it down (turned by a, scaled by k)
-const cast=(o,f)=>{ const s=o.s; o.s=[]; o.deep++; f(); o.deep--; const t=o.s; o.s=s; return t; };
-const put=(o,t,x,y,z,a=0,k=1,kind=1,amp=0)=>{ if(!o.deep) return o.as(x,y,z,kind,amp,()=>put(o,t,x,y,z,a,k)); const c=Math.cos(a), s=Math.sin(a), q=o.s; for(let i=0;i<t.length;i+=14) q.push(x+(t[i]*c-t[i+2]*s)*k,y+t[i+1]*k,z+(t[i]*s+t[i+2]*c)*k,t[i+3]*c-t[i+5]*s,t[i+4],t[i+3]*s+t[i+5]*c,t[i+6],t[i+7],t[i+8],t[i+9],0,0,0,0); };
-// a small flame on a candle
-const flame=(o,x,y,z,h)=>{ o.fl||=cast(o,()=>lathe(o,0,0,0,[[.001,0],[.2,.26],[.13,.62],[.001,1]],6,[1,.56,.2],[1.2,3.4,3,1.6])); put(o,o.fl,x,y,z,0,h,7); o.dot([x,y+h*.4,z],mul(AM,.75),h*2.4); };
-
-S.gala=(o)=>{
-  const IV=[.37,.29,.215], GILT=[.2,.125,.05], TOP=.44, R=.62, EYE=[1.05,1.34,4.55], big=o.Q<.5?1.35:1, PINK=[1,.42,.42], CREAM=[1,.8,.62];
-  // ---- tables
-  const cloth=(x,z,k,n,rows)=>{ const pr=[], ph=o.r()*6; for(let i=0;i<=rows;i++){ const t=i/rows; pr.push([R+.012+.17*Math.pow(t,1.5),TOP-(TOP-.004)*t]); }
-    lathe(o,x,0,z,pr,n,IV,.05,(a,i)=>{ const t=i/rows, w=Math.cos(a*k+ph+Math.sin(a*3+ph)*.7); return [1+.062*Math.pow(t,.7)*w, (.36+.5*(w*.5+.5))*(1-.45*t)+(i?0:.25)]; });
-    const rg=[0,.16,.34,.5,R+.012], m=n>100?48:26, g=r=>.12+.5*Math.exp(-r*r*8); for(let i=0;i<m;i++){ const a=i/m*TAU,b=(i+1)/m*TAU, P=(q,r)=>[x+Math.cos(q)*r,TOP+.001,z+Math.sin(q)*r,0,1,0,...IV,g(r),0,0,0,0]; for(let j=0;j<4;j++) o.s.push(...P(a,rg[j]),...P(a,rg[j+1]),...P(b,rg[j+1]),...P(a,rg[j]),...P(b,rg[j+1]),...P(b,rg[j])); } };
-  const chair=(cx,cz,a,fine)=>{ const f=[Math.cos(a),Math.sin(a)], s=[-f[1],f[0]], w=.105, P=(u,y,v)=>[cx+s[0]*u+f[0]*v,y,cz+s[1]*u+f[1]*v], c=GILT, t=fine?.0075:.009, n=fine?5:3; // f points away from the table
-    o.box(cx,.255,cz,.21,.018,.2,mul(c,.8),.02,-a); o.box(cx,.272,cz,.19,.022,.18,[.17,.12,.09],.03,-a);
-    for(const u of [-w,w]){ o.beam(P(u,0,-.09),P(u*.95,.26,-.09),t,c,.03,n); o.beam(P(u,0,.12),P(u*.95,.27,.09),t,c,.03,n); o.beam(P(u*.95,.27,.09),P(u*.9,.6,.13),t,c,.05,n); }
-    o.beam(P(-w*.95,.6,.13),P(w*.95,.6,.13),t*1.15,c,.08,n); if(fine){ o.beam(P(-w*.9,.52,.12),P(w*.9,.52,.12),t*.7,c,.05,5); o.beam(P(-w*.9,.34,.1),P(w*.9,.34,.1),t*.7,c,.05,5); for(const u of [-.066,-.033,0,.033,.066]) o.beam(P(u,.34,.1),P(u,.6,.13),.0042,c,.05,4); for(const u of [-w,w]) o.beam(P(u,.12,-.09),P(u,.12,.11),.005,c,.03,4); }
-    else { o.beam(P(-w*.9,.5,.12),P(w*.9,.5,.12),t*.7,c,.05,3); for(const u of [-.045,.045]) o.beam(P(u,.27,.09),P(u,.6,.13),.006,c,.05,3); } };
-  const CH1=cast(o,()=>chair(0,0,0,true)), CH0=cast(o,()=>chair(0,0,0,false));
-  // clear glass: only its edges and two streaks show
-  const glass=(x,z,h,r,wine)=>{ const v=unit3([EYE[0]-x,0,EYE[2]-z]), va=Math.atan2(v[2],v[0]), y=TOP+.002, pr=[[r*.62,h*.46],[r,h*.6],[r*.98,h*.76],[r*.78,h]], K=[.34,.42,.4,.62], n=12, V=(i,k)=>{ const a=i/n*TAU, d=Math.cos(a-va), ed=Math.pow(1-Math.abs(d),2.2), st=Math.pow(Math.max(0,Math.cos(a-va-.75)),30)*1.1; return [x+Math.cos(a)*pr[k][0],y+pr[k][1],z+Math.sin(a)*pr[k][0],1,.86,.66,K[k]*(.32+ed*.95+st)]; };
-    let A=[0,1,2,3].map(k=>V(0,k)); for(let i=0;i<n;i++){ const B=[0,1,2,3].map(k=>V(i+1,k)); for(let k=0;k<3;k++) o.g.push(...A[k],...A[k+1],...B[k+1],...A[k],...B[k+1],...B[k]); A=B; }
-    if(wine) lathe(o,x,y,z,[[.001,h*.47],[r*.6,h*.48],[r*.93,h*.62],[.001,h*.62]],10,wine,.35); o.beam([x,y,z],[x,y+h*.46,z],.0032,[.5,.42,.32],.25,3); if(wine!==undefined) o.disc(x,y,z,r*.75,.003,[.3,.25,.2],.2,12);
-    o.dot([x+Math.cos(va+.7)*r*.8,y+h*.97,z+Math.sin(va+.7)*r*.8],mul(WH,1.5),.011); o.dot([x+Math.cos(va-.5)*r,y+h*.62,z+Math.sin(va-.5)*r],mul(CH,.9),.008); };
-  // one blossom: five cupped petals
-  const bloom=(p,d,s,c)=>{ d=unit3(d); const u=unit3(Math.abs(d[1])>.9?[1,0,0]:[-d[2],0,d[0]]), v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]], q=o.r()*TAU, A=(a,r,h)=>p.map((x,k)=>x+(u[k]*Math.cos(a)+v[k]*Math.sin(a))*r+d[k]*h);
-    for(let i=0;i<5;i++){ const a=q+i/5*TAU, w=.58, cc=mul(c,.8+o.r()*.4), n=unit3(A(a,-.5,1).map((x,k)=>x-p[k])), a0=A(a,s*.08,0), a1=A(a-w,s*.68,s*.2), a2=A(a,s*1.05,s*.36), a3=A(a+w,s*.68,s*.2); o.s.push(...a0,...n,...mul(cc,.5),.1,0,0,0,0,...a1,...n,...cc,.16,0,0,0,0,...a2,...n,...cc,.2,0,0,0,0,...a0,...n,...mul(cc,.5),.1,0,0,0,0,...a2,...n,...cc,.2,0,0,0,0,...a3,...n,...cc,.16,0,0,0,0); } o.dot(A(0,0,s*.16),mul(AM,.7),s*.34); };
-  // ---- the hero table
-  const hx=0, hz=0; cloth(hx,hz,22,154,8);
-  for(let i=0;i<10;i++){ const a=i/10*TAU+.16, f=[Math.cos(a),Math.sin(a)], s=[-f[1],f[0]], P=(u,v)=>[hx+f[0]*v+s[0]*u,hz+f[1]*v+s[1]*u];
-    const [px,pz]=P(0,.485); lathe(o,px,TOP+.002,pz,[[.001,.004],[.05,.004],[.062,.007],[.088,.013],[.09,.011],[.06,.001]],22,[.5,.44,.37],[.1,.1,.1,.34,.3,.05]);
-    const [nx,nz]=P(0,.485); o.box(nx,TOP+.012,nz,.034,.007,.1,[.3,.15,.13],.16,-a+.12); o.box(nx,TOP+.018,nz,.05,.006,.022,[.5,.33,.13],.2,-a+.12); for(const [u,l] of [[-.108,.11],[.106,.12],[.12,.1]]){ const p=P(u,.485); o.box(p[0],TOP+.003,p[1],l,.003,.006,[.7,.56,.36],.25,-a); }
-    glass(...P(.1,.365),.15,.03,i%3===0?[.2,.02,.03]:null); glass(...P(.045,.33),.17,.02,i%3===1?[.75,.45,.13]:null);
-    put(o,CH1,hx+f[0],0,hz+f[1],a); }
-  // centrepiece: a low bowl, arching blossom branches, candles among them
-  lathe(o,hx,TOP,hz,[[.05,0],[.03,.02],[.03,.05],[.1,.09],[.115,.13],[.1,.13]],18,[.32,.2,.08],.12);
-  const petals=[[.62,.26,.27],[.72,.5,.42],[.7,.36,.34],[.8,.64,.52]];
-  for(let i=0;i<64;i++){ const a=i*GA, q=Math.sqrt((i+.5)/64), d=[Math.cos(a)*q,1.05-q*.75,Math.sin(a)*q]; bloom([hx+d[0]*.17,TOP+.11+d[1]*.12,hz+d[2]*.17],d,.036+o.r()*.018,petals[i%4]); }
-  for(let i=0;i<30;i++){ const a=i*GA, q=.13+o.r()*.09, t=[hx+Math.cos(a)*q,TOP+.09+o.r()*.09,hz+Math.sin(a)*q], w=[-Math.sin(a)*.018,0,Math.cos(a)*.018], e=[t[0]+Math.cos(a)*.08,t[1]+.02-o.r()*.05,t[2]+Math.sin(a)*.08]; o.tri(add(t,w,-1),e,add(t,w,1),unit3([Math.cos(a)*.4,.9,Math.sin(a)*.4]),[.05,.085,.045],.1); }
-  for(let i=0;i<9;i++){ const a=i/9*TAU+.5; let p=[hx+Math.cos(a)*.05,TOP+.14,hz+Math.sin(a)*.05], d=[Math.cos(a)*.42,1,Math.sin(a)*.42]; const L=.075+o.r()*.03; for(let k=0;k<6;k++){ d=unit3([d[0]+Math.cos(a)*.17+o.j(.3),d[1]-.13,d[2]+Math.sin(a)*.17+o.j(.3)]); const q=add(p,d,L); o.beam(p,q,.0055-.0007*k,[.09,.05,.035],.08,4); p=q; if(k>0) for(let m=0;m<2;m++) bloom([p[0]+o.j(.035),p[1]+o.j(.03),p[2]+o.j(.035)],[o.j(1),.4+o.r(),o.j(1)],.02+o.r()*.013,petals[(i+k+m)%4]); } }
-  for(let i=0;i<6;i++){ const a=i/6*TAU+.3, x=hx+Math.cos(a)*.255, z=hz+Math.sin(a)*.255, h=.13+(i%2)*.075; lathe(o,x,TOP,z,[[.03,0],[.03,.006],[.007,.014],[.007,.05],[.015,.06]],8,[.42,.27,.1],.12); o.beam([x,TOP+.05,z],[x,TOP+.05+h,z],.0085,[.62,.48,.33],.3,8); flame(o,x,TOP+.055+h,z,.042); }
-  for(let i=0;i<8;i++){ const a=i/8*TAU+.1, x=hx+Math.cos(a)*.345, z=hz+Math.sin(a)*.345; lathe(o,x,TOP+.002,z,[[.016,0],[.02,.028]],8,[.9,.42,.12],.8); o.dot([x,TOP+.02,z],mul(AM,.7),.05); }
-  for(let i=0;i<o.n(90);i++){ const a=o.r()*TAU, q=.12+o.r()*.4; o.dot([hx+Math.cos(a)*q,TOP+.006,hz+Math.sin(a)*q],mul(lerp(PINK,CREAM,o.r()),.5),.011); }
-  o.pool(hx,TOP+.006,hz,.6,AM,.4);
-  // seated at it: the near chairs are still free
-  const RIM=()=>lerp([1,.5,.24],[1,.74,.5],o.r()); let guests=0; const sit=(x,z,a,Rr,h,col,b)=>{ o.person(x+Math.cos(a)*Rr,0,z+Math.sin(a)*Rr,col,{h,seated:true,n:14,b}); guests++; }, stand=(x,z,v,h=1,col=CH,b=.8)=>{ o.person(x,0,z,col,{h,v,n:16,b}); guests++; };
-  for(const i of [0,4,5,6,7,8,9]) sit(hx,hz,i/10*TAU+.16,.98,1,RIM(),.5);
-  // ---- twelve more, with less and less detail
-  const spots=[[-2.05,-2.3],[2.0,-2.5],[-4.3,-3.9],[-.35,-4.7],[3.5,-5.0],[-2.8,-6.4],[1.5,-7.1],[-5.4,-7.0],[4.5,-7.7],[-.9,-9.0],[-3.9,-9.3],[2.7,-9.7]];
-  spots.forEach(([x,z],t)=>{ const nr=t<5; cloth(x,z,nr?18:13,nr?80:46,nr?5:3); o.pool(x,TOP+.006,z,.62,AM,.62); const q0=o.r()*TAU;
-    for(let i=0;i<10;i++){ const a=i/10*TAU+q0; put(o,CH0,x+Math.cos(a),0,z+Math.sin(a),a); if((i*7+t*3)%10<(t%3?8:7)) sit(x,z,a,.98,1,RIM(),.42);
-      o.disc(x+Math.cos(a)*.48,TOP+.002,z+Math.sin(a)*.48,.08,.006,[.5,.42,.33],.28,nr?10:6); for(const u of [-.05,.06]){ const gx=x+Math.cos(a+u*2.4)*.36, gz=z+Math.sin(a+u*2.4)*.36; if(nr) glass(gx,gz,.15,.025); else o.dot([gx,TOP+.12,gz],mul(CH,.9),.014); } }
-    lathe(o,x,TOP,z,[[.05,0],[.03,.05],[.1,.11],[.001,.14]],8,[.3,.19,.08],.12);
-    for(let i=0;i<(nr?34:16);i++){ const a=i*GA, m=nr?34:16, q=Math.sqrt((i+.5)/m), d=[Math.cos(a)*q,1.05-q*.7,Math.sin(a)*q]; bloom([x+d[0]*.17,TOP+.12+d[1]*.15,z+d[2]*.17],d,nr?.055:.075,petals[(i+t)%4]); }
-    for(let i=0;i<o.n(110);i++){ const a=o.r()*TAU, q=o.r()*.26; o.dot([x+Math.cos(a)*q,TOP+.2+o.r()*.3*(1-q),z+Math.sin(a)*q],mul(lerp(PINK,CREAM,o.r()),.4),.013); }
-    for(let i=0;i<(nr?5:4);i++){ const a=i/(nr?5:4)*TAU+t, cx=x+Math.cos(a)*.25, cz=z+Math.sin(a)*.25, h=.17+(i%2)*.07; o.beam([cx,TOP,cz],[cx,TOP+h,cz],.01,[.62,.48,.33],.3,4); flame(o,cx,TOP+h,cz,.05); } });
-  // ---- guests on their feet, in twos and threes, and a few on their way across
-  for(const [x,z,v] of [[1.22,-1.15,1],[1.5,-1.4,0], [-1.72,.1,0],[-2.08,-.1,1],[-1.86,-.45,0], [.42,-2.55,1],[.1,-2.8,0], [-3.5,-1.9,0],[-3.85,-1.65,1], [3.6,-2.9,1],[3.95,-3.1,0],[3.7,-3.35,0], [-2.0,-4.5,0],[-2.3,-4.7,1], [1.5,-4.9,0],[1.8,-5.15,1],[1.35,-5.3,0], [-.6,-6.7,1],[-.95,-6.9,0], [.7,-8.8,0],[1.0,-9.0,1]]) stand(x,z,v,v===1?.95:1.02,RIM(),v===1?.62:.46);
-  o.walk([[-1.1,0,-1.3],[.55,0,-3.6],[.35,0,-6.0]],2,[1,.6,.36],.3,{h:1,n:16,b:.5,w:.05}); o.walk([[5.2,0,-1.2],[3.4,0,-1.25],[1.1,0,-1.45]],2,[1,.6,.36],.28,{h:1,n:16,b:.5,w:.05}); guests+=4;
-  // ---- chandeliers: brass rings, curved arms, and swags of cut glass
-  const B=[.42,.26,.09], ringAt=(r,y,m,f)=>{ for(let i=0;i<m;i++) f(i/m*TAU,(i+1)/m*TAU); };
-  const METAL=cast(o,()=>{ lathe(o,0,.12,0,[[.02,0],[.06,.1],[.025,.24],[.05,.5],[.025,.7],[.09,1.08]],8,B,.2); for(const [r,yy,c] of [[.66,.42,14],[.4,.86,8]]){ ringAt(r,yy,22,(a,b)=>o.beam([Math.cos(a)*r,yy,Math.sin(a)*r],[Math.cos(b)*r,yy,Math.sin(b)*r],.011,B,.4,3));
-    for(let i=0;i<c;i++){ const a=i/c*TAU, p=[Math.cos(a)*r,yy,Math.sin(a)*r]; o.beam(p,[p[0],yy+.1,p[2]],.011,[.8,.62,.4],.6,4); let q=[0,yy-.08,0]; for(let j=1;j<=4;j++){ const t=j/4, e=[Math.cos(a)*r*t,yy-.08-Math.sin(t*Math.PI)*.1+.08*t,Math.sin(a)*r*t]; o.beam(q,e,.007,B,.18,3); q=e; } } } });
-  const chand=(x,y,z,s,k)=>{ const rT=.1*s, r1=.66*s, r2=.4*s, y1=y+.42*s, y2=y+.86*s, yT=y+1.22*s, nn=big*.0125*s+.003; o.beam([x,yT,z],[x,7,z],.012*s,B,.05,5); put(o,METAL,x,y,z,0,s);
-    for(const [r,yy,c] of [[r1,y1,14],[r2,y2,8]]) for(let i=0;i<c;i++){ const a=i/c*TAU, px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r; flame(o,px,yy+.1*s,pz,.06*s); for(let j=0,m=o.n(5*k);j<m;j++) o.dot([px,yy-.03*s-j/m*.13*s,pz],mul(WH,1.1),nn); }
-    const strand=(a0,ra,ya,a1,rb,yb,sag,m)=>{ m=o.n(m*k); for(let i=0;i<m;i++){ const t=(i+.5)/m, a=a0+(a1-a0)*t, r=ra+(rb-ra)*t-Math.sin(t*Math.PI)*sag*.6; o.dot([x+Math.cos(a)*r,ya+(yb-ya)*t-Math.sin(t*Math.PI)*sag,z+Math.sin(a)*r],mul(lerp([1,.86,.66],AM,o.r()*.8),(o.r()<.1?2:.24+o.r()*.36)),nn*(o.r()<.12?1.5:.95)); } };
-    for(let i=0;i<34;i++){ const a=i/34*TAU; strand(a,rT,yT,a,r2,y2+.02,.09*s,16); strand(a,r2,y2,a,r1,y1+.02,.13*s,17); strand(a,r1,y1,a,.05*s,y,.05*s,24); }
-    for(let i=0;i<14;i++) strand(i/14*TAU,r1,y1,(i+1)/14*TAU,r1,y1,.1*s,12); for(let i=0;i<o.n(30*k);i++) o.dot([x+o.j(.05*s),y-.02*s-o.r()*.09*s,z+o.j(.05*s)],mul(WH,1.3),nn); };
-  chand(.5,1.82,-3.0,.95,1.4); chand(-2.6,2.02,-5.0,1.05,1.1); chand(2.9,2.2,-6.2,1.05,1); chand(-.3,2.3,-8.4,1.05,.8);
-  // ---- the room: tall night windows, drapes, columns
-  const WL=[.075,.05,.042], STONE=[.17,.125,.095], zb=-11.6, ww=.78, top=4.2;
-  o.quad([-13,0,zb],[13,0,zb],[13,7,zb],[-13,7,zb],WL,.05); o.box(0,0,zb+.05,26,.55,.1,mul(WL,1.3),.04); for(const [y,h,d] of [[5.45,.1,.2],[5.55,.12,.34],[5.67,.08,.46]]) o.box(0,y,zb+d/2,26,h,d,STONE,.06);
-  o.quad([-13,7,zb],[13,7,zb],[13,7,9],[-13,7,9],mul(WL,.8),.03); for(const x of [-9.2,8.4]) o.quad([x,0,zb],[x,0,9],[x,7,9],[x,7,zb],WL,.04); for(let i=0;i<6;i++) o.box(0,6.7,zb+1+i*2.6,26,.3,.3,STONE,.02);
-  const arch=(x,z,w,y0,y1,f)=>{ const m=12; let a=null; for(let i=0;i<=m;i++){ const t=Math.PI*(1-i/m), p=[x+Math.cos(t)*w,y1+Math.sin(t)*w]; if(a) f(a,p); a=p; } };
-  for(let i=-4;i<=4;i++){ const x=i*2.75+.55, z=zb+.02;
-    const face=(w,dz,c,e0,e1)=>{ const V=(px,py)=>[px,py,z+dz,0,0,1,...c,e0+(e1-e0)*Math.min(1,py/(top+w)),0,0,0,0]; o.s.push(...V(x-w,.6),...V(x+w,.6),...V(x+w,top),...V(x-w,.6),...V(x+w,top),...V(x-w,top)); arch(x,z,w,.6,top,(a,b)=>o.s.push(...V(x,top),...V(...a),...V(...b))); };
-    face(ww+.13,.02,STONE,.05,.05); face(ww,.04,[.045,.11,.24],.8,.16);
-    for(const u of [-.39,0,.39]) o.box(x+u,.6,z+.06,.03,top-.6+Math.sqrt(ww*ww-u*u),.03,[.05,.035,.03],0); for(const y of [1.5,2.4,3.3,4.2]) o.box(x,y,z+.06,ww*2,.03,.03,[.05,.035,.03],0);
-    // drapes, gathered at the waist
-    for(const s of [-1,1]){ const n=16, W=(y)=>y>1.7?.24+.42*Math.pow((y-1.7)/3.3,1.3):.24+.1*(1.7-y), P=(u,y)=>{ const w=W(y), q=x+s*(ww+.3)-s*w*u, f=Math.cos(u*21+i)*.045; return [q,y,z+.24+f]; }; const ys=[.02,.9,1.6,1.8,2.6,3.6,4.9];
-      for(let k=0;k<n;k++) for(let j=0;j<ys.length-1;j++){ const u=k/n,v=(k+1)/n, V=(a,y)=>{ const nx=Math.sin(a*21+i)*.045*21/W(y)*-s, l=Math.hypot(nx,1); return [...P(a,y),-nx/l,0,1/l,...mul([.2,.035,.045],.3+.7*(.5+.5*Math.cos(a*21+i))),.1,0,0,0,0]; }; o.s.push(...V(u,ys[j]),...V(v,ys[j]),...V(v,ys[j+1]),...V(u,ys[j]),...V(v,ys[j+1]),...V(u,ys[j+1])); }
-      o.beam([x+s*(ww+.32),1.68,z+.3],[x+s*(ww+.04),1.72,z+.32],.025,[.5,.3,.1],.3,5); }
-    o.box(x,4.9,z+.3,(ww+.4)*2,.16,.1,[.16,.03,.04],.1); }
-  const COL=cast(o,()=>lathe(o,0,0,0,[[.3,0],[.3,.16],[.26,.2],[.27,.26],[.21,.32],[.215,.4],[.18,4.9],[.22,4.96],[.2,5.02],[.31,5.25],[.31,5.4]],14,STONE,.05,(a,i)=>[1,.75+.25*Math.cos(a*7)])), column=(x,z)=>{ put(o,COL,x,0,z); o.beam([x,2.15,z+.22],[x,2.4,z+.3],.012,[.5,.3,.1],.3,5); for(const u of [-.09,.09]) flame(o,x+u,2.42,z+.3,.06); };
-  for(const z of [-10.4,-7.6,-4.8,-2.0]) for(const x of [-6.6,6.1]) column(x,z); for(let i=-4;i<4;i++) column(i*2.75+.55+1.375,zb+.35);
-  for(const y of [5.4]) for(const x of [-6.6,6.1]) o.box(x,y,-6,.7,.3,12,STONE,.05);
-  // moonlight through the tall windows, warm light under the chandeliers, dust in both
-  for(const i of [-2,-1,0,1]){ const x=i*2.75+.55; o.cone([x-.2,5.35,zb+.3],[x+1.3,0,zb+5.4],1.25,[.4,.58,1],.56,.55); o.pool(x+1.3,.006,zb+5.4,1.3,[.3,.48,1],.4); }
-  o.cone([.75,3.2,-2.9],[.2,.3,-.6],1.9,lerp(AM,CH,.5),.42,.3); o.pool(0,.005,-3,9,[1,.4,.17],.36); o.pool(0,.007,0,1.9,[1,.45,.18],.34);
-  for(let i=0;i<o.n(1500);i++){ const x=(o.r()-.55)*10, z=2.5-o.r()*12, y=o.r()*3.4; o.dot([x,y,z],mul(lerp(AM,CH,o.r()),.2+o.r()*.4),.007+o.r()*.006,[x+o.j(.8),y+.3+o.r()*.4,z+o.j(.8)],-(.03+o.r()*.05)); }
-  return {gain:1.5,tint:[.62,.32,.16],key:[1.0,.72,.5],lamp:{p:[hx,1.02,hz+.1],c:[2.3,1.32,.58],r:2.7},guests,cams:{main:{eye:EYE,at:[.05,.92,0],fov:36,ap:.012,far:1.72},wide:{eye:[-3.4,2.7,6.2],at:[.1,.95,-1.6],fov:38,ap:.012,far:1.35},close:{eye:[1.15,.95,2.35],at:[-.05,.6,0],fov:36,ap:.02,far:1.7}}};
-};
-const add=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k);
-
-// Atlas: an imaginary campus, and one lit way through it to an open door.
-S.atlas=(o)=>{
-  const ST=[.115,.12,.15], TRIM=[.2,.2,.225], SLT=[.036,.052,.084], GLASS=[.05,.09,.2], GOLD=[1,.6,.2], LAWN=[.018,.045,.042], big=o.Q<.5?1.3:1, DZ=-2.6;
-  // a building: walls, a pitched roof with eaves, gables, arched windows. Local x runs along the ridge.
-  const frame=(x,z,ry)=>{ const c=Math.cos(ry), s=Math.sin(ry); return (X,Y,Z)=>[x+X*c+Z*s,Y,z-X*s+Z*c]; };
-  const win=(P,w,h,col,e,seg=6)=>{ // P(u,v,out) on a wall
-    const face=(W,H0,H1,q,c,ee)=>{ const f=(a,b,d)=>{ const A=P(...a),B=P(...b),C=P(...d); const u=B.map((v,i)=>v-A[i]),t=C.map((v,i)=>v-A[i]); o.tri(A,B,C,unit3([u[1]*t[2]-u[2]*t[1],u[2]*t[0]-u[0]*t[2],u[0]*t[1]-u[1]*t[0]]),c,ee); }; f([-W,H0,q],[W,H0,q],[W,H1,q]); f([-W,H0,q],[W,H1,q],[-W,H1,q]); for(let i=0;i<seg;i++){ const a=i/seg*Math.PI,b=(i+1)/seg*Math.PI; f([0,H1,q],[Math.cos(a)*W,H1+Math.sin(a)*W*1.25,q],[Math.cos(b)*W,H1+Math.sin(b)*W*1.25,q]); } };
-    face(w+.022,-.03,h,.008,TRIM,.05); face(w,0,h,.014,col,e); const b=(u0,v0,u1,v1)=>o.quad(P(u0,v0,.02),P(u1,v0,.02),P(u1,v1,.02),P(u0,v1,.02),[.05,.05,.06],0); b(-.005,0,.005,h+w*1.2); b(-w,h*.5-.004,w,h*.5+.004); b(-w,h-.004,w,h+.004); };
-  const house=(x,z,w,d,h,rh,ry,{skip=0,rows=2,lit=.16,front=true,gab=true,dorm=0,chim=1}={})=>{ const F=frame(x,z,ry), W=w/2, D=d/2, ov=.07;
-    const wall=(a,b,c,e)=>{ const A=F(...a),B=F(...b),C=F(...c),E=F(...e), n=unit3([-(B[2]-A[2]),0,B[0]-A[0]]), lo=[...n,...mul(ST,.42),.03,0,0,0,0], hi=[...n,...mul(ST,1.05),.05,0,0,0,0]; o.s.push(...A,...lo,...B,...lo,...C,...hi,...A,...lo,...C,...hi,...E,...hi); };
-    wall([-W,0,D],[W,0,D],[W,h,D],[-W,h,D]); wall([W,0,-D],[-W,0,-D],[-W,h,-D],[W,h,-D]);
-    for(const s of [-1,1]){ wall([s*W,0,D*s],[s*W,0,-D*s],[s*W,h,-D*s],[s*W,h,D*s]); const a=F(s*W,h,D),b=F(s*W,h,-D),c=F(s*W,h+rh,0); o.tri(a,b,c,unit3([F(s,0,0)[0]-x,0,F(s,0,0)[2]-z]),ST,.05);
-      const y0=h-ov*rh/D; o.quad(F(-W-ov,y0,s*(D+ov)),F(W+ov,y0,s*(D+ov)),F(W+ov,h+rh+.015,0),F(-W-ov,h+rh+.015,0),SLT,.06); for(let k=1;k<7;k++){ const t=k/7, yy=y0+(h+rh+.015-y0)*t+.004, zz=s*(D+ov)*(1-t); o.beam(F(-W-ov,yy,zz),F(W+ov,yy,zz),.004,mul(SLT,.55),0,3); }
-      o.beam(F(-W-ov,y0,s*(D+ov)),F(W+ov,y0,s*(D+ov)),.016,TRIM,.05,4); for(const e of [-1,1]) o.beam(F(e*(W+ov),y0,s*(D+ov)),F(e*(W+ov),h+rh+.02,0),.02,TRIM,.06,4); }
-    o.beam(F(-W-ov,h+rh+.02,0),F(W+ov,h+rh+.02,0),.018,mul(TRIM,.8),.05,4);
-    for(const s of [-1,1]){ const p=F(0,0,s*D); o.box(p[0],0,p[2],w+.05,.1,.05,TRIM,.03,ry); const q=F(0,h*.5,s*D); if(rows>1) o.box(q[0],h*.5-.015,q[2],w+.02,.025,.03,TRIM,.03,ry); const g=F(s*W,0,0); o.box(g[0],0,g[2],.05,.1,d+.05,TRIM,.03,ry); }
-    const lt=()=>{ const l=o.r()<lit; return l?[lerp([1,.52,.18],[1,.68,.34],o.r()),.75+o.r()*.5]:[GLASS,.22+o.r()*.2]; }, rowh=(h-.14)/rows, ww=.075, m=Math.max(2,Math.round(w/.34));
-    for(const s of [-1,1]) for(let r=0;r<rows;r++){ if(!front&&s>0) continue; for(let i=0;i<m;i++){ const u=(i+.5)/m*w-W; if(s>0&&Math.abs(u-skip+0)<.78&&skip) continue; const [c,e]=lt(); win((a,b,q)=>F(u+a*s,.17+r*rowh+b,s*(D+q)),ww,rowh*.5,c,e); if(i&&r===0&&!(skip&&s>0&&Math.abs(i/m*w-W-skip)<.72)){ const p=F(i/m*w-W,0,s*(D+.025)); o.box(p[0],0,p[2],.045,h*.93,.05,mul(ST,1.25),.04,ry); } } }
-    if(gab) for(const s of [-1,1]){ const k=Math.max(1,Math.round(d/.42)); for(let r=0;r<rows;r++) for(let i=0;i<k;i++){ const u=(i+.5)/k*d-D, [c,e]=lt(); win((a,b,q)=>F(s*(W+q),.17+r*rowh+b,u-a*s),ww,rowh*.5,c,e); } const [c,e]=lt(); win((a,b,q)=>F(s*(W+q),h+rh*.18+b,-a*s),.055,rh*.24,c,e); }
-    for(let i=0;i<dorm;i++) for(const s of [-1,1]){ const u=(i+.5)/dorm*w-W, zz=s*D*.72, y=h+rh*.2, p=F(u,0,zz); o.box(p[0],y,p[2],.17,.17,.22,ST,.05,ry); const A=F(u-.11,y+.16,s*(D*.72+.13)),B=F(u+.11,y+.16,s*(D*.72+.13)),C=F(u,y+.3,s*(D*.72+.13)),A2=F(u-.11,y+.16,s*D*.2),B2=F(u+.11,y+.16,s*D*.2),C2=F(u,y+.3,s*D*.2); o.quad(A,C,C2,A2,SLT,.08); o.quad(C,B,B2,C2,SLT,.08); o.tri(A,B,C,[0,0,1],ST,.05); const [c,e]=lt(); win((a,b,q)=>F(u+a*s,y+.03+b,s*(D*.72+.11+q)),.045,.07,c,e,5); }
-    for(let i=0;i<chim;i++){ const p=F((i?-.32:.3)*w,0,-.12*d); o.box(p[0],h+rh*.4,p[2],.12,rh*.95,.12,mul(ST,1.1),.04,ry); o.box(p[0],h+rh*1.35,p[2],.15,.03,.15,TRIM,.04,ry); } };
-  // the hall at the end of the way, its door open
-  const hallW=2.5, hh=1.45, HZ=DZ-1.05;
-  house(-.35,HZ,3.7,1.5,hh,.85,0,{rows:2,skip:.35,lit:.3,chim:2});
-  // its porch: a tall gable with the doorway in it
-  const px=0, pw=.62, ph=1.62, pz=DZ+.12, dw=.27, dh=.92, zi=pz-.36;
-  { const t=[px,ph+.78,pz]; const L=[px-pw,0,pz], RR=[px+pw,0,pz];
-    // wall around the opening
-    const V=(x,y)=>[x,y,pz], seg=14, wl=mul(ST,1.15); o.quad(V(px-pw,0),V(px-dw,0),V(px-dw,dh),V(px-pw,dh),wl,.05); o.quad(V(px+dw,0),V(px+pw,0),V(px+pw,dh),V(px+dw,dh),wl,.05);
-    for(let i=0;i<seg;i++){ const a=Math.PI*(1-i/seg), b=Math.PI*(1-(i+1)/seg), A=[px+Math.cos(a)*dw,dh+Math.sin(a)*dw*1.35], B=[px+Math.cos(b)*dw,dh+Math.sin(b)*dw*1.35], x0=px-pw+2*pw*i/seg, x1=px-pw+2*pw*(i+1)/seg; o.quad(V(...A),V(...B),V(x1,ph),V(x0,ph),wl,.05);
-      for(const [r,q,c] of [[1.0,.03,TRIM],[1.17,.06,mul(TRIM,1.2)]]) o.beam([px+Math.cos(a)*dw*r,dh+Math.sin(a)*dw*1.35*r,pz+q],[px+Math.cos(b)*dw*r,dh+Math.sin(b)*dw*1.35*r,pz+q],.022,c,.1,5);
-      // the light inside
-      const wi=dw*1.6, I=(x,y)=>{ const h=Math.min(1,y/(dh+.4)), q=Math.min(1,Math.abs(x-px)/wi); return [x,y,zi,0,0,1,1,.54-.12*h-.08*q,.18-.08*h,1.9-1.1*h-.5*q,0,0,0,0]; }, X=t=>px-wi+2*wi*t/seg, Y=t=>dh+Math.sin(Math.PI*t/seg)*wi, y0=[0,.35,.75]; 
-      for(let k=0;k<3;k++){ const l=y=>k<2?y0[k+1]:y; o.s.push(...I(X(i),y0[k]),...I(X(i+1),y0[k]),...I(X(i+1),l(Y(i+1))),...I(X(i),y0[k]),...I(X(i+1),l(Y(i+1))),...I(X(i),l(Y(i)))); }
-      // arches receding down the hall inside
-      for(const [r,q] of [[.8,.0],[.6,.004],[.44,.008]]) o.beam([px+Math.cos(a)*dw*r,.1+dh*r*.92+Math.sin(a)*dw*1.2*r,zi+.02+q],[px+Math.cos(b)*dw*r,.1+dh*r*.92+Math.sin(b)*dw*1.2*r,zi+.02+q],.009*r+.002,[.75,.3,.08],.75,4); }
-    for(const s of [-1,1]) for(const r of [.8,.6,.44]) o.beam([px+s*dw*r,.09,zi+.02],[px+s*dw*r,.1+dh*r*.92,zi+.02],.009*r+.002,[.75,.3,.08],.75,4);
-    for(const s of [-1,1]) o.tri(V(px+s*dw,dh),V(px+s*pw,dh),V(px+s*pw,ph),[0,0,1],wl,.05);
-    for(const s of [-1,1]) { const L=[px+s*.47,.72,pz+.09]; o.box(L[0],.66,L[2],.05,.1,.05,[1,.66,.3],2); o.box(L[0],.76,L[2],.07,.02,.07,[.05,.05,.06]); o.box(L[0],.64,L[2],.06,.02,.06,[.05,.05,.06]); o.dot(L,mul(AM,.7),.13); }
-    for(const s of [-1,1]){ for(const r of [1,1.17]) o.beam([px+s*dw*r,0,pz+(r>1?.06:.03)],[px+s*dw*r,dh,pz+(r>1?.06:.03)],.022,r>1?mul(TRIM,1.2):TRIM,.1,5); o.quad([px+s*dw,0,pz],[px+s*dw*1.5,0,pz-.36],[px+s*dw*1.5,dh,pz-.36],[px+s*dw,dh,pz],[1,.55,.2],.8);
-      // the open leaves
-      o.quad([px+s*dw,.01,pz+.04],[px+s*(dw+.17),.01,pz+.27],[px+s*(dw+.17),dh+.05,pz+.27],[px+s*dw,dh+.2,pz+.04],[.07,.035,.02],.08); for(let k=1;k<4;k++) o.beam([px+s*(dw+.17*k/4),.05,pz+.045+.23*k/4],[px+s*(dw+.17*k/4),dh,pz+.045+.23*k/4],.006,[.06,.03,.015],0,3);
-      o.box(px+s*pw,0,pz+.03,.15,ph*.86,.2,mul(ST,1.3),.05); o.tri([px+s*pw-.075,ph*.86,pz+.13],[px+s*pw+.075,ph*.86,pz+.13],[px+s*pw,ph*1.02,pz+.0],[0,.5,.85],TRIM,.05); o.quad([px+s*pw,0,pz],[px+s*pw,0,pz-.6],[px+s*pw,ph,pz-.6],[px+s*pw,ph,pz],ST,.05);
-      o.quad([px+s*(pw+.08),ph-.1,pz+.09],t.map((v,i)=>v+[0,.02,.09][i]),[px,ph+.8,pz-1.2],[px+s*(pw+.08),ph-.1,pz-1.2],SLT,.06); o.beam([px+s*(pw+.08),ph-.1,pz+.09],[px,ph+.81,pz+.09],.026,mul(TRIM,1.15),.08,5); }
-    o.tri(V(px-pw,ph),V(px+pw,ph),[px,ph+.78,pz],[0,0,1],wl,.05);
-    // a round window above
-    for(let i=0;i<20;i++){ const a=i/20*TAU,b=(i+1)/20*TAU, c=[px,ph+.14,pz+.02], q=(t,r,z)=>[c[0]+Math.cos(t)*r,c[1]+Math.sin(t)*r,c[2]+z]; o.tri(c,q(a,.15,0),q(b,.15,0),[0,0,1],[1,.6,.26],.85); o.beam(q(a,.16,.01),q(b,.16,.01),.017,TRIM,.08,4); if(i%5===0||i%5===2) o.beam(c,q(a,.15,.01),.006,[.06,.06,.07],0,3); if(i%2===0) o.beam(q(a,.06,.01),q(a+TAU/10,.06,.01),.006,[.06,.06,.07],0,3); }
-    for(let i=0;i<3;i++) o.box(px,0,pz+.12+.1*(2-i),dw*2+.5-i*.1,.028*(i+1),.12,mul(TRIM,.9),.05); }
-  // the clock tower, beside the hall
-  const tx=1.72, tz=DZ-.7, tw=.62, th=2.85; o.box(tx,0,tz,tw,th,tw,ST,.05); for(const y of [.0,1.0,1.98,2.75]) o.box(tx,y,tz,tw+.1,.07,tw+.1,TRIM,.05); for(const a of [-1,1]) for(const b of [-1,1]){ o.box(tx+a*tw/2,0,tz+b*tw/2,.13,th+.22,.13,mul(ST,1.25),.05); const c=[tx+a*tw/2,th+.5,tz+b*tw/2]; for(let k=0;k<4;k++){ const q=k*TAU/4+TAU/8,r=(k+1)*TAU/4+TAU/8; o.tri([c[0]+Math.cos(q)*.1,th+.22,c[2]+Math.sin(q)*.1],[c[0]+Math.cos(r)*.1,th+.22,c[2]+Math.sin(r)*.1],c,unit3([Math.cos((q+r)/2),.3,Math.sin((q+r)/2)]),TRIM,.05); } }
-  { const s=tw/2+.05, a=[tx,th+1.5,tz], C=[[-s,-s],[s,-s],[s,s],[-s,s]]; for(let i=0;i<4;i++){ const p=C[i],q=C[(i+1)%4]; o.quad([tx+p[0],th,tz+p[1]],[tx+p[0]*.72,th+.3,tz+p[1]*.72],[tx+q[0]*.72,th+.3,tz+q[1]*.72],[tx+q[0],th,tz+q[1]],[.045,.1,.105],.07); o.tri([tx+p[0]*.72,th+.3,tz+p[1]*.72],a,[tx+q[0]*.72,th+.3,tz+q[1]*.72],unit3([(p[0]+q[0]),.2,(p[1]+q[1])]),[.045,.1,.105],.07); } o.beam(a,add(a,[0,.28,0]),.012,[.5,.34,.12],.3,5); o.dot(add(a,[0,.29,0]),mul(AM,1.2),.05);
-    for(const [dx,dz] of [[0,1],[-1,0],[1,0]]){ const c=[tx+dx*(tw/2+.012),2.37,tz+dz*(tw/2+.012)], u=[dz||0,0,-dx], q=(t,r,k=0)=>[c[0]+u[0]*Math.sin(t)*r+dx*k,c[1]+Math.cos(t)*r,c[2]+u[2]*Math.sin(t)*r+dz*k]; for(let i=0;i<24;i++){ const a0=i/24*TAU,b0=(i+1)/24*TAU; o.tri(c,q(a0,.21),q(b0,.21),[dx,0,dz],[1,.8,.52],.95); o.beam(q(a0,.225,.01),q(b0,.225,.01),.02,TRIM,.1,4); if(i%2===0) o.beam(q(a0,.165,.006),q(a0,.195,.006),i%6===0?.009:.005,[.03,.03,.04],0,3); } o.beam(q(0,0,.012),q(-.95,.11,.012),.009,[.02,.02,.03],0,4); o.beam(q(0,0,.014),q(1.05,.17,.014),.006,[.02,.02,.03],0,4); }
-    for(const y of [.2,1.2]) for(const [dx,dz] of [[0,1],[-1,0],[1,0]]) win((a,b,q)=>[tx+dx*(tw/2+q)+dz*a,y+b,tz+dz*(tw/2+q)-dx*a],.09,.42,y>1?[1,.6,.26]:GLASS,y>1?.8:.3); }
-  // the other buildings, standing back around the courtyard
-  house(-3.15,-.35,3.1,1.35,1.2,.8,Math.PI/2-.06,{dorm:3,lit:.2,chim:2}); house(3.75,.35,3.0,1.35,1.15,.78,Math.PI/2+.1,{dorm:3,lit:.2,chim:2});
-  house(-4.4,-4.4,2.6,1.4,1.7,.95,.1,{rows:3,lit:.14}); house(4.6,-3.8,2.8,1.4,1.5,.9,-.12,{rows:2,lit:.16}); house(-4.3,3.5,2.3,1.3,1.0,.75,.35,{rows:1,lit:.3}); house(5.0,4.0,2.2,1.3,1.0,.75,-.3,{rows:1,lit:.3});
-  for(const [x,z,w,h,r] of [[-7.4,-7.5,3,1.7,1],[-3.6,-8.4,3.4,2.0,1.1],[.6,-8.8,3.2,1.8,1.3],[4.4,-8.2,3,2.2,1],[8,-6.6,3,1.7,1.1]]) house(x,z,w,1.6,h,r,o.j(.3),{rows:3,lit:.12,gab:false,chim:1});
-  // ---- the way: one smooth curve
-  const K=[[1.5,8.2],[.95,5.1],[-.35,3.75],[-.85,2.35],[-.35,1.0],[.62,-.1],[.6,-1.2],[.05,-1.95],[0,DZ+.2]], way=[]; const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
-  for(let i=0;i<K.length-1;i++) for(let k=0;k<10;k++) way.push([0,1].map(j=>cr(K[Math.max(0,i-1)][j],K[i][j],K[i+1][j],K[Math.min(K.length-1,i+2)][j],k/10))); way.push(K[K.length-1]);
-  const N=way.length, side=way.map((p,i)=>{ const a=way[Math.max(0,i-1)],b=way[Math.min(N-1,i+1)],d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d); return [-d[1]/l,d[0]/l]; }), W3=(i,w,y)=>[way[i][0]+side[i][0]*w,y,way[i][1]+side[i][1]*w];
-  const dist=(x,z)=>{ let m=9; for(const p of way) m=Math.min(m,Math.hypot(p[0]-x,p[1]-z)); return m; };
-  for(let i=0;i<N-1;i++){ const g=.62+.5*i/N; o.quad(W3(i,-.13,.012),W3(i,.13,.012),W3(i+1,.13,.012),W3(i+1,-.13,.012),mul([1,.52,.15],i%2?.5:.42),g); for(const s of [-1,1]){ o.beam(W3(i,s*.145,.014),W3(i+1,s*.145,.014),.011,[1,.7,.34],1.5,4); for(const [w,k] of [[.62,.5]]){ const q=(j,ww,kk)=>[...W3(j,s*ww,.02),...GOLD,kk]; o.g.push(...q(i,.14,k),...q(i,w,0),...q(i+1,w,0),...q(i,.14,k),...q(i+1,w,0),...q(i+1,.14,k)); } } }
-  o.stream(way.filter((_,i)=>i%2===0).map(([x,z])=>[x,.045,z]),1500,mul(AM,1.1),.013,.55,.1);
-  // lawns: matte ground between the wet paving
-  const lawn=(x,z,rx,rz)=>{ const m=30, P=(a,t)=>[x+Math.cos(a)*rx*t,.006,z+Math.sin(a)*rz*t]; for(let i=0;i<m;i++){ const a=i/m*TAU,b=(i+1)/m*TAU; o.tri([x,.006,z],P(a,1),P(b,1),[0,1,0],LAWN,.12); o.beam(P(a,1),P(b,1),.012,TRIM,.03,3); } for(let i=0;i<o.n(520*rx*rz);i++){ const q=P(o.r()*TAU,Math.sqrt(o.r())); o.dot([q[0],.02+o.r()*.02,q[2]],mul(lerp([.1,.6,.5],[.3,.8,.55],o.r()),.1+o.r()*.18),.009); } };
-  lawn(-1.75,.25,.72,1.15); lawn(1.72,1.35,.95,1.3); lawn(-1.35,4.6,.8,.75);
-  // paving: worn slabs, with a few puddles left open to the reflection
-  { const g=.34; for(let i=-24;i<24;i++) for(let k=-31;k<24;k++){ const x=(i+.5+(k%2?.25:-.25))*g, z=(k+.5)*g, n=Math.sin(x*1.3+z*.7+2)*Math.sin(z*1.1-x*.5)+.35*Math.sin(x*4.1+z*3.3), v=o.r(); if(n>.62) continue; const w=g/2-.007, c=mul([.026,.03,.04],.6+v*.8); o.quad([x-w,.003,z+w],[x+w,.003,z+w],[x+w,.003,z-w],[x-w,.003,z-w],c,.05); } }
-  // ---- trees: dark wood, leaves of light
-  const tree=(x,z,h,n)=>{ const tips=[]; const grow=(p,d,l,w,k)=>{ const q=add(p,d,l); o.beam(p,q,w,[.075,.062,.06],.08,k>1?6:4); if(k<2) tips.push(q); if(!k) return; const m=k===3?5:3, a0=o.r()*TAU; for(let i=0;i<m;i++){ const a=a0+i/m*TAU+o.j(.5); grow(q,unit3([d[0]*.6+Math.cos(a)*.75,d[1]*.55+.32+o.r()*.2,d[2]*.6+Math.sin(a)*.75]),l*(k===3?.62:.68),w*.58,k-1); } }; grow([x,0,z],unit3([o.j(.1),1,o.j(.1)]),h*.36,h*.026,3);
-    const c1=[.04,.42,.4], c2=[.36,.95,.66], c3=[.1,.42,.7]; for(let i=0;i<o.n(n);i++){ const t=tips[Math.floor(o.r()*tips.length)], s=h*.17, y=t[1]+o.j(s*1.25)+h*.02, lift=Math.min(1,Math.max(0,(y/h-.5)*1.7)); o.dot([t[0]+o.j(s*1.7),y,t[2]+o.j(s*1.7)],mul(lerp(lerp(c1,c3,o.r()*.5),c2,lift*o.r()),.09+Math.pow(o.r(),2.6)*.8),(.011+o.r()*.012)*big*h/1.3); }
-    for(let i=0;i<o.n(n*.05);i++){ const a=o.r()*TAU,q=Math.sqrt(o.r())*h*.42; o.dot([x+Math.cos(a)*q,.022,z+Math.sin(a)*q],mul(c2,.35),.012); } for(let i=0;i<o.n(26);i++){ const t=tips[Math.floor(o.r()*tips.length)]; o.dot(t,mul(c2,.8),.014,[t[0]+o.j(.5),.03,t[2]+o.j(.5)],-(.04+o.r()*.05)); } };
-  tree(-1.85,-.25,1.35,7279); tree(1.95,1.0,1.5,8119); tree(-1.75,1.0,1.0,4480); tree(1.55,2.1,1.05,4760); tree(-1.5,4.65,1.25,6440); tree(2.75,-1.75,1.1,4200); tree(-2.0,-2.0,.95,3639); tree(3.2,3.6,1.4,5040); tree(-3.3,2.5,1.2,3639);
-  // ---- lamps along the way
-  for(const [i,s] of [[5,-1],[16,-1],[28,1],[40,-1],[52,1]]){ const p=W3(i,s*.45,0); lathe(o,p[0],0,p[2],[[.035,0],[.03,.05],[.011,.08],[.009,.52],[.022,.55]],7,[.06,.06,.075],.05); lathe(o,p[0],.55,p[2],[[.02,0],[.034,.06],[.034,.075]],6,[1,.66,.3],2.2); lathe(o,p[0],.625,p[2],[[.045,0],[.001,.045]],6,[.05,.05,.06],.05); o.dot([p[0],.59,p[2]],mul(AM,.8),.15); o.pool(p[0],.016,p[2],.6,AM,.5); o.cone([p[0],.57,p[2]],[p[0],.02,p[2]],.34,AM,.3,.04); }
-  // two visitors on the way, one at the door
-  const path=[]; for(let i=0;i<N;i+=4) path.push([way[i][0],.015,way[i][1]]); const L=path.length; for(const [at,v] of [[7,0],[13,1]]){ const a=path[at],b=path[at+1]; o.person(a[0],.015,a[2],[1,.72,.4],{h:.44,to:b,speed:.22,phase:.35,v,n:20,b:1.4}); o.person(a[0]+.13,.015,a[2]+.03,[1,.72,.4],{h:.41,to:[b[0]+.13,.015,b[2]+.03],speed:.22,phase:.3,v:1-v,n:20,b:1.3}); }
-  o.person(px-.1,.085,pz+.12,[1,.7,.36],{h:.46,v:0,n:10,b:.8});
-  // the light that spills out of the door
-  const spill=(w0,w1,l,k)=>{ const q=(x,z,kk)=>[x,.1*(1-Math.min(1,(z-pz)/.4))+.018,z,...GOLD,kk]; for(let i=0;i<20;i++){ const a=i/20*2-1,b=(i+1)/20*2-1, ka=k*(1-a*a)**1.5, kb=k*(1-b*b)**1.5; o.g.push(...q(px+a*w0,pz+.02,ka),...q(px+b*w0,pz+.02,kb),...q(px+b*w1,pz+l,0),...q(px+a*w0,pz+.02,ka),...q(px+b*w1,pz+l,0),...q(px+a*w1,pz+l,0)); } }; spill(dw,1.1,2.3,1.15);
-  o.cone([px,.75,pz-.1],[px,.1,pz+1.7],.75,GOLD,.36,.24); o.dot([px,.6,pz+.03],mul(GOLD,.5),1.0); o.rise([px,.1,pz+.25],.3,90,AM,.012,1.0,.9);
-  // night air: stars, a low mist, far treetops
-  for(let i=0;i<o.n(520);i++){ const a=-Math.PI*o.r(), y=3+o.r()*9; o.dot([Math.cos(a)*22,y,Math.sin(a)*18-4],mul(lerp([.6,.75,1],WH,o.r()),.25+Math.pow(o.r(),4)*1.4),.03+o.r()*.03); }
-  o.pool(0,.004,0,8,[.14,.3,.62],.4); o.dust(500,[9,2.4,10],[.6,.8,1],.01,.4);
-  return {edge:[.4,1,1.4],gain:1.35,tint:[.08,.17,.3],key:[.5,.7,1.12],lamp:{p:[.05,.75,DZ+.95],c:[3.2,1.75,.65],r:2.3},cams:{main:{eye:[1.6,3.0,7.9],at:[.3,1.22,-1.2],fov:35,ap:.008,far:1.45},street:{eye:[1.75,1.2,6.7],at:[.15,.75,.6],fov:38,ap:.012,far:1.3},door:{eye:[-.6,.95,1.25],at:[.03,.85,-2.4],fov:36,ap:.012,far:1.14}}};
-};
+// The opening picture: the closing room (sign.js) with the dinner in full swing. Same walls, tables, rug and chandelier; one planner in amber watches it all.
+S.gala=o=>{ const y=F, H=.46, cos=Math.cos, sin=Math.sin; o.room({wins:4,side:1}); o.chandelier(.1,2.0,-.35,.36);
+  // ---- helpers: a bead, a flat cut-out with thickness, a person with a chosen look
+  const bead=(x,h,z,r,col,e=0)=>{ const V=[[1,0,0],[0,0,1],[-1,0,0],[0,0,-1]], P=n=>o.s.push(x+n[0]*r,h+n[1]*r,z+n[2]*r,...n,...col,e,...o.spin); for(let i=0;i<4;i++) for(const u of [[0,1.25,0],[0,-1.25,0]]){ P(V[i]); P(V[(i+1)%4]); P(u); } };
+  const cut=(L,c,u,v,n,d,col)=>{ const P=(q,k)=>[0,1,2].map(i=>c[i]+u[i]*q[0]+v[i]*q[1]+n[i]*k), m=L.length; for(let i=0;i<m;i++){ const a=L[i], b=L[(i+1)%m]; o.tri(P([0,0],d),P(a,d),P(b,d),n,col); o.quad(P(a,0),P(b,0),P(b,d),P(a,d),mul(col,.7)); } };
+  const coat=s=>(s*7.9)%1, back=s=>(s*3.7)%1>=.5, who=(x,h,z,test,p={})=>{ o.person(x,h,z,p.col||CH,{h:H,n:1,b:.6,...p}); let s, k=0; do s=o.r(); while(!test(s)&&++k<400); o.f[o.f.length-7]=s; return s; };
+  // coats take turns, so neighbours never match: navy, cream, green, red, blue (amber is kept for the planner)
+  const BIN=[[.23,.41],[.57,.71],[.87,.99],[.43,.55],[.73,.85]]; let turn=0; const dressed=(bk,red=true)=>{ if(!red&&turn%5===3) turn++; const [a,b]=BIN[turn++%5]; return s=>coat(s)>a&&coat(s)<b&&back(s)===bk; };
+  const guest=(x,z,bk,v)=>who(x,y,z,dressed(bk),{v});
+  // ---- a laid table: cloth, plates, glasses, flowers, candles, guests
+  const candle=(x,t,z,h)=>{ o.as(x,t,z,1,0,()=>{ o.disc(x,t,z,.03,.012,M.brass,0,12); o.beam([x,t,z],[x,t+h,z],.011,M.paper,0,6); }); o.as(x,t+h,z,7,.3,()=>o.beam([x,t+h+.004,z],[x,t+h+.045,z],.010,[1,.66,.25],4,5)); };
+  const flowers=(x,t,z,k)=>o.as(x,t,z,1,0,()=>{ o.disc(x,t,z,.045*k,.035*k,M.brass,0,14); for(let i=0;i<4;i++){ const a=i/4*TAU+.4; o.clump(x+cos(a)*.052*k,t+.045*k,z+sin(a)*.052*k,.034*k,M.leaf2,.6); } for(let i=0;i<5;i++){ const a=i/5*TAU; o.clump(x+cos(a)*.045*k,t+.075*k,z+sin(a)*.045*k,.03*k,i%2?M.blossom:M.paper); } o.clump(x,t+.105*k,z,.034*k,M.blossom); });
+  const laid=(x,z,a,R,t)=>{ const c=cos(a), s=sin(a), px=x+c*R, pz=z+s*R; o.as(px,t,pz,1,0,()=>{ o.disc(px,t,pz,.066,.007,M.paper,0,18); o.disc(px,t+.007,pz,.042,.004,M.ivory,0,14); bead(px,t+.018,pz,.017,M.leaf2); bead(px+.015,t+.017,pz+.012,.014,M.brick);
+    const gx=x+c*(R-.1)-s*.055, gz=z+s*(R-.1)+c*.055; o.beam([gx,t,gz],[gx,t+.03,gz],.004,M.brass,0,4); o.beam([gx,t+.03,gz],[gx,t+.07,gz],.012,[.5,.29,.08],.35,6); }); };
+  const seat=(x,z,a,d,lift=0)=>{ const px=x+cos(a)*d, pz=z+sin(a)*d; o.chair(px,y+lift,pz,-a-Math.PI/2); who(px-cos(a)*.03,y+lift+.12,pz-sin(a)*.03,dressed(sin(a)>.3,!lift),{seated:true}); };
+  const T=[[-1.55,-.95],[0,-1.05],[1.55,-.95],[-1.65,.35],[1.85,.3]];
+  for(const [x,z] of T){ o.cloth(x,y,z,.32,mul(M.cream,.75)); const t=y+.36; for(let i=0;i<4;i++){ const a=i/4*TAU+.5+x; seat(x,z,a,.5); laid(x,z,a,.235,t); } flowers(x,t,z,.95); candle(x+.09,t,z+.07,.12); candle(x-.09,t,z+.04,.09); o.pool(x,t+.004,z,.3,AM,.3,24); }
+  // ---- the front table, on its rug
+  o.as(.1,y,.75,0,0,()=>{ o.disc(.1,y,.75,1.02,.012,M.rug,0,48); o.disc(.1,y+.004,.75,.93,.0095,mul(M.brass,.6),0,48); o.disc(.1,y+.004,.75,.905,.011,M.rug,0,48); });
+  o.cloth(.1,y+.012,.75,.46); const t=y+.372; for(let i=0;i<6;i++){ const a=i/6*TAU+2.45; laid(.1,.75,a,.35,t); if(i<5) seat(.1,.75,a,.68,.012); }
+  for(const [x,z,h] of [[-.05,.70,.2],[.1,.58,.27],[.25,.72,.16]]) candle(x,t,z,h); flowers(.1,t,.76,1.35); o.pool(.1,t+.004,.75,.46,AM,.45);
+  // the secret: a cat has crept out from under the front table
+  o.as(-.06,y+.015,1.3,8,.3,()=>{ const c=[.30,.15,.055], d=[.16,.07,.025], x=-.06, z=1.3, f=y+.015; o.clump(x,f+.05,z,.075,c,.72); o.clump(x+.085,f+.085,z+.045,.048,c,.9); for(const u of [-1,1]) cut([[-.018,0],[.018,0],[0,.042]],[x+.085+u*.026,f+.115,z+.05],[1,0,0],[0,1,0],[0,0,1],.012,d); bead(x+.092,f+.074,z+.092,.012,M.paper); for(const u of [-.018,.026]) bead(x+.09+u,f+.094,z+.088,.006,M.ink); for(const u of [.03,.1]) bead(x+u,f+.014,z+.085,.018,M.paper);
+    let p=[x-.06,f+.03,z+.02]; for(const q of [[x-.12,f+.02,z+.07],[x-.11,f+.02,z+.13],[x-.05,f+.02,z+.15]]){ o.beam(p,q,.014,c,0,6); p=q; } });
+  // ---- a string trio on a low stage
+  const sx=-1.85, sz=1.6, st=y+.1; o.as(sx,y,sz,1,0,()=>{ o.disc(sx,y,sz,.56,.03,M.brass,0,40); o.disc(sx,y+.03,sz,.545,.07,M.walnut,0,40); o.disc(sx,y+.1,sz,.5,.004,M.navy,0,40); });
+  const D=[.36,0,.93], U=[.93,0,-.36], at=(x,h,z,u,v,d)=>[x+U[0]*u+D[0]*d,h+v,z+U[2]*u+D[2]*d], fig8=k=>{ const L=[]; for(let i=0;i<22;i++){ const a=i/22*TAU, r=(.72+.28*cos(2*a)*1+(sin(a)<0?.12:0))*k; L.push([cos(a)*r*.62*(1-.22*Math.abs(cos(a))*0),sin(a)*r]); } return L; };
+  const tilt=(g)=>[[U[0]*cos(g),sin(g),U[2]*cos(g)],[-U[0]*sin(g),cos(g),-U[2]*sin(g)]], fiddle=(c,g,k)=>{ const [u,v]=tilt(g), P=q=>[0,1,2].map(i=>c[i]+v[i]*q+D[i]*.012); cut(fig8(k),c,u,v,D,.022,[.30,.12,.035]); o.beam(P(0),P(k*2.1),k*.085,M.ink,0,4); o.beam(P(k*2.05),P(k*2.3),k*.13,M.walnut,0,5); };
+  const suit={col:[.10,.15,.30],b:1.5}, front=s=>!back(s);
+  who(sx-.33,st,sz-.08,front,{...suit,v:0}); who(sx+.29,st,sz-.24,front,{col:[.92,.84,.68],b:1.5,v:1}); o.chair(sx+.02,st,sz+.17,.37); who(sx+.02,st+.12,sz+.19,front,{...suit,seated:true});
+  o.as(sx-.33,st,sz-.08,2,.012,()=>fiddle(at(sx-.33,st,sz-.08,.055,.325,.05),-1.15,.05)); o.as(sx+.29,st,sz-.24,2,.012,()=>fiddle(at(sx+.29,st,sz-.24,.055,.325,.05),-1.15,.05)); o.as(sx+.03,st,sz+.27,2,.02,()=>{ fiddle(at(sx,st,sz+.17,.03,.17,.12),.16,.1); o.beam(at(sx,st,sz+.17,.03,.0,.12),at(sx,st,sz+.17,.03,.09,.12),.005,M.brass,0,4); });
+  const bow=(x,h,z,a,b)=>{ const p=at(x,h,z,...a), q=at(x,h,z,...b); o.as(...p,4,.16,()=>o.beam(p,q,.005,M.cream,0,4)); }; bow(sx-.33,st,sz-.08,[.075,.33,.09],[.01,.45,.09]); bow(sx+.29,st,sz-.24,[.075,.33,.09],[.01,.45,.09]); bow(sx,st,sz+.17,[.05,.2,.16],[-.14,.17,.16]);
+  // ---- a cake on its own little table, and two potted trees
+  const cx=2.3, cz=1.58, ct=y+.3; o.cloth(cx,y,cz,.2,M.cream,.3); o.as(cx,ct,cz,1,0,()=>{ o.disc(cx,ct,cz,.15,.014,M.brass,0,24); let h=ct+.014; for(const [r,k] of [[.125,.085],[.09,.075],[.055,.065]]){ o.disc(cx,h,cz,r,k,M.paper,0,28); for(let i=0,n=Math.round(r*110);i<n;i++){ const a=i/n*TAU; bead(cx+cos(a)*r,h+.008,cz+sin(a)*r,.011,M.blossom); } h+=k; } o.clump(cx,h+.02,cz,.028,M.blossom); });
+  for(const [x,z,h] of [[2.56,-1.0,.98],[-2.1,-1.36,.8]]){ o.as(x,y,z,1,0,()=>{ o.disc(x,y,z,.1,.13,M.brick,0,16); o.disc(x,y+.13,z,.115,.025,M.brick,0,16); }); o.tree(x,y+.12,z,h,M.leaf); }
+  // ---- bunting and warm bulbs along the walls (close to them, so their shadows stay small)
+  const swag=(a,b,sag,n,flags,bulbs)=>{ const P=t=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t-(i===1?sag*4*t*(1-t):0)), C=[M.cream,M.brass,M.leaf2,M.blossom,M.slate]; o.as(...P(.5),0,0,()=>{ for(let i=0;i<n;i++) o.beam(P(i/n),P((i+1)/n),.005,M.walnut,0,3); for(let i=0;i<flags;i++){ const e=.32/flags, m=(i+.5)/flags, p=P(m-e), q=P(m+e), d=P(m); d[1]-=.115; o.quad3(p,d,q,C[i%5]); } for(let i=0;i<bulbs;i++){ const p=P((i+.5)/bulbs); o.beam(p,[p[0],p[1]-.02,p[2]],.006,M.ink,0,4); bead(p[0],p[1]-.042,p[2],.024,[1,.66,.28],2.8); } }); };
+  for(let i=0;i<4;i++){ const a=-2.42+i*1.21; swag([a,2.37,-1.56],[a+1.21,2.37,-1.56],.12,8,8,0); swag([a,2.37,-1.54],[a+1.21,2.37,-1.54],.27,8,0,7); }
+  for(let i=0;i<2;i++){ const a=1.3-i*1.43; swag([-2.36,2.37,a],[-2.36,2.37,a-1.43],.12,8,9,0); swag([-2.34,2.37,a],[-2.34,2.37,a-1.43],.27,8,0,8); }
+  // ---- on their feet: friends chatting, two dancing, a waiter offering glasses, two more crossing the room
+  for(const [x,z,b,v] of [[-.78,-.62,false,1],[-.62,-.5,true,0],[.82,-.72,false,0],[.98,-.6,true,1],[2.62,-.42,false,1],[-.98,1.0,false,0],[-.62,2.2,false,1],[-.48,2.3,true,0]]) guest(x,z,b,v);
+  const IV={col:[1,.95,.85],b:1.5,v:0}, legs=s=>(s*2.9)%1<.5, tray=(x,z)=>{ const p=at(x,y,z,.07,.25,.07); o.as(...p,1,0,()=>{ o.disc(p[0],p[1],p[2],.075,.008,M.brass,0,18); for(const [u,w] of [[0,-.035],[.035,.02],[-.035,.02]]) o.beam([p[0]+u,p[1]+.008,p[2]+w],[p[0]+u,p[1]+.055,p[2]+w],.010,[.5,.29,.08],.4,6); }); };
+  who(-1.12,y,1.12,s=>s>.5&&front(s)&&legs(s),IV); tray(-1.12,1.12);
+  const A=[-.95,-.24], B=[2.5,-.3], ws=who(A[0],y,A[1],s=>s>.5&&front(s)&&legs(s),{...IV,to:[B[0],y,B[1]],speed:.07,phase:.2,loop:1}); who(B[0],y,B[1]-.1,()=>true,{...IV,to:[A[0],y,A[1]-.1],speed:.07,phase:.2,loop:1}); const k=o.f.length; o.f[k-7]=ws; o.f[k-9]=o.f[k-29];
+  for(const [a,b,d] of [[A,B,0],[B,A,-.1]]) for(const u of [-.03,0,.03]) o.dot([a[0]+.07+u,y+.29,a[1]+d+.07],AM,.028,[b[0]+.07+u,y+.29,b[1]+d+.07],.07,.2);
+  // ---- the planner, in amber, with a clipboard
+  const X=1.4, Z=1.9, d=[.23,0,.973], u=[.973,0,-.23]; let best=0, bs=.6; for(let s=.501;s<1;s+=.0007){ if(coat(s)>.2||back(s)) continue; const r=(s*13.7)%1, q=sin((5*(.8+r*.5)+s*60)*.37+r*9); if(q>best){ best=q; bs=s; } }
+  who(X,y,Z,()=>true,{v:0}); o.f[o.f.length-7]=bs; o.f[o.f.length-9]=H; o.pool(X,y+.006,Z,.42,AM,.3,28);
+  o.as(X,y,Z,1,0,()=>{ const c=[X-u[0]*.075+d[0]*.05,y+.17,Z-u[2]*.075+d[2]*.05], g=Math.atan2(d[0],d[2]), n=k=>[c[0]+d[0]*k,c[2]+d[2]*k]; o.box(c[0],c[1],c[2],.105,.135,.01,M.walnut,0,g); let q=n(.007); o.box(q[0],c[1]+.01,q[1],.085,.108,.006,M.paper,.15,g); for(let i=0;i<4;i++){ q=n(.011); o.box(q[0],c[1]+.03+i*.02,q[1],.06,.005,.002,M.ink,0,g); } q=n(.01); o.box(q[0],c[1]+.115,q[1],.04,.022,.014,M.brass,0,g); });
+  o.dust(260,[4.6,2.6,3],CH,.012,.3);
+  return {mood:.9,lamp:{p:[.1,t+.36,.8],c:[2.8,1.5,.62],r:1.5},cams:{wide:shot([.1,.95,.1],8,30,20),close:shot([.2,.62,.8],5.5,14,17)}}; };
 }
 {
-// The planner: a doll's-house venue, five levels. Before: everyone waits for one lift. After: the wide second stair is open. An illustration.
+// The planner: a doll's-house venue, five levels, open at the front. Before: everyone waits for one lift, out into the forecourt. After: a brass second stair deals itself out, step by step, and everybody walks up to lunch.
+const PS=.83; // final size of one unit here
 function venue(o,fixed){
-  const Y=[.16,1.72,2.32,2.92,3.52], TOP=5.12, X0=-3.2, X1=3.2, Z0=-1.3, Z1=1.35, SL=.075, PH=.57, ZM=.5;
-  const PLASTER=[.135,.098,.072], PANEL=[.1,.05,.028], OAK=[.13,.07,.035], BRASS=[.34,.2,.075], STONE=[.17,.145,.12], DARK=[.03,.026,.03], GOLD=[1,.66,.24], CREAM=[.3,.25,.19];
-  const seg=(a,b,c,d,nu,nv,col)=>{ const q=(u,v)=>[0,1,2].map(i=>(a[i]*(1-u)+b[i]*u)*(1-v)+(d[i]*(1-u)+c[i]*u)*v); for(let i=0;i<nu;i++) for(let j=0;j<nv;j++) o.quad(q(i/nu,j/nv),q((i+1)/nu,j/nv),q((i+1)/nu,(j+1)/nv),q(i/nu,(j+1)/nv),typeof col==='function'?col(i,j):col); };
-  // a floor plate: finished top, plaster below, a pale cut edge with a brass line
-  const slab=(x0,x1,z0,z1,y,top,edge=true)=>{ const nx=Math.max(1,Math.round((x1-x0)/(y===Y[0]?.2:.27))), nz=Math.max(1,Math.round((z1-z0)/(y===Y[0]?.2:.27)));
-    seg([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],nx,nz,top); seg([x0,y-SL,z0],[x1,y-SL,z0],[x1,y-SL,z1],[x0,y-SL,z1],Math.ceil(nx/2),Math.ceil(nz/2),PLASTER);
-    seg([x0,y-SL,z1],[x1,y-SL,z1],[x1,y,z1],[x0,y,z1],nx,1,CREAM); o.quad([x1,y-SL,z1],[x1,y-SL,z0],[x1,y,z0],[x1,y,z1],CREAM); o.quad([x0,y-SL,z0],[x0,y-SL,z1],[x0,y,z1],[x0,y,z0],CREAM);
-    if(edge) o.box((x0+x1)/2,y-.012,z1+.012,x1-x0,.018,.02,BRASS,.12); };
-  const marble=(i,j)=>(i+j)%2?[.12,.1,.085]:[.035,.028,.03], parquet=(i,j)=>mul(OAK,.75+.5*((i*7+j*13)%5)/5), carpet=()=>[.085,.028,.03];
-  const rail=(a,b,n,col=BRASS,h=.2,e=.05)=>{ o.beam([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],.011,col,e,5); for(let i=0;i<=n;i++){ const p=lerp(a,b,i/n); o.beam(p,[p[0],p[1]+h,p[2]],.0065,col,e,3); } };
-  // the shell: plinth, back wall, left wall, roof
-  o.box(0,0,.02,6.9,.085,3.1,[.05,.045,.05],.02); o.box(0,.085,.02,6.66,.055,2.86,[.075,.065,.062],.02);
+  const Y=[.22,1.48,2.18,2.88,3.58], TOP=4.96, X0=-3.2, X1=3.2, Z0=-1.3, Z1=1.35, SL=.075, PH=.566, ZM=.5, SIT=.13, H=[...Y,TOP];
+  const seg=(a,b,c,d,nu,nv,col,e=0)=>{ const q=(u,v)=>[0,1,2].map(i=>(a[i]*(1-u)+b[i]*u)*(1-v)+(d[i]*(1-u)+c[i]*u)*v); for(let i=0;i<nu;i++) for(let j=0;j<nv;j++) o.quad(q(i/nu,j/nv),q((i+1)/nu,j/nv),q((i+1)/nu,(j+1)/nv),q(i/nu,(j+1)/nv),typeof col==='function'?col(i,j):col,e); };
+  const set=f=>o.as(0,0,0,0,0,f);
+  // a floor: finished top, plaster below, a cream edge with a brass line
+  const slab=(x0,x1,z0,z1,y,top,e=0,edge=true)=>set(()=>{ const nx=Math.max(1,Math.round((x1-x0)/.27)), nz=Math.max(1,Math.round((z1-z0)/.27));
+    if(e) seg([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],1,1,top,e); else seg([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],nx,nz,top);
+    seg([x0,y-SL,z0],[x1,y-SL,z0],[x1,y-SL,z1],[x0,y-SL,z1],Math.ceil(nx/2),Math.ceil(nz/2),mul(M.cream,.5));
+    seg([x0,y-SL,z1],[x1,y-SL,z1],[x1,y,z1],[x0,y,z1],nx,1,M.cream); o.quad([x1,y-SL,z1],[x1,y-SL,z0],[x1,y,z0],[x1,y,z1],M.cream); o.quad([x0,y-SL,z0],[x0,y-SL,z1],[x0,y,z1],[x0,y,z0],M.cream);
+    if(edge) o.box((x0+x1)/2,y-.012,z1+.012,x1-x0,.022,.024,M.brass); });
+  const marble=(i,j)=>(i+j)%2?mul(M.ivory,.75):mul(M.slate,.9), carpet=(i,j)=>j===0?M.oak:mul(M.dado,1.5);
+  const rail=(a,b,n,h=.21)=>set(()=>{ o.beam([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],.013,M.brass,0,5); for(let i=0;i<=n;i++){ const p=lerp(a,b,i/n); o.beam(p,[p[0],p[1]+h,p[2]],.007,M.brass,0,3); } });
+
+  o.dust(300,[6,4.5,5],CH,.012,.3); const air=o.p.length;
+  // the base, the two front steps, the ground floor
+  o.board(M.paving,3.12/PS);
+  set(()=>{ o.box(0,F,.13,6.62,.06,3.1,M.stone); o.box(0,F+.06,.05,6.5,.055,2.86,mul(M.stone,1.25)); });
   slab(X0,X1,Z0,Z1,Y[0],marble);
-  const H=[...Y,TOP];
-  for(let f=0;f<5;f++){ const tall=f===0||f===4, y0=Y[f], y1=H[f+1], wall=(i,j)=>j===0?PANEL:PLASTER;
-    seg([X0,y0,Z0],[X1,y0,Z0],[X1,y1,Z0],[X0,y1,Z0],24,tall?6:3,wall); seg([X0,y0,Z1],[X0,y0,Z0],[X0,y1,Z0],[X0,y1,Z1],10,tall?6:3,wall);
-    o.box(0,y0+(tall?.27:.17),Z0+.015,X1-X0,.018,.03,BRASS,.03); o.box(0,y1-(f===4?0:SL)-.05,Z0+.025,X1-X0,.05,.05,CREAM,.02); }
-  o.box(X0-.075,Y[0],.02,.1,TOP-Y[0],2.75,[.1,.085,.075],.03); o.box(0,Y[0],Z0-.075,6.5,TOP-Y[0],.1,[.06,.05,.05],.0);
-  slab(X0-.1,X1+.05,Z0-.1,Z1+.05,TOP+SL,()=>[.05,.045,.05]); o.box(-.02,TOP+SL,.02,6.7,.05,2.9,CREAM,.02);
-  // tall arched windows in the lobby and the hall, small lit windows between
-  const glass=fixed?[.5,.27,.1]:[.2,.105,.062], ge=1.05, dark=mul(glass,.3);
-  const lite=(x0,x1,y0,y1,z,k=1)=>{ const at=t=>mul(lerp(glass,dark,t),k), P=(x,y,t)=>o.s.push(x,y,z,0,0,1,...at(t),ge,0,0,0,0); P(x0,y0,0);P(x1,y0,0);P(x1,y1,1);P(x0,y0,0);P(x1,y1,1);P(x0,y1,1); };
-  const arch=(x,y,w,h)=>{ const z=Z0+.012, r=w/2, c=y+h-r; lite(x-r,x+r,y,c,z); for(let k=0;k<10;k++){ const a=k/10*Math.PI,b=(k+1)/10*Math.PI; o.tri([x,c,z],[x+r*Math.cos(a),c+r*Math.sin(a),z],[x+r*Math.cos(b),c+r*Math.sin(b),z],[0,0,1],dark,ge); o.beam([x+r*Math.cos(a),c+r*Math.sin(a),z+.02],[x+r*Math.cos(b),c+r*Math.sin(b),z+.02],.022,CREAM,.05,4); }
-    for(const s of [-1,1]) o.beam([x+s*r,y,z+.02],[x+s*r,c,z+.02],.022,CREAM,.05,4); o.beam([x,y,z+.015],[x,y+h,z+.015],.009,DARK,0,4); for(const q of [.36,.7]) o.beam([x-r,y+h*q,z+.015],[x+r,y+h*q,z+.015],.008,DARK,0,4); o.box(x,y-.03,z+.03,w+.1,.03,.07,CREAM,.03);
-    for(const s of [-1,1]) o.box(x+s*(r+.06),y,z+.03,.09,h*.93,.05,[.13,.022,.025],.03); };
-  for(const x of [-2.55,-1.6,-.65,.3]) { arch(x,Y[4]+.32,.5,1.05); arch(x,Y[0]+.34,.46,.98); } arch(2.72,Y[4]+.32,.5,1.05);
-  for(let f=1;f<4;f++) for(let i=0;i<7;i++){ const x=-2.85+i*.6, w=(i*5+f*3)%4; if(w===0){ o.box(x,Y[f],Z0+.02,.24,.42,.03,[.09,.04,.02],.04); o.beam([x+.08,Y[f]+.2,Z0+.05],[x+.08,Y[f]+.23,Z0+.05],.01,BRASS,.4,4); } else { lite(x-.17,x+.17,Y[f]+.15,Y[f]+.43,Z0+.02,1.25); o.box(x,Y[f]+.15,Z0+.035,.012,.28,.012,DARK); o.box(x,Y[f]+.125,Z0+.03,.4,.025,.05,CREAM,.03); } }
+  set(()=>{ for(let j=0;j<7;j++) for(let i=0;i<14;i++){ const x=-3.4+i*.52+(j%2)*.26, z=1.86+j*.29; if(Math.hypot(Math.abs(x)+.25,z+.13)<3.62) o.box(x,F,z,.5,.008,.27,mul(M.stone,.72+.32*((i*5+j*3)%7)/7)); } });
+  // two solid walls with a cream cap; the front, the right and the top are open
+  set(()=>{ const h=TOP-Y[0]+.1, y=Y[0]-.1; o.box(-.05,y,Z0-.06,X1-X0+.1,h,.1,M.wall); o.box(X0-.06,y,(Z0+Z1)/2-.03,.1,h,Z1-Z0+.08,M.wall);
+    o.box(-.05,TOP,Z0-.05,X1-X0+.2,.06,.19,M.cream); o.box(X0-.05,TOP,(Z0+Z1)/2,.19,.06,Z1-Z0+.12,M.cream);
+    for(let f=0;f<5;f++){ const tall=f===0||f===4, y0=Y[f], y1=H[f+1]-(f<4?SL:0), d=tall?.36:.17, m=y0+d;
+      seg([X0,m,Z0],[X1,m,Z0],[X1,y1,Z0],[X0,y1,Z0],24,tall?5:3,M.wall); seg([X0,m,Z1],[X0,m,Z0],[X0,y1,Z0],[X0,y1,Z1],10,tall?5:3,M.wall);
+      seg([X0,y0,Z0+.015],[X1,y0,Z0+.015],[X1,m,Z0+.015],[X0,m,Z0+.015],24,2,M.dado); seg([X0+.015,y0,Z1],[X0+.015,y0,Z0],[X0+.015,m,Z0],[X0+.015,m,Z1],10,2,M.dado);
+      o.box(0,m,Z0+.02,X1-X0,.026,.05,M.cream); o.box(X0+.02,m,(Z0+Z1)/2,.05,.026,Z1-Z0,M.cream);
+      if(tall){ for(let i=0;i<18;i++) o.box(X0+(i+.5)*(X1-X0)/18,y0+.07,Z0+.02,.27,.23,.02,mul(M.dado,1.5)); for(let i=0;i<8;i++) o.box(X0+.02,y0+.07,Z0+(i+.5)*(Z1-Z0)/8,.02,.23,.24,mul(M.dado,1.5)); }
+      if(f<4) o.box(0,y1-.045,Z0+.025,X1-X0,.045,.05,M.cream); } });
+  // tall windows with curtains below and above, small ones between
+  const curtain=(x,y,h,w)=>set(()=>{ for(const s of [-1,1]) for(const k of [0,1,2]) o.beam([x+s*(w/2+.075+k*.032),y-.03,Z0+.05],[x+s*(w/2+.07+k*.03),y+h,Z0+.05],.02,mul(M.dado,1.7+.5*(k%2)),0,6); o.beam([x-w/2-.18,y+h+.01,Z0+.06],[x+w/2+.18,y+h+.01,Z0+.06],.012,M.brass,0,5); });
+  for(const x of [-2.6,-1.65,-.7,.35]){ o.window('back',x,Y[4]+.47,Z0,.46,.82); curtain(x,Y[4]+.47,.86,.46); o.window('back',x,Y[0]+.45,Z0,.42,.66); } o.window('back',2.65,Y[4]+.47,Z0,.46,.82); curtain(2.65,Y[4]+.47,.86,.46);
+  for(const z of [-.62,.68]){ o.window('left',X0,Y[4]+.47,z,.46,.82); o.window('left',X0,Y[0]+.45,z,.42,.66); }
+  for(let f=1;f<4;f++) for(let i=0;i<7;i++){ const x=-2.85+i*.6, w=(i*5+f*3)%4; if(w===0) set(()=>{ o.box(x,Y[f],Z0+.02,.28,.5,.03,M.cream); o.box(x,Y[f],Z0+.04,.22,.46,.02,M.walnut); o.box(x+.07,Y[f]+.22,Z0+.055,.025,.025,.02,M.brass); }); else o.window('back',x,Y[f]+.24,Z0,.27,.27,'dusk',false); }
   // the middle floors: a gallery along the back, rooms to the right; the left side stays open for the stair
   for(let f=1;f<4;f++){ slab(X0,-.35,Z0,-.55,Y[f],carpet); slab(-.35,X1,Z0,ZM,Y[f],carpet); rail([f===1?-2.5:X0,Y[f],-.55],[-.35,Y[f],-.55],14); rail([-.35,Y[f],ZM-.03],[X1,Y[f],ZM-.03],24); rail([-.35,Y[f],-.55],[-.35,Y[f],ZM-.03],6); }
-  for(const [x,z] of [[-.35,ZM+.05],[1.42,ZM+.05],[X1-.06,ZM+.05],[X1-.06,Z1-.07]]){ o.beam([x,Y[0],z],[x,Y[4]-SL,z],.042,CREAM,.02,10); o.box(x,Y[0],z,.13,.07,.13,CREAM,.02); o.box(x,Y[4]-SL-.06,z,.13,.06,.13,CREAM,.02); }
-  // framed panels on the side wall
-  for(const f of [0,4]) for(const zc of [-.7,.05,.8]){ const x=X0+.012, a=Y[f]+.42, b=Y[f]+1.22; for(const [p,q] of [[[x,a,zc-.26],[x,a,zc+.26]],[[x,b,zc-.26],[x,b,zc+.26]],[[x,a,zc-.26],[x,b,zc-.26]],[[x,a,zc+.26],[x,b,zc+.26]]]) o.beam(p,q,.013,CREAM,.02,4); o.box(x+.03,(a+b)/2,zc,.04,.13,.04,[1,.7,.38],fixed?1.3:.5); }
+  set(()=>{ for(const [x,z] of [[-.35,ZM+.05],[1.42,ZM+.05],[X1-.06,ZM+.05],[X1-.06,Z1-.07]]){ o.beam([x,Y[0],z],[x,Y[4]-SL,z],.042,M.cream,0,10); o.box(x,Y[0],z,.13,.07,.13,M.cream); o.box(x,Y[4]-SL-.06,z,.13,.06,.13,M.cream); } });
   slab(X0,-2.5,-.55,Z1,Y[1],carpet); rail([X0,Y[1],Z1-.03],[-2.5,Y[1],Z1-.03],5);
-  // the hall floor, open where the stair comes up
-  slab(X0,X1,Z0,-.16,Y[4],parquet,false); slab(X0,-1.3,-.16,.56,Y[4],parquet,false); slab(-.35,X1,-.16,.56,Y[4],parquet,false); slab(X0,X1,.56,Z1,Y[4],parquet);
+  // the lunch floor, open where the stair comes up
+  slab(X0,X1,Z0,-.16,Y[4],M.oak,7.7,false); slab(X0,-1.3,-.16,.56,Y[4],M.oak,7.7,false); slab(-.35,X1,-.16,.56,Y[4],M.oak,7.7,false); slab(X0,X1,.56,Z1,Y[4],M.oak,7.7);
   rail([-1.3,Y[4],-.16],[-.35,Y[4],-.16],6); rail([-1.3,Y[4],.56],[-.35,Y[4],.56],6); rail([-1.3,Y[4],-.16],[-1.3,Y[4],.56],5);
-  // stairs: treads, sides, rails
-  const flight=(a,b,w,n,on)=>{ const dx=(b[0]-a[0])/n, dy=(b[1]-a[1])/n, T=on===2?[.42,.25,.09]:on?OAK:[.05,.048,.058], R=on===2?GOLD:on?BRASS:[.07,.066,.08], z=a[2];
-    for(let i=0;i<n;i++){ const x=a[0]+dx*(i+.5), y=a[1]+dy*(i+1); o.box(x,y-dy-.02,z,Math.abs(dx)+.012,dy+.02,w,T,on===2?.2:.02); if(on===2) o.box(x-dx/2,y-.016,z,.016,.018,w,GOLD,1.5); }
-    for(const s of [-1,1]){ const zz=z+s*(w/2+.012), p=[a[0],a[1],zz], q=[b[0],b[1],zz], S=on===2?[.5,.3,.11]:on?CREAM:[.075,.07,.085]; for(const k of [0]) o.quad([p[0],p[1]-.1,zz],[q[0],q[1]-.12,zz],[q[0],q[1]+.03,zz],[p[0],p[1]+.05,zz],S,on===2?.12:.03);
-      rail(p,q,Math.round(n*.6),R,.24,on===2?.55:.06); if(on===2) o.wire([p[0],p[1]-.0,zz+s*.01],[q[0],q[1]-.0,zz+s*.01],.012,GOLD,.95); } };
-  const on=fixed?2:0, A0=[-.45,Y[0],.98], A1=[-2.5,Y[1],.98], B0=[-2.5,Y[1],.2], B1=[-.35,Y[4],.2]; flight(A0,A1,.74,13,on); flight(B0,B1,.62,15,on);
   // the first stair: narrow, behind the lift
-  const N=[[2.3,Y[0],-.35],[3.0,(Y[0]+Y[1])/2,-.35],[2.3,Y[1],-.75],[3.0,Y[2],-.35],[2.3,Y[3],-.75],[3.0,Y[4],-.35]];
-  for(let i=0;i<5;i++){ const z=i%2?-.75:-.35; flight([N[i][0],N[i][1],z],[N[i+1][0],N[i+1][1],z],.3,8,1); }
-  // the lift: a glowing glass shaft and its car
-  const lx=1.62, lz=-.72, lw=.62, ICE=[.55,.78,1], car=Y[0], up=fixed?(Y[4]-Y[0])/4:.12, foot=[-.4,Y[0],.98], head=[-.35,Y[4],.2];
-  for(const a of [-1,1]) for(const b of [-1,1]) o.beam([lx+a*lw/2,Y[0],lz+b*lw/2],[lx+a*lw/2,TOP,lz+b*lw/2],.016,[.3,.36,.42],.35,5);
-  o.box(lx,Y[0],lz-lw/2+.02,lw,TOP-Y[0]-.02,.02,[.018,.034,.06],.6);
-  for(let y=Y[0]+.52;y<TOP;y+=.52) for(const [a,b,c,d] of [[-1,1,1,1],[1,1,1,-1],[-1,1,-1,-1]]) o.wire([lx+a*lw/2,y,lz+b*lw/2],[lx+c*lw/2,y,lz+d*lw/2],.007,ICE,.45);
-  const pane=(a,b,c,d,k)=>{ for(const p of [a,b,c,a,c,d]) o.g.push(...p,...ICE,k); }, z=lz+lw/2; pane([lx-lw/2,Y[0],z],[lx+lw/2,Y[0],z],[lx+lw/2,TOP,z],[lx-lw/2,TOP,z],.17); pane([lx+lw/2,Y[0],z],[lx+lw/2,Y[0],lz-lw/2],[lx+lw/2,TOP,lz-lw/2],[lx+lw/2,TOP,z],.2);
-  o.as(lx,car,lz,5,Math.min(.99,up),()=>{ o.box(lx,car,lz,lw-.08,.03,lw-.08,[.3,.3,.3],.2); o.box(lx,car+.66,lz,lw-.08,.03,lw-.08,[.9,.95,1],1.6); o.box(lx,car+.03,lz-.22,lw-.1,.62,.02,[.75,.88,1],.8); }); o.beam([lx,TOP-.02,lz],[lx,TOP,lz],.008,DARK,0,4);
-  for(let i=0;i<3;i++) o.person(lx-.16+i*.16,car+.03,lz+.05+(i%2)*.08,CH,{h:PH*.94,n:0,b:.7,loop:3,lift:Math.min(.99,up)*4});
-  // chandelier, hanging lamps
-  const cx=-.1, cz=.35, cy=TOP-.62; o.beam([cx,TOP,cz],[cx,cy+.2,cz],.01,BRASS,.2,4); const lit=fixed?2.6:.45;
-  for(const [R,y,n] of [[.52,cy,16],[.32,cy+.15,10]]){ for(let k=0;k<24;k++){ const a=k/24*TAU,b=(k+1)/24*TAU; o.beam([cx+R*Math.cos(a),y,cz+R*Math.sin(a)],[cx+R*Math.cos(b),y,cz+R*Math.sin(b)],.014,BRASS,fixed?.6:.2,4); } for(let k=0;k<n;k++){ const a=k/n*TAU, p=[cx+R*Math.cos(a),y,cz+R*Math.sin(a)]; o.box(p[0],p[1]+.01,p[2],.022,.07,.022,[1,.78,.46],lit); if(k%2===0) o.beam(p,[cx,cy+.28,cz],.005,BRASS,.3,4); for(let q=0;q<o.n(fixed?16:7);q++) o.dot([p[0]+o.j(.03),y-.02-o.r()*.16*(1-q/20),p[2]+o.j(.03)],mul(CH,fixed?1:.4),.014); } }
-  for(const x of [.4,2.6]){ o.beam([x,Y[1],.5],[x,1.42,.5],.006,BRASS,.1,4); o.disc(x,1.34,.5,.1,.08,[1,.72,.4],fixed?1.3:.45,14); }
-  // the hall: round tables, chairs, guests
-  const tb=[[-2.55,.62],[-2.1,-.72],[-1.0,-.74],[.2,-.68],[.38,.68],[1.5,.66],[2.6,.62]], y4=Y[4];
-  tb.forEach(([x,z],t)=>{ o.disc(x,y4,z,.29,.235,mul(CLOTH,.24),0,20); o.disc(x,y4+.235,z,.32,.014,mul(CLOTH,.5),.05,24); o.box(x,y4+.25,z,.02,.08,.02,[1,.75,.4],fixed?2:.6); o.pool(x,y4+.255,z,.34,AM,fixed?.7:.3); if(fixed) o.rise([x,y4+.33,z],.02,14,AM,.02,.2,1);
-    for(let i=0;i<7;i++){ const a=i/7*TAU+t*.7, px=x+Math.cos(a)*.44, pz=z+Math.sin(a)*.44; o.box(px,y4+.13,pz,.13,.02,.13,PANEL,.02,-a); o.box(x+Math.cos(a)*.51,y4,z+Math.sin(a)*.51,.02,.32,.13,PANEL,.03,-a); const here=(t*3+i*5)%7, g=lerp(CH,AM,o.r()); if(fixed?here!==6:here<2) o.person(px,y4,pz,g,{h:PH,seated:true,n:fixed?26:12,b:fixed?.85:.4,via:fixed&&here>=2?head:null}); } });
-  if(fixed) for(const [x,z] of [[-1.75,.95],[-1.55,1.1],[-.35,1.12],[-.18,1.0],[.95,1.15],[1.1,1.02],[2.05,1.12],[2.2,.98],[-1.55,-.3],[.95,-.2],[1.1,-.1],[2.15,.05]]) o.person(x,y4,z,CH,{h:PH,n:26,b:.85,via:head});
-  // people upstairs
-  for(const [x,f,z] of [[.35,1,.8],[.52,1,.9],[2.5,2,.7],[-.05,3,.75],[1.2,3,.9],[1.35,3,.8]]) o.person(x,Y[f],z,CH,{h:.46,n:12,b:.5});
-  // walking in step: every stretch hands over as the next one begins
-  const flow=(path,gap,rate,cols,h,b,w=0,g0=gap)=>{ for(let i=1;i<path.length;i++){ const p=path[i-1], q=path[i], L=Math.hypot(...q.map((v,k)=>v-p[k])), n=Math.max(1,Math.round(L/(i===1?g0:gap))); for(let k=0;k<n;k++) o.person(p[0],p[1],p[2]+w,cols[(k+i)%cols.length],{h,to:[q[0],q[1],q[2]+w],speed:rate/n,phase:k/n,loop:1,n:20,b}); } };
-  flow([[2.0,Y[0],.1],[...N[0].slice(0,2),-.35],[...N[1].slice(0,2),-.35],[3.0,N[1][1],-.75],[2.3,Y[1],-.75],[2.3,Y[1],-.35],[3.0,Y[2],-.35],[3.0,Y[2],-.75],[2.3,Y[3],-.75],[2.3,Y[3],-.35],[3.0,Y[4],-.35]],.42,.5,[CH],PH*.9,.5);
-  if(fixed){ const G=[lerp(GOLD,CH,.3),CH,GOLD]; for(const [w,ph] of [[-.17,0],[.17,1]]) flow([ph?[1.75,Y[0],.95]:[2.1,Y[0],-.1],[-.4,Y[0],.98],[-2.5,Y[1],.98],[-2.82,Y[1],.6],[-2.5,Y[1],.2],[-.35,Y[4],.2],[.95-ph*.3,Y[4],.0]],.4+ph*.03,.75+ph*.05,G,PH,1.15,w*.85,.62);
-    for(const [x,z] of [[1.5,-.2],[1.72,-.12],[-1.7,-.5],[-1.5,-.62],[2.62,.98],[2.8,.88]]) o.person(x,Y[0],z,CH,{h:PH,n:20,b:.6});
-    o.pool(-1.5,Y[0]+.01,.5,1.7,GOLD,.5); o.pool(0,y4+.012,.4,2.6,AM,.55); o.cone([cx,cy,cz],[cx,y4,cz],1.5,CH,.36,.35); o.stream([[...A0],[...A1]].map(p=>[p[0],p[1]+.03,p[2]]),220,GOLD,.02,.5,.5); o.stream([B0,B1],220,GOLD,.02,.5,.4); }
-  else { // one line, folded across the lobby
-    const Q=[[1.62,-.2],[1.62,-.02],[-1.55,-.02],[-1.55,.5],[2.75,.5],[2.75,1.08],[-.1,1.08]]; let L=0; const cum=[0]; for(let i=1;i<Q.length;i++) cum.push(L+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));
-    for(let i=1;i<Q.length;i++){ const [a,b]=[Q[i-1],Q[i]], w=.15, x0=Math.min(a[0],b[0])-w,x1=Math.max(a[0],b[0])+w,z0=Math.min(a[1],b[1])-w,z1=Math.max(a[1],b[1])+w, y=Y[0]+.004; seg([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],Math.ceil((x1-x0)/.5),1,[.5,.022,.016]); }
-    for(let d=0;d<L;d+=.175){ let i=1; while(cum[i]<d) i++; const t=(d-cum[i-1])/(cum[i]-cum[i-1]), a=Q[i-1], b=Q[i]; o.person(a[0]+(b[0]-a[0])*t+o.j(.05),Y[0],a[1]+(b[1]-a[1])*t+o.j(.06),RE,{h:PH,n:22,b:1.7,via:foot}); }
-    o.pool(.8,Y[0]+.012,.5,2.3,RE,.6);
-    for(const [z,a,b] of [[.24,-1.2,2.3],[.8,.25,3.0]]) for(let x=a;x<=b;x+=.7){ o.disc(x,Y[0],z,.045,.015,BRASS,.05,10); o.beam([x,Y[0],z],[x,Y[0]+.28,z],.011,BRASS,.15,5); if(x+.7<=b) o.beam([x,Y[0]+.25,z],[x+.7,Y[0]+.25,z],.009,[.35,.03,.025],.3,4); }
-    // the second stair is roped off
-    for(const s of [-.36,.36]){ o.disc(-.33,Y[0],.98+s,.06,.02,BRASS,.05,12); o.beam([-.33,Y[0],.98+s],[-.33,Y[0]+.3,.98+s],.014,BRASS,.1,6); } for(let k=0;k<6;k++){ const f=t=>[-.33,Y[0]+.27-.09*Math.sin(t*Math.PI),.62+.72*t]; o.beam(f(k/6),f((k+1)/6),.013,[.4,.03,.03],.5,5); } }
-  o.dust(700,[8,5.4,5],fixed?AM:RE,.016,.35);
-  // bake the lamps of each room into the walls, floors and furniture (they do not shine through a floor)
-  const W=fixed?1:.42, LM=[]; const add=(x,y,z,c,k,r,f,g=f)=>LM.push([x,y,z,c[0]*k,c[1]*k,c[2]*k,r*r,Y[f]-.02,H[g+1]-SL+.02]), warm=[1,.62,.32];
-  for(const x of [-2.2,0,2.2]){ add(x,Y[0]+1.2,.1,fixed?warm:[1,.4,.25],fixed?.95:.3,1.7,0); add(x,y4+1.25,.2,warm,(fixed?.85:.36),1.8,4); } for(let f=1;f<4;f++) for(const x of [.2,1.4,2.7]) add(x,Y[f]+.42,.1,warm,.8*(fixed?1:.55),1.1,f); add(-1.8,2.6,.2,fixed?GOLD:[.3,.32,.5],fixed?1.3:.22,2,0,3);
-  if(!fixed){ add(.6,Y[0]+.9,.6,RE,2.3,1.5,0); }
-  add(lx,Y[0]+1,lz+.7,ICE,.35,1,0,4);
-  const s=o.s; for(let i=0;i<s.length;i+=14){ if(s[i+3]>.9&&s[i]>X1-.01){ s[i+3]=0; s[i+5]=1; } if(s[i+9]>.45) continue; const x=s[i],y=s[i+1],z=s[i+2],nx=s[i+3],ny=s[i+4],nz=s[i+5], yy=y+ny*.03; let r=0,g=0,b=0;
-    if(x>X0-.02&&z>Z0-.01&&z<Z1+.04) for(const l of LM){ if(yy<l[7]||yy>l[8]) continue; const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z, q=dx*dx+dy*dy+dz*dz, k=(Math.max(0,(dx*nx+dy*ny+dz*nz)/Math.sqrt(q+.01))*.85+.18)/(1+q/l[6]*2.6); r+=l[3]*k; g+=l[4]*k; b+=l[5]*k; }
-    const m=Math.max(r,g,b,.001), e=s[i+9]; s[i+6]*=.25+.75*r/m; s[i+7]*=.25+.75*g/m; s[i+8]*=.25+.75*b/m; s[i+9]=e+m*1.5; }
-  // light spilling out over the ground
-  o.pool(-.3,.004,1.9,4.6,fixed?GOLD:RE,fixed?.34:.36);
-  return {mirror:false,gain:1.2,tint:fixed?[.42,.27,.13]:[.42,.1,.1],key:fixed?[.75,.6,.45]:[.36,.32,.4],lamp:fixed?{p:[-1.3,3.0,2.6],c:[2.6,1.65,.75],r:3.4}:{p:[.9,1.5,2.4],c:[2.6,.5,.34],r:2.0},
-    cams:{main:{eye:[3.5,4.3,12.7],at:[-.12,2.22,0],fov:33,ap:.012,far:1.96},queue:{eye:[3.0,2.6,7.4],at:[.55,1.1,.3],fov:35,ap:.02,far:1.78},top:{eye:[2.4,4.8,6.8],at:[.5,4.0,0],fov:35,ap:.02,far:1.7}}};
+  const N=[[2.3,Y[0]],[3.0,(Y[0]+Y[1])/2],[2.3,Y[1]],[3.0,Y[2]],[2.3,Y[3]],[3.0,Y[4]]];
+  set(()=>{ for(let i=0;i<5;i++){ const z=i%2?-.75:-.35, [ax,ay]=N[i], [bx,by]=N[i+1], n=8, dx=(bx-ax)/n, dy=(by-ay)/n; for(let k=0;k<n;k++) o.box(ax+dx*(k+.5),ay+dy*k-.02,z,Math.abs(dx)+.012,dy+.02,.3,M.oak);
+    for(const s of [-1,1]){ const zz=z+s*.16; o.quad([ax,ay-.1,zz],[bx,by-.12,zz],[bx,by+.03,zz],[ax,ay+.05,zz],M.cream); o.beam([ax,ay+.24,zz],[bx,by+.24,zz],.01,M.brass,0,4); for(let k=0;k<=5;k++){ const p=lerp([ax,ay,zz],[bx,by,zz],k/5); o.beam(p,[p[0],p[1]+.24,zz],.006,M.brass,0,3); } } } });
+
+  // the lift: a brass frame with thin glass, and its warm little car
+  const lx=1.62, lz=-.72, lw=.62, car=Y[0]+.01, up=(Y[4]-Y[0])/4, foot=[-.4,Y[0],.98], head=[-.35,Y[4],.2], LT=TOP+.1;
+  set(()=>{ for(const a of [-1,1]) for(const b of [-1,1]) o.box(lx+a*lw/2,Y[0],lz+b*lw/2,.045,LT-Y[0],.045,M.brass);
+    for(const y of [...Y.slice(1).map(v=>v-SL),LT-.05]){ for(const s of [-1,1]){ o.box(lx,y,lz+s*lw/2,lw,.06,.05,M.brass); o.box(lx+s*lw/2,y,lz,.05,.06,lw,M.brass); } } o.box(lx,Y[0]+.7,lz+lw/2+.02,lw+.08,.1,.07,M.cream); o.box(lx,LT,lz,lw+.14,.04,lw+.14,M.cream); o.box(lx,LT+.04,lz,lw*.6,.06,lw*.6,M.brass); });
+  const pane=(a,b,c,d,k)=>{ for(const p of [a,b,c,a,c,d]) o.g.push(...p,.55,.7,1,k); }, gz=lz+lw/2, gx=lx+lw/2; pane([lx-lw/2,Y[0],gz],[gx,Y[0],gz],[gx,LT,gz],[lx-lw/2,LT,gz],.13); pane([gx,Y[0],gz],[gx,Y[0],lz-lw/2],[gx,LT,lz-lw/2],[gx,LT,gz],.16);
+  o.as(lx,car,lz,5,up,()=>{ const q=lw-.1; o.box(lx,car,lz,q,.03,q,M.oak); o.box(lx,car+.63,lz,q,.04,q,M.brass); o.box(lx,car+.615,lz,q*.6,.015,q*.6,[1,.78,.45],1.5); o.box(lx,car+.03,lz-q/2+.02,q,.6,.02,M.cream,.45); for(const a of [-1,1]) for(const b of [-1,1]) o.box(lx+a*q/2,car,lz+b*q/2,.022,.65,.022,M.brass); });
+  for(let i=0;i<3;i++) o.person(lx-.15+i*.15,car+.03,lz+.03+(i%2)*.09,CH,{h:PH,n:0,b:.7,loop:3,lift:up*4});
+  // lamps
+  o.chandelier(-.1,TOP-.62,.3,.44);
+  for(const x of [.4,2.6]) set(()=>{ const y=Y[1]-SL; o.beam([x,y,.5],[x,y-.16,.5],.007,M.brass,0,4); o.disc(x,y-.2,.5,.1,.045,M.brass,0,14); o.disc(x,y-.25,.5,.07,.05,[1,.68,.32],1.4,12); });
+
+  // the lunch: laid tables
+  const tb=[[-2.55,.7],[-2.15,-.74],[-1.0,-.74],[.2,-.7],[.42,.74],[1.5,.74],[2.55,.74]], y4=Y[4], seats=[];
+  tb.forEach(([x,z],t)=>{ o.cloth(x,y4,z,.28,mul(M.cream,.85),.34); const top=y4+.345;
+    o.as(x,top,z,1,0,()=>{ o.disc(x,top,z,.03,.012,M.brass,0,10); o.beam([x,top,z],[x,top+.13,z],.012,M.paper,0,6); for(let i=0;i<6;i++){ const a=i/6*TAU+t*.7; o.disc(x+Math.cos(a)*.2,top,z+Math.sin(a)*.2,.05,.008,M.paper,0,10); } });
+    o.as(x,top+.13,z,7,.3,()=>o.beam([x,top+.135,z],[x,top+.18,z],.011,[1,.66,.25],4,5));
+    for(let i=0;i<6;i++){ const a=i/6*TAU+t*.7, px=x+Math.cos(a)*.46, pz=z+Math.sin(a)*.46; o.chair(px,y4,pz,-a-Math.PI/2,M.oak,mul(M.dado,1.6)); seats.push([px,y4,pz,(t*3+i*5)%6]); } });
+  // outside: a tree, hedges, two lamps
+  o.tree(-2.72,F,2.0,1.0); for(const [x,z,r] of [[-3.1,1.62,.16],[-2.35,2.42,.17],[-2.08,2.62,.13],[3.02,1.95,.15],[2.78,2.2,.17],[2.52,2.46,.13]]) o.clump(x,F+r*.6,z,r,M.leaf2);
+  o.post(-1.7,F,2.86,.78); o.post(3.12,F,1.72,.78);
+  // people who are there in both pictures
+  for(const [x,f,z] of [[.35,1,.25],[.58,1,.3],[2.5,2,.25],[-.05,3,.28],[.95,3,.2],[1.15,3,.3],[-1.5,2,-.75],[-2.6,1,-.75]]) o.person(x,Y[f],z,CH,{h:PH,n:0,b:.5});
+  for(const [x,y,z,q] of seats) if(q===0) o.person(x,y+SIT,z,CH,{h:PH,seated:true,n:0,b:.5});
+  const flow=(path,gap,rate,{w=0,via=null}={})=>{ for(let i=1;i<path.length;i++){ const p=path[i-1], q=path[i], L=Math.hypot(...q.map((v,k)=>v-p[k])), n=Math.max(1,Math.round(L/gap)); for(let k=0;k<n;k++) o.person(p[0],p[1],p[2]+w,CH,{h:PH,to:[q[0],q[1],q[2]+w],speed:rate/n,phase:k/n,loop:1,n:0,b:1,via}); } };
+  flow([[...N[0],-.35],[...N[1],-.35],[3.0,N[1][1],-.75],[...N[2],-.75],[...N[2],-.35],[...N[3],-.35],[...N[3],-.75],[...N[4],-.75],[...N[4],-.35],[...N[5],-.35]],.5,.4);
+  // the cat: asleep on the steps nobody uses; later on the doorstep
+  const cat=(x,y,z)=>o.as(x,y,z,8,.03,()=>{ const c=mul(M.brass,.8); o.clump(x,y+.055,z,.1,c,.62); o.clump(x+.1,y+.06,z+.03,.055,c,.9); for(const s of [-1,1]) o.box(x+.1+s*.025,y+.1,z+.03,.018,.03,.014,c); for(let i=0;i<7;i++){ const a=2.6-i*.33,b=a-.36; o.beam([x+Math.cos(a)*.12,y+.02,z+Math.sin(a)*.1],[x+Math.cos(b)*.12,y+.02,z+Math.sin(b)*.1],.017,c,0,5); } });
+
+  const stack=[-1.75,F,2.15];
+  if(fixed){
+    // the brass stair unfolds: the lower flight slides out of the landing down to the guests, then the upper steps drop into place one by one, up to lunch.
+    // calm() picks an anchor close to z whose own random number (hs in stage-lights.js) is near the middle, so that no step spins or comes out of turn
+    const fr=v=>v-Math.floor(v), calm=(x,y,z)=>{ let best=z, d=9; for(let k=-8;k<=8;k++){ const c=z+k*.05/PS, p=[x,y,c].map(v=>fr(Math.floor(v*PS*20)*.05*.3183+.17)*19), e=Math.abs(fr(p[0]*p[1]*p[2]*(p[0]+p[1]+p[2]))-.5)+Math.abs(k)*.004; if(e<d){ d=e; best=c; } } return [x,y,best]; };
+    const A0=[-.45,Y[0],.98], A1=[-2.5,Y[1],.98], B0=[-2.5,Y[1],.2], B1=[-.35,Y[4],.2], nA=13, nB=19; let k=0;
+    for(const [a,b,w,n] of [[A0,A1,.74,nA],[B0,B1,.62,nB]]){ const dx=(b[0]-a[0])/n, dy=(b[1]-a[1])/n; for(let i=0;i<n;i++,k++){ const x0=a[0]+dx*i, x1=x0+dx, y0=a[1]+dy*i, y1=y0+dy, x=(x0+x1)/2, z=a[2];
+      o.as(...calm(k<nA?(-2.05-1.1*k/nA)/PS:x+.2,k<nA?Y[1]-.09:y0,z),1,0,()=>{ o.box(x,y1-.035,z,Math.abs(dx)+.03,.035,w,mul(M.brass,1.15),.06); o.box(x1-dx*.1,y0-.02,z,.02,dy,w,mul(M.brass,.5));
+        for(const s of [-1,1]){ const zi=z+s*w/2, zo=zi+s*.035, lo=-.13, hi=.05, c=mul(M.brass,.85); for(const zz of [zi,zo]) o.quad([x0,y0+lo,zz],[x1,y1+lo,zz],[x1,y1+hi,zz],[x0,y0+hi,zz],c,.04); o.quad([x0,y0+hi,zo],[x1,y1+hi,zo],[x1,y1+hi,zi],[x0,y0+hi,zi],mul(M.brass,1.2),.05); o.quad([x0,y0+lo,zi],[x1,y1+lo,zi],[x1,y1+lo,zo],[x0,y0+lo,zo],mul(c,.5));
+          const zm=(zi+zo)/2; o.beam([x0,y0+.29,zm],[x1,y1+.29,zm],.017,mul(M.brass,1.2),.08,5); o.beam([x,y1-dy/2,zm],[x,y1-dy/2+.29,zm],.008,M.brass,0,4); } }); } }
+    for(const s of [-1,1]) o.as(...calm(-2/PS,Y[1]-.09,.98+s*.1),1,0,()=>{ const z=.98+s*.39; o.box(-.42,Y[0],z,.07,.36,.07,M.brass); o.disc(-.42,Y[0]+.36,z,.05,.05,mul(M.brass,1.3),.1,10); });
+    cat(-1.95,F+.06,1.56);
+    for(const [x,y,z,q] of seats) if(q>0&&q!==5) o.person(x,y+SIT,z,CH,{h:PH,seated:true,n:0,b:.85,via:head});
+    for(const [x,z] of [[-1.75,.95],[-1.55,1.12],[-.35,1.12],[-.12,1.0],[.98,1.15],[2.03,1.14],[-1.6,-.1],[.75,-.05],[.98,.06],[2.2,.0],[2.4,.12]]) o.person(x,y4,z,CH,{h:PH,n:0,b:.85,via:head});
+    flow([[2.1,Y[0],-.05],[-.4,Y[0],.98],[-2.5,Y[1],.98],[-2.82,Y[1],.6],[-2.5,Y[1],.2],[-.35,Y[4],.2],[.75,Y[4],.1]],.42,.75,{w:-.14,via:foot});
+    flow([[1.3,F,2.3],[.95,Y[0],1.25],[-.4,Y[0],.98],[-2.5,Y[1],.98],[-2.82,Y[1],.6],[-2.5,Y[1],.2],[-.35,Y[4],.2],[.6,Y[4],.05]],.45,.8,{w:.14,via:foot});
+    for(const [x,y,z] of [[1.55,Y[0],-.12],[1.78,Y[0],-.02],[-1.7,Y[0],-.5],[-1.5,Y[0],-.6],[2.62,Y[0],.98],[2.84,Y[0],.88],[-.75,F,2.5],[-.53,F,2.6],[2.0,F,2.35],[2.2,F,2.25],[.35,F,3.0],[.75,F,1.95]]) o.person(x,y,z,CH,{h:PH,n:0,b:.6}); }
+  else {
+    // one line on one red carpet: from the lift, folded through the lobby, out of the door
+    const Q=[[1.62,Y[0],-.3],[1.62,Y[0],.1],[-2.75,Y[0],.1],[-2.75,Y[0],.88],[2.68,Y[0],.88],[2.68,Y[0],1.3],[2.68,F,1.95],[-.95,F,1.95]], cw=.21; let L=0; const cum=[0]; for(let i=1;i<Q.length;i++) cum.push(L+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][2]-Q[i-1][2]));
+    for(let i=1;i<Q.length;i++){ const a=Q[i-1], b=Q[i], l=cum[i]-cum[i-1], n=Math.max(1,Math.round(l/.5)), al=Math.abs(b[0]-a[0])>.01; for(let k=0;k<n;k++){ let p=lerp(a,b,k/n), q=lerp(a,b,(k+1)/n); if(p[0]>q[0]||p[2]>q[2]) [p,q]=[q,p]; const x0=p[0]-(al?0:cw), x1=q[0]+(al?0:cw), z0=p[2]-(al?cw:0), z1=q[2]+(al?cw:0);
+        if(i===6){ if(k===0) o.as(2.68,F,1.6,1,0,()=>{ o.box(2.68,Y[0]-.045,1.52,cw*2,.055,.36,M.red); o.box(2.68,F,1.82,cw*2,.012,.3,M.red); }); continue; }
+        o.as((x0+x1)/2,p[1],(z0+z1)/2,1,0,()=>o.box((x0+x1)/2,p[1],(z0+z1)/2,x1-x0,.012,z1-z0,M.red)); } if(i<Q.length-1&&i!==5) o.box(b[0],b[1],b[2],cw*2,.013,cw*2,M.red); }
+    for(let d=.05;d<L;d+=.185){ let i=1; while(cum[i]<d) i++; const t=(d-cum[i-1])/(cum[i]-cum[i-1]), a=Q[i-1], b=Q[i], y=i===6?(t<.55?Y[0]:F):a[1]; o.person(a[0]+(b[0]-a[0])*t+o.j(.05),y,a[2]+(b[2]-a[2])*t+o.j(.06),CH,{h:PH,n:0,b:.8,via:foot}); }
+    // brass posts and a navy rope between the folds
+    for(let x=-2.3;x<=2.1;x+=.88){ const z=.47, y=Y[0]; o.as(x,y,z,1,0,()=>{ o.disc(x,y,z,.05,.018,M.brass,0,12); o.beam([x,y,z],[x,y+.3,z],.012,M.brass,0,6); o.disc(x,y+.3,z,.022,.02,M.brass,0,8); if(x<1.9) for(let k=0;k<6;k++){ const f=t=>[x+.88*t,y+.27-.08*Math.sin(t*Math.PI),z]; o.beam(f(k/6),f((k+1)/6),.012,M.navy,0,5); } }); }
+    // the small red light over the lift door
+    o.as(lx,Y[0]+.8,lz+lw/2+.04,1,0,()=>o.disc(lx,Y[0]+.8,lz+lw/2+.04,.055,.075,[1,.07,.035],2.2,14));
+    // the stairwell is closed, and the steps of the second stair lie outside, tied up; a cat likes them
+    for(const z of [-.12,.52]) o.as(-.35,y4,z,1,0,()=>o.beam([-.35,y4,z],[-.35,y4+.3,z],.014,M.brass,0,6)); o.as(-.35,y4,.2,1,0,()=>{ for(let k=0;k<6;k++){ const f=t=>[-.35,y4+.27-.07*Math.sin(t*Math.PI),-.12+.64*t]; o.beam(f(k/6),f((k+1)/6),.013,M.navy,0,5); } });
+    for(let i=0;i<5;i++) o.box(stack[0]+(i%2)*.02,F+i*.048,stack[2]+(i%3-1)*.015,.72,.036,.3,mul(M.brass,.8+.1*(i%3)),0,.06*(i%3-1));
+    o.as(stack[0],F,stack[2],1,0,()=>{ for(const s of [-.2,.2]) o.box(stack[0]+s,F,stack[2],.03,.24,.335,M.navy); }); cat(stack[0]-.03,F+.24,stack[2]); }
+  o.p.length=air; // only the dust, the same in both, so nothing swirls when the picture changes
+
+  // each room's own lamplight, laid on its walls and floors
+  const LM=[], add=(x,y,z,c,k,r,f)=>LM.push([x,y,z,c[0]*k,c[1]*k,c[2]*k,r*r,Y[f]-.02,H[f+1]-SL+.02]), warm=[1,.72,.44], W=fixed?.8:.42;
+  for(const x of [-2.2,0,2.2]){ add(x,Y[0]+1.0,.2,warm,W,1.7,0); add(x,y4+.9,.3,warm,W*.45,1.6,4); } for(let f=1;f<4;f++) for(const x of [-1.8,.2,1.4,2.7]) add(x,Y[f]+.5,.2,warm,W*.8,1.1,f);
+  const s=o.s; for(let i=0;i<s.length;i+=14){ if(s[i+9]>.4) continue; const x=s[i],y=s[i+1],z=s[i+2],nx=s[i+3],ny=s[i+4],nz=s[i+5], yy=y+ny*.03; if(x<X0-.02||z<Z0-.01||z>Z1+.04||y<Y[0]-.05) continue; let r=0,g=0,b=0;
+    for(const l of LM){ if(yy<l[7]||yy>l[8]) continue; const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z, q=dx*dx+dy*dy+dz*dz, k=(Math.max(0,(dx*nx+dy*ny+dz*nz)/Math.sqrt(q+.01))*.8+.22)/(1+q/l[6]*2.6); r+=l[3]*k; g+=l[4]*k; b+=l[5]*k; }
+    const m=Math.max(r,g,b,.001); s[i+6]*=.6+.4*r/m; s[i+7]*=.6+.4*g/m; s[i+8]*=.6+.4*b/m; s[i+9]+=m; }
+  return {mood:fixed?1:-.35, edge:[.12,.08,.04], lamp:fixed?{p:[-1.3,2.4,1.5],c:[2.4,1.5,.65],r:1.5}:{p:[1.62,1.15,.1],c:[2.2,.32,.2],r:.7},
+    cams:{queue:shot([.9,1.0,.3],5.9/PS,20,16),top:shot([.25,4.0,.1],7.2/PS,20,20)}};
 }
 S.planner=o=>venue(o,false); S.plannerFix=o=>venue(o,true);
+FIT.planner={s:PS,man:1};
 }
 {
-// The Clarke Prize Environmental Design Challenge: teams on the shore, and the valley their ideas are for. An illustration.
+// The Clarke Prize Environmental Design Challenge: three student teams at their tables in a card model of an imagined valley, dry and then green. An illustration.
+let LAY=null;
 function valley(o,green){
-  const G1=[.022,.062,.034], G2=[.05,.105,.036], ROCK=[.075,.085,.115], SNOW=[.3,.36,.44], DRY=[.075,.062,.055], DUST=[.125,.1,.082], LEAF=[.3,1,.42], LIME=[.75,1,.35], SEA=[.2,.62,1], up=(p,y)=>[p[0],p[1]+y,p[2]];
-  const rim=a=>1+.07*Math.sin(a*3+.6)+.045*Math.sin(a*5+1.9)+.03*Math.sin(a*9), river=z=>.15+.85*Math.sin(z*1.15+.5)*(1-Math.max(0,z)*.12), hill=(x,z,a,b,h,w)=>h*Math.exp(-((x-a)**2+(z-b)**2)/w);
-  const near=(x,z)=>z<-2.1?9:Math.abs(x-river(z));
-  const ht=(x,z)=>.5+hill(x,z,-2.3,-1.5,1.25,1.7)+hill(x,z,1.7,-1.9,1.95,1.25)+hill(x,z,.1,-2.4,1.3,.9)+hill(x,z,3.6,-.4,.6,1)+.05*Math.sin(x*2.3+z)*Math.cos(z*2.1)-.3*Math.exp(-((near(x,z)/.3)**2))*Math.min(1,Math.max(0,(z+2.1)*2));
-  const P=(a,t)=>{ const R=rim(a)*t, x=Math.cos(a)*R*4.7, z=Math.sin(a)*R*3.15; return [x,ht(x,z),z]; }, A=84, T=30;
-  const shade=(p)=>{ const n=.5+.5*Math.sin(p[0]*7.1)*Math.cos(p[2]*6.3), wet=near(p[0],p[2]); if(wet<.2) return green?[.05,.22,.4]:[.13,.1,.085]; if(p[1]>1.9) return green?lerp(ROCK,SNOW,Math.min(1,(p[1]-1.9)*2)):lerp(DRY,ROCK,.5); if(p[1]>1.35) return green?lerp(G1,ROCK,.55):DRY; return green?lerp(G1,G2,n):lerp(DRY,DUST,n); };
-  const nrm=(x,z)=>{ const e=.05, n=[ht(x-e,z)-ht(x+e,z),2*e,ht(x,z-e)-ht(x,z+e)], l=Math.hypot(...n); return n.map(v=>v/l); };
-  for(let k=0;k<T;k++) for(let i=0;i<A;i++){ const a=i/A*TAU,b=(i+1)/A*TAU, u=k/T, v=(k+1)/T; for(const p of [P(a,u),P(a,v),P(b,v),P(a,u),P(b,v),P(b,u)]) o.s.push(...p,...nrm(p[0],p[2]),...shade(p),near(p[0],p[2])<.2&&green?.8:.03,0,0,0,0); }
-  for(let i=0;i<A;i++){ const a=i/A*TAU,b=(i+1)/A*TAU, p=P(a,1),q=P(b,1), f=(m,s,y)=>[m[0]*s,y,m[2]*s], j=.93+.04*Math.sin(i*2.7), l=.93+.04*Math.sin((i+1)*2.7), w=[.045,.04,.046]; o.quad(p,f(p,j,p[1]*.5),f(q,l,q[1]*.5),q,mul(w,1.3),.02); o.quad(f(p,j,p[1]*.5),f(p,.97,0),f(q,.97,0),f(q,l,q[1]*.5),w,.0); }
-  // water: from the hills to a fall at the front edge
-  let zf=0; for(let z=3.4;z>0;z-=.02){ const x=river(z), a=Math.atan2(z/3.15,x/4.7); if(Math.hypot(x/4.7,z/3.15)<rim(a)){ zf=z; break; } }
-  const way=[]; for(let i=0;i<=16;i++){ const z=-2.05+(zf+2.05)*i/16; way.push([river(z),ht(river(z),z)+.05,z]); } const lip=way[16];
-  if(green){ o.stream(way,6200,mul(SEA,1.15),.026,.85,.24); o.stream(way,1200,mul(WH,.8),.016,1.15,.2); for(let i=0;i<o.n(1100);i++){ const x=lip[0]+(o.r()-.5)*.36; o.dot([x,lip[1],lip[2]+.03],mul(lerp(SEA,WH,o.r()*.5),.42),.014,[x+o.j(.05),.02,lip[2]+.16+o.r()*.06],.7+o.r()*.3); } o.rise([lip[0],.02,lip[2]+.25],.3,160,lerp(SEA,WH,.4),.035,.22,.22); }
-  else o.line(way[2],way[6],60,mul(SEA,.3),.014,.05);
-  // trees: dark cones with light on their edges, or bare trunks
-  const spots=[]; for(let t=0;t<1500&&spots.length<(green?170:60);t++){ const a=o.r()*TAU, q=P(a,.12+.82*Math.sqrt(o.r())); if(near(q[0],q[2])<.42||q[1]>1.75||q[2]>.75&&Math.abs(q[0])<3.7||spots.some(s=>Math.hypot(s[0]-q[0],s[2]-q[2])<.21)) continue; spots.push(q); }
-  spots.forEach((p,i)=>{ const h=.42+o.r()*.36;
-    if(green){ const w=h*.3, c=i%13===0?AM:lerp(LEAF,LIME,o.r()*.8); o.as(...p,2,.14,()=>{ for(const [y,s] of [[.1,1],[.38,.74],[.64,.48]]) for(let k=0;k<7;k++){ const a=k/7*TAU,b=(k+1)/7*TAU,m=(a+b)/2; o.tri(up(p,h*(y+.42)),[p[0]+Math.cos(b)*w*s,p[1]+h*y,p[2]+Math.sin(b)*w*s],[p[0]+Math.cos(a)*w*s,p[1]+h*y,p[2]+Math.sin(a)*w*s],[Math.cos(m)*.85,.5,Math.sin(m)*.85],[.012,.045,.026],.05); } });
-      for(let k=0;k<o.n(190);k++){ const l=Math.floor(o.r()*3), y=[.1,.38,.64][l], s=[1,.74,.48][l], t=Math.pow(o.r(),1.5), a=o.r()*TAU; o.dot([p[0]+Math.cos(a)*w*s*(1-t)*1.04,p[1]+h*(y+.42*t),p[2]+Math.sin(a)*w*s*(1-t)*1.04],mul(c,.16+Math.pow(o.r(),3)*1.1),.0135); } }
-    else o.as(...p,2,.05,()=>{ o.beam(p,up(p,h*.9),.014,[.13,.11,.1],.12,5); for(let k=0;k<4;k++){ const a=k*2.2+i, y=h*(.4+k*.13); o.beam(up(p,y),[p[0]+Math.cos(a)*h*.24,p[1]+y+h*.2,p[2]+Math.sin(a)*h*.24],.007,[.13,.11,.1],.12,4); } }); });
-  // on the ridge: wind turbines, or chimneys
-  for(const [x,z,s] of [[-3.0,-1.5,1],[-1.75,-1.75,1.2],[2.5,-1.55,1.1],[3.6,-.55,.85]]){ const y=ht(x,z);
-    if(green){ const H=1.35*s, h=[x,y+H,z+.08], R=.62*s; o.as(x,y,z,1,0,()=>{ o.beam([x,y-.05,z],[x,y+H,z],.026*s,[.42,.46,.52],.1,8); o.box(x,y+H-.035,z+.02,.09,.07,.16,[.7,.73,.78],.3);
-      o.spin=[h[0],h[1],0,-.9/s]; for(let k=0;k<3;k++){ const a=k/3*TAU+s*5, t=[h[0]+Math.cos(a)*R,h[1]+Math.sin(a)*R,h[2]], n=[-Math.sin(a)*.045*s,Math.cos(a)*.045*s,0]; o.quad(h,add3(h,t,.25,n),t,add3(h,t,.25,mul(n,-.4)),[.55,.6,.66],.2); } o.spin=[0,0,0,0]; }); o.dot([h[0],h[1],h[2]+.05],mul(CO,1.6),.05); }
-    else { o.disc(x,y-.1,z,.13*s,1.15*s,[.075,.06,.058],.02,14); o.disc(x,y+.9*s,z,.135*s,.07,[.6,.1,.06],.9,14); for(let i=0;i<o.n(900);i++){ const b=[x+o.j(.12),y+1.05*s,z+o.j(.12)]; o.dot(b,mul(lerp([1,.55,.35],[.55,.5,.5],o.r()),.2+o.r()*.18),.075,[b[0]+1.1+o.j(1.1),b[1]+1.1+o.r()*.9,b[2]+o.j(.9)],-(.05+o.r()*.06)); } } }
-  // the teams, at tables on the shore
-  const tables=[[-3.1,1.25],[-2.25,1.95],[-1.6,1.05],[1.75,1.3],[2.55,1.95],[3.2,1.0],[-3.7,.35]];
-  tables.forEach(([x,z],t)=>{ const y=ht(x,z)+.02; o.disc(x,y,z,.03,.17,[.05,.05,.055],0,10); o.disc(x,y+.17,z,.25,.022,mul(CLOTH,.5),.05,26); o.pool(x,y+.2,z,.5,green?LIME:AM,.75);
-    for(let i=0;i<5;i++){ const a=i/5*TAU+t; const px=x+Math.cos(a)*.4, pz=z+Math.sin(a)*.4; o.person(px,ht(px,pz),pz,lerp(CH,green?LIME:AM,.15+o.r()*.35),{h:.5,n:120,b:.95}); }
-    if(!green) o.rise([x,y+.2,z],.12,60,AM,.02,.4,1.3);
-    else { const g=spots[(t*23+7)%spots.length], m=[(x+g[0])/2,Math.max(y,g[1])+1.15,(z+g[2])/2], arc=[]; for(let k=0;k<=9;k++){ const s=k/9; arc.push([0,1,2].map(j=>(1-s)*(1-s)*[x,y+.22,z][j]+2*s*(1-s)*m[j]+s*s*g[j])); } o.stream(arc,330,mul(lerp(AM,LIME,.35),1.3),.02,.8,.025); } });
-  // the air
-  if(green){ const s=[-.55,2.0,-3.6]; for(const [R,k,c] of [[4.6,.16,AM],[2.1,.3,CH],[.8,.7,CH]]) for(let i=0;i<48;i++){ const a=i/48*TAU,b=(i+1)/48*TAU; o.g.push(...s,...c,k, s[0]+R*Math.cos(a),s[1]+R*.72*Math.sin(a),s[2],...c,0, s[0]+R*Math.cos(b),s[1]+R*.72*Math.sin(b),s[2],...c,0); }
-    for(let i=0;i<o.n(5200);i++){ const p=P(o.r()*TAU,Math.sqrt(o.r())*.97); if(near(p[0],p[2])>.3&&p[1]<1.7) o.dot(up(p,.02+o.r()*.03),mul(i%14?lerp(LEAF,LIME,o.r()):i%28?CO:CH,.22+o.r()*.35),.015); }
-    for(let i=0;i<9;i++){ const b=[-2.2+i*.42+o.j(.3),2.9+Math.abs(i-4)*-.1+o.r()*.5,-.6+o.j(1)]; for(let k=0;k<o.n(16);k++){ const w=(o.r()-.5)*.24; o.dot([b[0]+w,b[1]+Math.abs(w)*.5,b[2]],mul(WH,.9),.014,[b[0]+w+3.2,b[1]+Math.abs(w)*.5+.4,b[2]-.5],.05,i*.07); } }
-    o.dust(900,[11,3.6,8],LIME,.022,.5); }
-  else { for(let i=0;i<o.n(4200);i++){ const a=o.r()*TAU,q=Math.sqrt(o.r())*5, x=Math.cos(a)*q, z=-1.2-Math.abs(Math.sin(a))*q*.5; o.dot([x,.7+o.r()*2.2,z],mul(lerp([.9,.55,.36],[.5,.46,.48],o.r()),.03+o.r()*.045),.2,[x+.8,1.2+o.r()*1.6,z],-(.03+o.r()*.03)); } o.dust(900,[11,4,8],AM,.02,.3); }
-  o.pool(0,.006,0,6.4,green?[.16,.7,.62]:[.6,.34,.2],.4);
-  return {edge:green?[.45,1.9,.7]:[1.2,1,.85],gain:1.2,tint:green?[.2,.42,.42]:[.42,.3,.24],key:green?[1.7,1.5,1.15]:[2.1,1.65,1.35],lamp:green?{p:[-1.4,3.2,-2.4],c:[3.4,2.2,1.05],r:4.6}:{p:[-1.2,2.4,3.4],c:[2.6,1.15,.5],r:4.2},cams:{main:{eye:[2.8,4.1,11.4],at:[.1,1.05,0],fov:34,ap:.016,far:1.62},close:{eye:[-4.6,1.9,5.4],at:[-1.7,.85,.6],fov:35,ap:.028,far:1.35},teams:{eye:[4.9,1.75,5.8],at:[1.6,.95,.4],fov:34,ap:.03,far:1.35}}};
+  const R=3.02, SOIL=[.085,.042,.024], G=.36, WATER=[.030,.072,.185], AMB=[1,.62,.22];
+  const riv=z=>.35+.2*z+.22*Math.sin(z*1.5+.3), wid=z=>.19+.03*(z+3)/3;
+  const S4=(p,n,c,e=0)=>o.s.push(...p,...n,...c,e,...o.spin);
+  // a round tapering thing: tower, chimney, tree trunk
+  const taper=(x,y,z,r0,r1,h,col,n=14)=>{ for(let i=0;i<n;i++){ const a=i/n*TAU,b=(i+1)/n*TAU, P=(t,r,v)=>[x+Math.cos(t)*r,y+v,z+Math.sin(t)*r], N=t=>[Math.cos(t),.05,Math.sin(t)]; for(const [t,r,v] of [[a,r0,0],[a,r1,h],[b,r1,h],[a,r0,0],[b,r1,h],[b,r0,0]]) S4(P(t,r,v),N(t),col); o.tri([x,y+h,z],P(b,r1,h),P(a,r1,h),[0,1,0],col); } };
+  o.board(SOIL);
+  // ---- the ground: three sheets, the upper two cut open by the river
+  const zs=[]; for(let i=0;i<=72;i++) zs.push(-R*Math.cos(i/72*Math.PI));
+  const X=z=>Math.sqrt(Math.max(0,R*R-z*z)), FLAT=green?mul(M.grass,1.15):[.36,.225,.105], BED=green?mul(M.navy,1.5):[.15,.085,.045];
+  const sheet=(y0,y1,gap,top,edge)=>{ for(let i=0;i<72;i++){ const a=zs[i], b=zs[i+1], A=X(a), B=X(b), cut=(z,s)=>{ const q=riv(z)+s*(wid(z)+gap), e=X(z); return Math.max(-e,Math.min(e,q)); };
+      for(const [l0,l1,r0,r1,s] of gap<0?[[-A,-B,A,B,0]]:[[-A,-B,cut(a,-1),cut(b,-1),-1],[cut(a,1),cut(b,1),A,B,1]]){
+        if(r0-l0>1e-4||r1-l1>1e-4){ for(const T of [[[l0,a],[l1,b],[r1,b]],[[l0,a],[r1,b],[r0,a]]]) o.tri(...T.map(p=>[p[0],y1,p[1]]),[0,1,0],top); }
+        const wall=(x0,x1,n0,n1,c)=>{ for(const [x,z,y,n] of [[x0,a,y0,n0],[x1,b,y0,n1],[x1,b,y1,n1],[x0,a,y0,n0],[x1,b,y1,n1],[x0,a,y1,n0]]) S4([x,y,z],n,c); };
+        const rim=(x,z)=>[x/R,0,z/R];
+        if(s<=0) wall(l0,l1,rim(l0,a),rim(l1,b),edge); if(s>=0) wall(r0,r1,rim(r0,a),rim(r1,b),edge);
+        if(s<0) wall(r0,r1,Math.abs(r0)>A-1e-4?rim(r0,a):[1,0,0],Math.abs(r1)>B-1e-4?rim(r1,b):[1,0,0],edge); if(s>0) wall(l0,l1,Math.abs(l0)>A-1e-4?rim(l0,a):[-1,0,0],Math.abs(l1)>B-1e-4?rim(l1,b):[-1,0,0],edge); } } };
+  o.as(0,0,0,0,0,()=>{ sheet(F,.2,-1,BED,mul(SOIL,.75)); sheet(.2,.28,0,green?M.leaf2:mul(M.stone,.9),mul(SOIL,1.7)); sheet(.28,G,.12,FLAT,green?mul(M.leaf,1.1):mul(M.stone,1.05)); });
+  // ---- two hills of stacked card
+  const HILL=[{x:-1.45,z:-1.3,n:14,R:1.72,f:.78,s:1.3,d:0,px:-.3},{x:1.7,z:-1.4,n:11,R:1.6,f:.84,s:4.1,d:.012,px:.22}], ST=.116, lay=LAY||[];
+  if(!LAY) for(const h of HILL) for(let i=0;i<h.n;i++){ const t=i/h.n, k=(1-t)*.62+.26*Math.pow(1-t,3)+.13, cx=h.x+h.px*t, cz=h.z-.34*t, L=[]; for(let j=0;j<72;j++){ const a=j/72*TAU, c=Math.cos(a), s=Math.sin(a);
+      let r=h.R*k*(1+.17*Math.cos(a*2+.3*t)+.12*Math.sin(a*3+h.s*2-t*1.6)+.055*Math.sin(a*5+h.s+t*2.5)+.02*Math.sin(a*9+t*5+h.s))*(s>0?1-(1-h.f)*s:1);
+      for(let q=.1;q<r;q+=.05){ const x=cx+c*q, z=cz+s*q; if(Math.hypot(x,z)>R-.015||Math.abs(x-riv(z))<wid(z)+.17+.03*i){ r=q; if(Math.hypot(x,z)>R-.015){ const B=cx*c+cz*s; r=-B+Math.sqrt(Math.max(0,B*B-cx*cx-cz*cz+(R-.015)**2)); } break; } } L.push(r); }
+    lay.push({cx,cz,L,y:G+h.d+i*ST,i,t}); }
+  LAY=lay; const ht=(x,z)=>{ let y=G; for(const l of lay){ const dx=x-l.cx, dz=z-l.cz, j=Math.round((Math.atan2(dz,dx)/TAU+1)*72)%72; if(Math.hypot(dx,dz)<l.L[j]-.02) y=Math.max(y,l.y+ST); } return y; };
+  o.as(0,0,0,0,0,()=>{ for(const l of lay){ const c=green?mul(lerp(M.grass,M.leaf2,l.t),l.i%2?1.2:1.02):l.i%3===1?[.24,.15,.078]:mul([.40,.262,.135],l.i%3?1:1.18), e=mul(c,green?.7:.6), P=(j,v)=>{ const a=j/72*TAU, r=l.L[j%72]; return [l.cx+Math.cos(a)*r,l.y+v,l.cz+Math.sin(a)*r]; }, N=j=>{ const p=P((j+71)%72,0), q=P((j+1)%72,0), n=[q[2]-p[2],0,p[0]-q[0]], d=Math.hypot(...n)||1; return n.map(v=>v/d); };
+      for(let j=0;j<72;j++){ o.tri([l.cx,l.y+ST,l.cz],P(j,ST),P(j+1,ST),[0,1,0],c); const n=N(j), m=N((j+1)%72); for(const [p,q] of [[P(j,0),n],[P(j+1,0),m],[P(j+1,ST),m],[P(j,0),n],[P(j+1,ST),m],[P(j,ST),n]]) S4(p,q,e); } } });
+  // ---- the town
+  const homes=[[-.78,.02,.12,.44,.36,.3,M.cream,M.brick],[-.2,-.3,-.1,.36,.34,.36,M.ivory,M.slate],[1.13,.0,-.12,.4,.34,.34,M.cream,M.slate],[1.72,.1,.1,.44,.36,.28,M.ivory,M.brick],[2.36,.02,.3,.38,.34,.32,M.cream,M.walnut],[1.38,-.56,.05,.38,.32,.32,M.ivory,M.brick]], roofs=[];
+  homes.forEach(([x,z,ry,w,d,h,wall,roof],n)=>{ const y=ht(x,z), c=Math.cos(ry), s=Math.sin(ry), P=(u,v,q)=>[x+u*c+q*s,y+v,z-u*s+q*c], rh=.2, ov=.05, W=w/2, D=d/2; roofs.push([P,W,D,h,rh]);
+    const lit=green?[[.95,.44,.09],1.5]:[M.glass,.05], face=(u0,v0,u1,v1,q,col,e=0)=>o.quad(P(u0,v0,q),P(u1,v0,q),P(u1,v1,q),P(u0,v1,q),col,e), side=(q0,v0,q1,v1,u,col,e=0)=>o.quad(P(u,v0,q0),P(u,v0,q1),P(u,v1,q1),P(u,v1,q0),col,e);
+    o.as(x,y,z,1,0,()=>{ const b=(u,v,q,a,k,g,col)=>{ const p=P(u,v,q); o.box(p[0],p[1],p[2],a,k,g,col,0,ry); };
+      b(0,-.03,0,w+.05,.06,d+.05,M.stone); b(0,.03,0,w,h-.03,d,wall); for(const u of [-W,W]) o.tri(P(u,h,D),P(u,h,-D),P(u,h+rh*.93,0),[u>0?c:-c,0,u>0?-s:s],wall);
+      for(const q of [1,-1]) for(let k=0;k<4;k++){ const t0=k/4, t1=(k+1)/4, a=q*(D+ov)*(1-t0), g=q*(D+ov)*(1-t1), v0=h-.045+(rh+.045)*t0, v1=h-.045+(rh+.045)*t1, U=W+ov, col=mul(roof,k%2?1.25:1.05); o.quad(P(-U,v0+.035,a),P(U,v0+.035,a),P(U,v1+.022,g),P(-U,v1+.022,g),col); o.quad(P(-U,v0,a),P(U,v0,a),P(U,v0+.035,a),P(-U,v0+.035,a),mul(roof,.7)); for(const u of [-U,U]) o.quad(P(u,v0,a),P(u,v0+.035,a),P(u,v1+.022,g),P(u,v1-.01,g),mul(M.cream,.8)); }
+      b(0,h+rh+.005,0,w+ov*2+.02,.03,.04,mul(roof,.8)); if(n%2) b(-W*.5,h+.08,-D*.35,.07,.2,.07,M.brick);
+      b(-W*.42,.03,D,.115,.2,.02,M.cream); b(-W*.42,.03,D+.008,.085,.18,.02,n%2?M.navy:M.walnut); b(-W*.42,.0,D+.05,.14,.03,.09,M.stone);
+      for(const [u,k] of [[W*.42,.13]]){ b(u,k-.015,D,.15,.135,.02,M.cream); face(u-.058,k,u+.058,k+.105,D+.0125,...lit); b(u,k,D+.01,.012,.105,.012,M.cream); b(u,k+.045,D+.01,.116,.012,.012,M.cream); }
+      for(const q of [-.45,.45]){ b(W,.115,q*D,.02,.135,.12,M.cream); side(q*D+.045,.13,q*D-.045,.235,W+.0125,...lit); b(W+.01,.13,q*D,.012,.105,.01,M.cream); } }); });
+  // the bridge, and a cat asleep on it
+  { const z=.62, x=riv(z), n=10, A=t=>G+.015+.1*Math.sin(t*Math.PI), L=.42; o.as(x,G,z,1,0,()=>{ for(let i=0;i<n;i++){ const t=i/n, u=(i+1)/n, x0=x-L+2*L*t, x1=x-L+2*L*u, a=A(t), b=A(u); o.quad([x0,a,z+.12],[x1,b,z+.12],[x1,b,z-.12],[x0,a,z-.12],mul(M.oak,i%2?1.15:.95)); for(const q of [.12,-.12]) o.quad([x0,a-.045,z+q],[x1,b-.045,z+q],[x1,b,z+q],[x0,a,z+q],M.walnut); for(const q of [.115,-.115]){ o.beam([x0,a+.1,z+q],[x1,b+.1,z+q],.01,M.oak,0,4); if(i%2===0) o.beam([x0,a,z+q],[x0,a+.1,z+q],.008,M.oak,0,4); } } });
+    o.as(x-.02,A(.5),z+.02,8,.06,()=>{ o.clump(x-.02,A(.5)+.03,z+.02,.05,M.ink,.65); o.clump(x+.035,A(.5)+.045,z+.035,.028,M.ink); for(const q of [-.013,.013]) o.beam([x+.035+q,A(.5)+.06,z+.035],[x+.035+q*1.3,A(.5)+.085,z+.035],.006,M.ink,0,3); }); }
+  { const way=[[-1.35,.98],[-1.05,.93],[-.75,.86],[-.45,.78],[-.18,.7],[1.2,.66],[1.4,.8],[-.5,1.2],[-.42,1.0]]; way.forEach(([x,z],i)=>o.disc(x,G,z,.085+.015*Math.sin(i*3),.012,mul(M.paving,1.7),0,9)); }
+  // ---- the teams at their tables, one of each goes out to plant
+  const T=[[-1.95,.98],[-.5,1.82],[1.92,1.3]], PLANT=[[-1.2,.52],[.22,1.28],[1.5,2.02]], TH=.21, CO5=[M.brass,M.cream,mul(M.slate,3),M.oak,mul(M.leaf2,2)];
+  T.forEach(([x,z],t)=>{ o.cloth(x,G,z,.27,t===1?M.ivory:M.cream,TH); const y=G+TH+.004;
+    o.as(x,y,z,1,0,()=>{ o.box(x-.02,y,z+.06,.27,.006,.19,mul(M.slate,1.1),0,.25+t); for(let k=0;k<3;k++) o.box(x-.02+(k-1)*.055,y+.006,z+.06-(k%2)*.03,.04,.003,.07,M.paper,0,.25+t); });
+    for(const [dx,dz,ry] of [[-.12,-.12,.5+t],[.04,-.17,.15+t]]){ const q=[Math.cos(ry)*.1,0,-Math.sin(ry)*.1]; o.beam([x+dx-q[0],y+.024,z+dz-q[2]],[x+dx+q[0],y+.024,z+dz+q[2]],.022,M.paper,0,9); o.beam([x+dx-q[0]*.12,y+.024,z+dz-q[2]*.12],[x+dx+q[0]*.12,y+.024,z+dz+q[2]*.12],.024,M.brass,0,9); }
+    // the little idea on each table: a hill with a tree, a turbine, a house
+    const mx=x+.14, mz=z-.02; o.as(mx,y,mz,1,0,()=>{ o.disc(mx,y,mz,.085,.014,M.oak,0,18); o.disc(mx,y+.014,mz,.07,.014,M.leaf2,0,18); o.disc(mx-.01,y+.028,mz-.01,.05,.014,M.leaf,0,16);
+      if(t===0){ o.beam([mx,y+.04,mz],[mx,y+.09,mz],.007,M.walnut,0,5); o.clump(mx,y+.12,mz,.045,M.leaf2); } else if(t===1){ o.beam([mx,y+.04,mz],[mx,y+.18,mz],.007,M.cream,0,6); for(let k=0;k<3;k++){ const a=k/3*TAU+.5; o.beam([mx,y+.18,mz+.01],[mx+Math.cos(a)*.075,y+.18+Math.sin(a)*.075,mz+.01],.006,M.cream,0,4); } } else { o.box(mx,y+.04,mz,.06,.045,.05,M.cream); for(const q of [1,-1]) o.quad([mx-.037,y+.08,mz+q*.033],[mx+.037,y+.08,mz+q*.033],[mx+.037,y+.115,mz],[mx-.037,y+.115,mz],M.brick); } });
+    for(let i=0;i<5;i++){ const a=[.05,-.75,-1.57,-2.4,3.05][i]-.15+t*.06, px=x+Math.cos(a)*.47, pz=z+Math.sin(a)*.43, go=i===(t===0?0:t===1?0:4), col=CO5[(i+t*2)%5];
+      if(go){ const p=PLANT[t]; const q=[p[0]-.2,ht(p[0]-.2,p[1]),p[1]]; o.person(...(green?q:[px,G,pz]),col,{h:.46,n:10,via:green?[px,G,pz]:q,to2:true}); }
+      else o.person(px,G,pz,col,{h:.46,n:10}); } });
+  // ---- everything below differs
+  const CH3=[[-1.95,-.8,.78,1],[-.92,-1.0,.92,1.1],[2.2,-.98,.8,1]], TUR=[[-1.75,-1.72,1.5,1],[-.1,-2.35,1.75,.92],[1.62,-1.85,1.42,.95]];
+  const chimney=([x,z,h,s])=>{ const y=ht(x,z); o.as(x,y,z,1,0,()=>{ o.box(x,y-.3,z,.31*s,.42,.31*s,mul(M.brick,.8)); o.box(x,y+.1,z,.35*s,.03,.35*s,M.stone); taper(x,y+.1,z,.125*s,.088*s,h,M.brick,18); for(let k=1;k<7;k++){ const t=k/7; o.disc(x,y+.1+h*t,z,(.125-.037*t)*s+.004,.014,mul(M.brick,.62),0,18); } o.disc(x,y+.1+h-.03,z,.115*s,.05,M.stone,0,18); o.disc(x,y+.12+h,z,.075*s,.004,M.ink,0,14); }); return y+.12+h; };
+  if(!green){
+    CH3.forEach((c,i)=>{ const top=chimney(c), [x,z]=c; [[.02,.12,.12],[.13,.34,.17],[.32,.58,.22],[.6,.8,.26],[.95,.96,.2]].forEach(([dx,dy,r],k)=>{ const a=x+dx*(i===2?.45:1), b=top+dy, d=z+.05*Math.sin(k*2+i); o.as(a,b,d,6,.02+.022*k,()=>{ o.clump(a,b,d,r,mul(M.stone,.95+.08*k),.8); o.clump(a+r*.75,b-r*.2,d+.05,r*.62,mul(M.stone,.85+.08*k),.8); }); }); });
+    const z=2.2, x=riv(z); o.as(x,.2,z,1,0,()=>{ o.beam([x,.2,z],[x,.52,z],.014,M.walnut,0,6); o.box(x,.44,z+.018,.24,.15,.022,M.red); o.box(x,.505,z+.031,.17,.022,.006,M.cream); });
+    for(let i=0;i<13;i++){ const q=-2.3+i*.41, a=riv(q)+.1*Math.sin(i*4.1); o.as(a,.2,q,1,0,()=>o.clump(a,.205,q,.035+.02*Math.abs(Math.sin(i*2.3)),mul(M.stone,1.1),.6)); }
+    for(const [x,z,h] of [[-2.55,-.2,.62],[-1.35,-.35,.55],[.98,-1.0,.5],[2.62,-.55,.6],[-2.72,.75,.5],[.95,.75,.42]]){ const y=ht(x,z), C=mul(M.walnut,1.5); o.as(x,y,z,2,.01,()=>{ taper(x,y,z,.032,.014,h*.7,C,7); for(let k=0;k<6;k++){ const a=k*2.4+x*5, v=h*(.32+k*.075), r=h*(.3-.025*k), p=[x+Math.cos(a)*r,y+v+h*.26,z+Math.sin(a)*r], m=lerp([x,y+v,z],p,.55); o.beam([x,y+v,z],p,.0105,C,0,5); o.beam(m,[m[0]+Math.cos(a+1)*r*.4,m[1]+h*.17,m[2]+Math.sin(a+1)*r*.4],.007,C,0,4); } }); }
+    o.dust(300,[5,3,3],CH,.012,.3);
+    }
+  else {
+    // the river: one satin ribbon, a little proud of its bed
+    o.as(0,0,0,0,0,()=>{ const N=90, P=(i,u)=>{ const z=-2.99+5.95*i/N, w=wid(z)+.004; return [riv(z)+u*w,.252+.006*Math.sin(z*9+u*2),z]; }, n=(i,u)=>{ const v=[.16*Math.sin(i*.55+u*2.2)-.12*u,1,.22*Math.cos(i*.8+u*1.7)], l=Math.hypot(...v); return v.map(q=>q/l); }, ok=p=>Math.hypot(p[0],p[2])<R+.01;
+      for(let i=0;i<N;i++) for(let k=0;k<6;k++){ const u=-1+k/3, v=u+1/3, q=[[i,u],[i+1,u],[i+1,v],[i,u],[i+1,v],[i,v]].map(a=>[P(...a),n(...a)]); if(!q.every(a=>ok(a[0]))) continue; for(const [p,m] of q) S4(p,m,mul(WATER,.9+.22*Math.sin(p[2]*5+p[0]*6)),.1); }
+      for(let i=0;i<34;i++){ const z0=-2.25+i*.145, f=.62*Math.sin(i*2.4), l=.05+.05*Math.abs(Math.sin(i*1.7)), y=.262, at=(t,d)=>{ const z=z0+t*l; return [riv(z)+wid(z)*(f+t*.16)+d*.0055*(1-t*t),y,z]; }; for(let k=0;k<6;k++){ const t=-1+k/3, u=t+1/3; o.tri(at(t,-1),at(u,-1),at(u,1),[0,1,0],[.16,.22,.42],.1); o.tri(at(t,-1),at(u,1),at(t,1),[0,1,0],[.16,.22,.42],.1); } } });
+    // one chimney stays, grown over; turbines stand on the hills
+    { const c=CH3[0], top=chimney(c), [x,z]=c, y=ht(x,z); for(let k=0;k<11;k++){ const a=k*1.25+.6, v=y+.08+k*.075, X1=x+Math.cos(a)*.1, Z1=z+Math.sin(a)*.1; o.as(X1,v,Z1,2,.01,()=>o.clump(X1,v,Z1,.085-.002*k,k%2?M.leaf:M.leaf2)); } o.tree(x,top-.04,z,.42,M.leaf2); }
+    TUR.forEach(([x,z,H,s],i)=>{ const y=ht(x,z), hy=y+H, hz=z+.12, C=M.cream, L=.62*s; o.as(x,y,z,1,0,()=>{ o.disc(x,y-.01,z,.1,.04,M.stone,0,16); taper(x,y,z,.048*s,.026*s,H,C,14); o.box(x,hy-.04,z+.01,.085,.085,.2,C); 
+        o.spin=[x,hy,0,-(.7+.12*i)]; for(let k=0;k<3;k++){ const a=k/3*TAU+i*.7, c=Math.cos(a), q=Math.sin(a), B=(r,w,d)=>[x+c*r-q*w,hy+q*r+c*w,hz+d], pr=[[.02,-.018,.022],[.16,-.02,.062],[.62,-.012,.03],[1,-.004,.008]]; for(let j=0;j<3;j++){ const [r0,a0,b0]=pr[j], [r1,a1,b1]=pr[j+1]; o.quad(B(r0*L,a0,.014),B(r1*L,a1,.01),B(r1*L,b1,0),B(r0*L,b0,0),mul(C,1.1)); o.quad(B(r0*L,b0,0),B(r1*L,b1,0),B(r1*L,a1,-.012),B(r0*L,a0,-.014),mul(C,.8)); o.quad(B(r0*L,a0,.014),B(r1*L,a1,.01),B(r1*L,a1,-.012),B(r0*L,a0,-.014),mul(C,.9)); } }
+        for(let k=0;k<12;k++){ const a=k/12*TAU,b=(k+1)/12*TAU,r=.045; o.tri([x,hy,hz+.05],[x+Math.cos(a)*r,hy+Math.sin(a)*r,hz],[x+Math.cos(b)*r,hy+Math.sin(b)*r,hz],[Math.cos(a)*.6,Math.sin(a)*.6,.6],M.brass); } o.spin=[0,0,0,0]; }); });
+    // solar panels on the front of the roofs
+    roofs.forEach(([P,W,D,h,rh],i)=>{ if(i===1) return; const at=(u,t,k)=>P(u,h-.045+(rh+.045)*t+.05+k*.8,(D+.05)*(1-t)+k*.6), a=at(0,.5,0); o.as(...a,1,0,()=>{ const U=W*.86; o.quad(at(-U,.14,.012),at(U,.14,.012),at(U,.9,.012),at(-U,.9,.012),mul(M.cream,.9)); o.quad(at(-U,.14,-.02),at(U,.14,-.02),at(U,.14,.012),at(-U,.14,.012),M.cream); for(let c=0;c<4;c++) for(let r=0;r<2;r++){ const u0=-U+.012+c*(2*U-.012)/4, u1=u0+(2*U-.012)/4-.012, t0=.17+r*.36, t1=t0+.33; o.quad(at(u0,t0,.017),at(u1,t0,.017),at(u1,t1,.017),at(u0,t1,.017),mul(M.glass,1.3+.3*((c+r)%2)),.1); } }); });
+    // trees: over the hills, never in front of the teams
+    const put=[], free=(x,z,d)=>Math.hypot(x,z)<R-.22&&Math.abs(x-riv(z))>wid(z)+.26&&homes.every(h=>Math.hypot(h[0]-x,h[1]+.12-z)>.42)&&T.every(h=>Math.hypot(h[0]-x,h[1]-z)>.8)&&TUR.every(h=>Math.hypot(h[0]-x,h[1]-z)>.26)&&Math.hypot(CH3[0][0]-x,CH3[0][1]-z)>.36&&put.every(p=>Math.hypot(p[0]-x,p[1]-z)>d);
+    for(let t=0;t<900&&put.length<25;t++){ const x=(o.r()-.5)*5.8, z=-2.7+o.r()*3; if(free(x,z,.36)) put.push([x,z,.4+.32*o.r()]); }
+    PLANT.forEach(p=>put.push([...p,.36]));
+    put.forEach(([x,z,h],i)=>o.tree(x,ht(x,z)-.01,z,h,i%9===4&&i<25?mul(M.blossom,.8):i%3?M.leaf:M.leaf2));
+    // bushes along the water and the rim
+    for(let i=0;i<16;i++){ const z=-.9+i*.24, s=i%2?1:-1, x=riv(z)+s*(wid(z)+.2+.04*Math.sin(i*3)); if(Math.abs(z-.62)<.25||Math.hypot(x,z)>2.85) continue; o.as(x,G,z,2,.01,()=>{ o.clump(x,G+.03,z,.075+.02*Math.sin(i*1.9),i%3?M.leaf2:M.leaf,.8); }); }
+    for(let i=0;i<15;i++){ const a=(.12+i*.071)*Math.PI+.03*Math.sin(i*5), q=2.82, x=Math.cos(a)*q, z=Math.sin(a)*q; if(Math.abs(x-riv(z))<.42||i%5===2) continue; o.as(x,G,z,2,.01,()=>o.clump(x,G+.025,z,.07+.03*Math.abs(Math.sin(i*2.1)),i%4===1?mul(M.blossom,.75):i%2?M.leaf2:M.leaf,.8)); }
+    for(let r=0;r<3;r++){ const z=1.66+r*.15, x0=-1.72+r*.1; o.as(x0,G,z,1,0,()=>{ o.box(x0,G,z,.62,.028,.085,mul(SOIL,.9)); for(let k=0;k<5;k++) o.clump(x0-.24+k*.12,G+.05,z,.038,r%2?M.leaf2:M.leaf); }); }
+    o.dust(260,[5,3,3],CH,.012,.3);
+  }
+  return {mood:green?1:-.35,...(green?{lamp:{p:[1.5,.75,.55],c:[2.2,1.2,.45],r:.9}}:{}),cams:{close:shot([-.4,.86,1.5],5.5,-4,11),teams:shot([.35,.75,1.0],8,16,20)}};
 }
-const add3=(h,t,k,n)=>h.map((x,i)=>x+(t[i]-x)*k+n[i]);
 S.clarke=o=>valley(o,false); S.clarkeFix=o=>valley(o,true);
 }
 {
-// Virtual Office: one desk at night. Before: paperwork pours down on one person. After: drafts arrive in order, and the person checks and ticks each one. An illustration.
-const v3={ add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], n:a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; } };
-const sst=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+// Virtual Office: a small open office. Before: the same paperwork all year, in towers taller than the people. After: one tidy stream of first drafts, and one person who checks and stamps each. An illustration.
 function office(o,fix){
-  const {add,sub,dot,x:cross,n:unit}=v3, S=o.s, D0=1, PX=.12;
-  const vt=(p,n,c,e)=>{ const q=o.spin; S.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],e,q[0],q[1],q[2],q[3]); };
-  // a smooth surface from f(u,v); round = joined around u
-  const surf=(nu,nv,f,col,e=0,round=false)=>{ const P=[],N=[],C=[],W=nu+1; for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){ const p=f(i/nu,j/nv); P.push(p); C.push(typeof col==='function'?col(i/nu,j/nv,p):col); }
-    for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){ const a=round?(i+1)%nu:Math.min(nu,i+1), b=round?(i-1+nu)%nu:Math.max(0,i-1); N.push(unit(cross(sub(P[j*W+a],P[j*W+b]),sub(P[Math.min(nv,j+1)*W+i],P[Math.max(0,j-1)*W+i])))); }
-    for(let j=0;j<nv;j++) for(let i=0;i<nu;i++) for(const k of [j*W+i,j*W+i+1,(j+1)*W+i+1,j*W+i,(j+1)*W+i+1,(j+1)*W+i]) vt(P[k],N[k],C[k],e); };
-  const tube=(pts,rad,col,{n=10,sub:m=5,flat=1,e=0,wr=0}={})=>{ const R=[], K=pts.length-1, cr=(q,t)=>{ const i=Math.min(K-1,Math.floor(t)), f=t-i, g=k=>q[Math.max(0,Math.min(K,k))], h=(a,b,c,d)=>.5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f*f*f); return q[0].length?[0,1,2].map(k=>h(g(i-1)[k],g(i)[k],g(i+1)[k],g(i+2)[k])):h(g(i-1),g(i),g(i+1),g(i+2)); };
-    for(let s=0;s<=K*m;s++) R.push([cr(pts,s/m),cr(rad,s/m)]); const t0=unit(sub(R[1][0],R[0][0])), z=R.length-1, t1=unit(sub(R[z][0],R[z-1][0])), [a,ra]=R[0], [b,rb]=R[z];
-    R.unshift([add(a,t0,-ra),ra*.05],[add(a,t0,-ra*.75),ra*.66]); R.push([add(b,t1,rb*.75),rb*.66],[add(b,t1,rb),rb*.05]);
-    surf(n,R.length-1,(u,w)=>{ const i=Math.round(w*(R.length-1)), t=unit(sub(R[Math.min(R.length-1,i+1)][0],R[Math.max(0,i-1)][0])), s=unit(cross(t,Math.abs(t[1])>.92?[0,0,1]:[0,1,0])), q=cross(s,t), g=u*TAU, rr=R[i][1]*(1+wr*Math.sin(i*1.15+Math.sin(g)*2.2)+wr*.7*Math.sin(i*.6-g*2)); return add(add(R[i][0],s,Math.cos(g)*rr),q,Math.sin(g)*rr*flat); },col,e,true); };
-  const lathe=(c,prof,col,n=24,e=0,ax=[0,1,0])=>{ const s=unit(cross(ax,Math.abs(ax[1])>.95?[1,0,0]:[0,1,0])), q=cross(s,ax); for(let i=0;i<prof.length-1;i++) surf(n,1,(u,w)=>{ const [r,h]=prof[i+(w>.5?1:0)]; return add(add(add(c,ax,h),s,Math.cos(u*TAU)*r),q,Math.sin(u*TAU)*r); },col,e,true); };
-  const ball=(c,r,col,n=12,e=0)=>surf(n,n*.7|0,(u,w)=>[c[0]+Math.cos(u*TAU)*Math.sin(w*Math.PI)*r[0],c[1]+Math.cos(w*Math.PI)*r[1],c[2]+Math.sin(u*TAU)*Math.sin(w*Math.PI)*r[2]],col,e,true);
-  const cam={eye:[-2.4,2.45,4.35],at:[.12,1.62,0],fov:34,ap:.02,far:1.48};
+  const {X0,Z0}=o.room({wins:3,side:1}), y=F, DH=.25, AX=.85, AZ=1.42; // AX, AZ: the checking desk
+  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k], unit=a=>{ const l=Math.hypot(...a)||1; return a.map(v=>v/l); }, cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const ball=(c,r,col,n=12,e=0)=>{ const P=(i,j)=>{ const a=i/n*TAU, b=j/(n/2)*Math.PI; return [Math.cos(a)*Math.sin(b),Math.cos(b),Math.sin(a)*Math.sin(b)]; }; for(let j=0;j<n/2;j++) for(let i=0;i<n;i++) for(const [a,b] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){ const q=P(a,b); o.s.push(c[0]+q[0]*r[0],c[1]+q[1]*r[1],c[2]+q[2]*r[2],...unit([q[0]/r[0],q[1]/r[1],q[2]/r[2]]),...col,e,...o.spin); } };
+  // a round thing facing the front, d thick
+  const puck=(x,yy,z,R,d,col,n=24,e=0)=>{ o.beam([x,yy,z],[x,yy,z+d],R,col,e,n); for(let i=0;i<n;i++){ const a=i/n*TAU,b=(i+1)/n*TAU; o.tri([x,yy,z+d],[x+Math.cos(a)*R,yy+Math.sin(a)*R,z+d],[x+Math.cos(b)*R,yy+Math.sin(b)*R,z+d],[0,0,1],col,e); } };
+  // a turned shape: rings [radius, height]
+  const lathe=(x,yy,z,pr,col,n=18)=>{ for(let k=0;k<pr.length-1;k++){ const [r0,h0]=pr[k],[r1,h1]=pr[k+1], s=unit([h1-h0,r0-r1,0]); for(let i=0;i<n;i++) for(const [a,t] of [[i,0],[i,1],[i+1,1],[i,0],[i+1,1],[i+1,0]]){ const g=a/n*TAU, r=t?r1:r0; o.s.push(x+Math.cos(g)*r,yy+(t?h1:h0),z+Math.sin(g)*r,Math.cos(g)*s[0],s[1],Math.sin(g)*s[0],...col,0,...o.spin); } } };
+  // one sheet of paper: c the middle, u along its width, v along its height, both unit; printed lines on its face; mark: the stamp
+  const sheet=(c,u,v,w=.2,h=.26,curl=0,mark=false,col=M.paper)=>{ const n=unit(cross(u,v)), P=(a,b,d=0)=>add(add(add(c,u,a*w),v,b*h),n,d+curl*(4*a*a-.5)), K=curl?4:1, T=.005;
+    for(let i=0;i<K;i++){ const a=i/K-.5,b=(i+1)/K-.5; o.quad(P(a,-.5,T),P(b,-.5,T),P(b,.5,T),P(a,.5,T),col); o.quad(P(a,.5),P(b,.5),P(b,-.5),P(a,-.5),mul(col,.85)); o.quad(P(a,-.5),P(b,-.5),P(b,-.5,T),P(a,-.5,T),mul(col,.8)); }
+    for(let k=0;k<5;k++){ const q=.34-k*.14, e=[.12,.36,.3,.36,.05][k]; if(mark&&k>2) continue; o.quad(P(-.36,q-.022,T+.002),P(e,q-.022,T+.002),P(e,q+.022,T+.002),P(-.36,q+.022,T+.002),mul(M.slate,k?1.5:.7)); }
+    if(mark){ const m=[.1,-.22], C=14; for(let i=0;i<C;i++){ const a=i/C*TAU,b=(i+1)/C*TAU, R=.062; o.tri(P(m[0],m[1],T+.003),P(m[0]+Math.cos(a)*R/w,m[1]+Math.sin(a)*R/h,T+.003),P(m[0]+Math.cos(b)*R/w,m[1]+Math.sin(b)*R/h,T+.003),n,mul(M.brass,1.1)); } const L=(a,b)=>{ const d=unit([b[0]-a[0],b[1]-a[1],0]), t=.009, q=[-d[1]*t,d[0]*t], W=(p,s)=>P(m[0]+(p[0]+q[0]*s)/w,m[1]+(p[1]+q[1]*s)/h,T+.006); o.quad(W(a,-1),W(b,-1),W(b,1),W(a,1),M.navy); }; L([-.034,.002],[-.008,-.026]); L([-.01,-.026],[.036,.03]); } };
+  // a stack of real sheets from yy up, h high; it leans a little. Every bundle is its own object, so a tower comes apart when it goes.
+  const stack=(x,yy,z,h,lean=1,kind=3,w=.25,d=.3,seed=0)=>{ const T=.0145, n=Math.round(h/T), B=14; let ry=Math.sin(seed*9.1)*.3, X=x, Z=z; const lx=Math.sin(seed*5.3)*.00095*lean, lz=Math.cos(seed*3.7)*.0006*lean;
+    for(let i=0;i<n;i+=B){ const y0=yy+i*T; o.as(X,y0+B*T/2,Z,kind,0,()=>{ const m=Math.min(B,n-i); for(let k=0;k<m;k++){ const q=Math.sin((i+k)*12.99+seed*7)*43.7, f=q-Math.floor(q), g=((i+k)*.618+seed)%1, tab=(i+k)%23===11; X+=lx; Z+=lz; o.box(X+(f-.5)*.02*lean,y0+k*T,Z+(g-.5)*.02*lean,w,T*.86,d,mul(tab?M.brass:M.paper,.66+.34*f),0,ry+(g-.5)*.16*lean); }
+      if(i+B>=n) sheet([X,y0+m*T,Z],[Math.cos(ry),0,-Math.sin(ry)],[-Math.sin(ry),0,-Math.cos(ry)],w,d); }); ry+=Math.sin(i+seed*3)*.12*lean; X+=Math.sin(i*1.7+seed)*.012*lean; } return [X,yy+n*T,Z]; };
+  // a green banker's lamp
+  const lamp=(x,yy,z,col=M.leaf)=>o.as(x,yy,z,1,0,()=>{ o.disc(x,yy,z,.05,.014,M.brass,0,16); o.beam([x,yy,z],[x,yy+.17,z],.009,M.brass,0,6); const L=.085, n=8, Q=(i,s)=>{ const a=-.25+i/n*(Math.PI+.5); return [x+s*L,yy+.165+Math.sin(a)*.05,z+Math.cos(a)*.062]; }; for(let i=0;i<n;i++) o.quad(Q(i,-1),Q(i,1),Q(i+1,1),Q(i+1,-1),mul(col,1.5)); for(const s of [-1,1]) for(let i=1;i<n;i++) o.tri(Q(0,s),Q(i,s),Q(i+1,s),[s,0,0],mul(col,1.2)); o.beam([x-.06,yy+.165,z],[x+.06,yy+.165,z],.014,[1,.72,.36],fix?2.4:1,6); o.box(x,yy+.212,z,.03,.012,.03,M.brass); });
+  const mug=(x,yy,z,col=M.cream)=>o.as(x,yy,z,1,0,()=>{ o.disc(x,yy,z,.024,.045,col,0,12); o.disc(x,yy+.0455,z,.018,.001,M.walnut,0,10); o.beam([x+.024,yy+.034,z],[x+.04,yy+.028,z],.005,col,0,4); o.beam([x+.04,yy+.028,z],[x+.026,yy+.01,z],.005,col,0,4); });
+  // an oak desk, its front to us: a top with an edge, two drawer units, brass knobs
+  const desk=(x,z,w=.84,d=.42,M_=M.oak)=>o.as(x,y,z,1,0,()=>{ o.box(x,y+DH-.03,z,w,.03,d,mul(M_,1.55)); o.box(x,y+DH-.045,z,w-.05,.015,d-.05,M.walnut); for(const s of [-1,1]){ const X=x+s*(w/2-.14); o.box(X,y,z,.21,DH-.045,d-.08,M_); for(let k=0;k<2;k++){ o.box(X,y+.025+k*.09,z+d/2-.04,.17,.075,.014,mul(M_,1.5)); o.box(X,y+.056+k*.09,z+d/2-.03,.045,.012,.014,M.brass); } } o.box(x,y+.07,z+.02,w-.4,DH-.12,.02,mul(M_,.8)); });
+  const pot=(x,z,R,h)=>o.as(x,y,z,1,0,()=>lathe(x,y,z,[[R*.7,0],[R,h*.85],[R*1.12,h*.85],[R*1.12,h],[R*.9,h],[0,h*.9]],M.cream));
+  // a person with a chosen face, hair and side (f), so nobody turns their back by chance
+  const man=(x,yy,z,col,f,q={})=>{ const r=o.r; let k=0; o.r=()=>[.5,f][k++]??r(); o.person(x,yy,z,col,{h:.46,n:0,b:1.5,...q}); o.r=r; };
 
-  // the lamp, and the shadows it throws (worked out per corner)
-  const LB=[1.06,D0,-.3], LH=[.8,D0+.82,-.2], LD=unit([-.42,-1,.12]), LP=add(LH,LD,.1);
-  const block=[[[PX,1.67,-.56],.15],[[PX,1.25,-.74],.24],[[PX,1.0,-.78],.26],[[PX-.3,1.14,-.5],.07],[[PX+.32,1.14,-.5],.06]];
-  if(fix) block.push([[-.82,1.05,.08],.17]); else for(const [x,z,h] of [[-.93,.04,.42],[-.47,.26,.27],[1.08,.3,.3],[.52,.38,.14],[-.95,-.4,.3]]) for(let k=.08;k<h;k+=.12) block.push([[x,D0+k,z],.17]);
-  const shade=(p,lo=.22)=>{ let s=1; for(const [c,r] of block){ const d=sub(p,LP), t=dot(sub(c,LP),d)/dot(d,d); if(t<=.02||t>=1) continue; const q=add(LP,d,t), l=Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2]); s=Math.min(s,lo+(1-lo)*sst(r*.7,r*1.45,l)); } return s; };
+  // ---- the same in both pictures: the room and its furniture
+  const RZ=.86; o.as(AX,y,RZ,0,0,()=>{ [[1.24,.008,M.brass],[1.2,.011,mul(M.navy,1.7)],[1.08,.013,mul(M.brass,.7)],[1.06,.015,mul(M.navy,1.7)]].forEach(([R,h,c])=>o.disc(AX,y,RZ,R,h,c,0,64)); });
+  o.as(AX,y,AZ-.34,0,0,()=>{ o.box(AX,y,AZ-.36,.78,.09,.3,M.walnut); o.box(AX,y+.09,AZ-.36,.82,.014,.33,mul(M.oak,1.5)); });
+  for(const [x,z] of [[AX+.1,.95],[-1.0,-.1]]) o.as(x,y+2.75,z,4,.012,()=>{ o.beam([x,y+2.75,z],[x,y+2.08,z],.007,M.brass,0,5); lathe(x,y+1.9,z,[[.2,0],[.17,.06],[.07,.14],[.03,.2]],mul(M.leaf,1.4),24); lathe(x,y+1.9,z,[[.205,-.012],[.205,.004]],M.brass,24); ball([x,y+1.9,z],[.05,.05,.05],[1,.74,.4],10,fix?2.2:.9); });
+  const D=[[-1.15,-.78],[.15,-.8],[1.62,-.62]]; for(const [x,z] of D){ desk(x,z); o.chair(x,y,z-.36,0,M.oak,mul(M.slate,.9)); lamp(x-.3,y+DH,z+.02); } desk(AX,AZ,1.1,.44,mul(M.walnut,1.5)); lamp(AX+.44,y+DH,AZ-.08);
+  // shelves with binders
+  const BX=-.806, BW=.86; o.as(BX,y,Z0+.16,0,0,()=>{ const z=Z0+.19; for(const s of [-1,1]) o.box(BX+s*BW/2,y,z,.035,1.5,.24,M.oak); o.box(BX,y,z-.11,BW,1.5,.02,M.walnut); o.box(BX,y+1.5,z,BW+.1,.035,.28,mul(M.oak,1.4));
+    for(let k=0;k<4;k++){ const Y=y+.05+k*.365; o.box(BX,Y-.025,z,BW,.025,.23,mul(M.oak,1.3)); let x=BX-BW/2+.03; while(x<BX+BW/2-.08){ const w=.052+o.r()*.022, h=.235+o.r()*.055, c=[M.slate,M.cream,M.leaf,M.oak,M.navy][Math.floor(o.r()*5)], gap=o.r()<.1; if(!gap){ o.box(x+w/2,Y,z+.01,w*.92,h,.18,mul(c,1.25)); o.box(x+w/2,Y+h*.52,z+.102,w*.58,h*.28,.003,M.paper); o.box(x+w/2,Y+h*.16,z+.102,w*.3,.016,.004,M.brass); } x+=w; } } });
+  // a noticeboard with task cards, and a clock above it
+  o.as(.806,y+1.1,Z0,0,0,()=>{ o.box(.806,y+.86,Z0+.025,.86,.62,.05,mul(M.oak,1.3)); o.box(.806,y+.9,Z0+.04,.78,.54,.03,mul(M.brass,.42)); for(let i=0;i<12;i++){ const x=.52+(i%4)*.19+o.r()*.02, Y=y+.94+Math.floor(i/4)*.165; o.box(x,Y,Z0+.06,.13,.12,.006,[M.paper,M.cream,mul(M.blossom,.0).map((v,k)=>M.leaf2[k]*1.5),mul(M.brass,1.2)][[0,1,3,0,2,0,1,0,3,0,0,2][i]]); o.box(x,Y+.1,Z0+.068,.016,.016,.008,M.walnut); } });
+  o.as(.806,y+1.86,Z0,0,0,()=>{ puck(.806,y+1.84,Z0,.2,.05,M.brass,30); puck(.806,y+1.84,Z0+.012,.172,.045,M.paper,30); for(let i=0;i<12;i++){ const a=i/12*TAU; o.box(.806+Math.sin(a)*.143,y+1.833+Math.cos(a)*.143,Z0+.058,i%3?.01:.018,i%3?.01:.018,.003,M.ink); } puck(.806,y+1.84,Z0+.058,.014,.012,M.brass,10); });
+  // the door
+  o.as(2.13,y,Z0,0,0,()=>{ const x=2.13; o.box(x,y,Z0+.05,.42,1.12,.03,mul(M.walnut,1.7)); for(const s of [-1,1]) o.box(x+s*.225,y,Z0+.06,.05,1.17,.07,M.cream); o.box(x,y+1.12,Z0+.065,.54,.06,.09,M.cream); for(const [v,h] of [[.1,.36],[.54,.48]]) o.box(x,y+v,Z0+.068,.29,h,.012,mul(M.walnut,2.5)); ball([x-.155,y+.5,Z0+.095],[.022,.022,.022],M.brass,8); });
+  // plants
+  pot(-2.1,-1.3,.12,.2); o.tree(-2.1,y+.15,-1.3,.95,M.leaf); pot(-2.12,1.72,.13,.2); o.tree(-2.12,y+.15,1.72,.72,M.leaf2);
+  o.as(BX+.24,y+1.535,Z0+.19,1,0,()=>{ lathe(BX+.24,y+1.535,Z0+.19,[[.04,0],[.06,.08],[.05,.08],[0,.07]],M.cream,12); o.clump(BX+.24,y+1.67,Z0+.19,.095,M.leaf2); });
+  // the last stack: the cat is asleep on it, so it never moves
+  const KX=2.32, KZ=1.28, [cx,ky,cz]=stack(KX,y,KZ,.3,.8,0,.3,.36,2.4), G=mul(M.ink,1.7);
+  o.as(cx,ky,cz,8,.35,()=>{ ball([cx,ky+.062,cz],[.145,.075,.115],G,14); ball([cx-.095,ky+.06,cz+.085],[.058,.05,.052],G,12); for(const s of [-1,1]) o.quad3([cx-.095+s*.045-.02,ky+.092,cz+.085],[cx-.095+s*.045+.02,ky+.092,cz+.09],[cx-.095+s*.05,ky+.145,cz+.085],G); ball([cx-.095,ky+.045,cz+.13],[.024,.018,.016],M.cream,8); let p=null; for(let i=0;i<=9;i++){ const a=.1+i/9*2.1, q=[cx+Math.cos(a)*.155,ky+.028,cz+Math.sin(a)*.135]; if(p) o.beam(p,q,.022-.0008*i,i>7?M.cream:G,0,7); p=q; } });
+  // people who keep their desks
+  const AMB=[1,.56,.10], C1=[.80,.72,.58], C2=[.34,.48,.62], C3=[.36,.48,.28], C4=[.12,.19,.42], C5=[.62,.42,.26];
+  man(D[0][0],y+.07,D[0][1]-.27,C2,.62,{seated:true}); man(D[1][0],y+.07,D[1][1]-.27,C1,.02,{seated:true}); man(AX-.07,y+.1,AZ-.26,AMB,.13);
 
-  // the room: wall with a window, the city outside, a shelf, a rug
-  const WZ=-2.3, W0=.52, W1=2.8, H0=1.32, H1=3.25, wall=(u,v,p)=>mul([.075,.082,.1],(.35+.65*Math.exp(-((p[0]-.4)**2)/9))*shade(p,.3)*(p[1]>4?.6:1));
-  for(const [a,b,c,d,n,m] of [[-9,-2.6,0,6.5,6,8],[-2.6,W0,0,6.5,34,60],[W0,W1,0,H0,16,10],[W0,W1,H1,6.5,8,8],[W1,9,0,6.5,8,12]]) surf(n,m,(u,v)=>[a+(b-a)*u,c+(d-c)*v,WZ],wall);
-  o.box(0,0,WZ+.02,18,.16,.05,[.035,.035,.045]);
-  const FR=[.05,.045,.045]; for(const x of [W0,(W0*2+W1)/3,(W0+W1*2)/3,W1]) o.box(x,H0,WZ+.01,x===W0||x===W1?.09:.045,H1-H0,.1,FR); for(const y of [H0-.04,H1-.03,H1-.62]) o.box((W0+W1)/2,y,WZ+(y<H0?.07:.01),W1-W0+.09+(y<H0?.12:0),y===H1-.62?.04:.07,y<H0?.24:.1,FR);
-  const sky=fix?[[.012,.018,.05],[.1,.07,.095]]:[[.006,.024,.04],[.018,.085,.105]]; surf(1,6,(u,v)=>[-6+22*u,-1+9*v,-12],(u,v)=>lerp(sky[1],sky[0],Math.min(1,Math.max(0,v*9-2)/3.2)),1.6);
-  for(let i=0;i<34;i++){ const L=2-Math.floor(i/12), z=-6-L*1.8, x=.2+(i%12)*(.62+L*.12)+o.j(.2), w=.34+o.r()*.34, h=[1.5,2.3,3.0][L]+o.r()*1.1-(i%4===1?.6:0), k=L*.012, c=fix?[.014+k,.015+k,.032+k]:[.006+k*.5,.018+k,.028+k]; o.quad([x-w/2,-2,z],[x+w/2,-2,z],[x+w/2,h,z],[x-w/2,h,z],c,1); if(i%5===2) o.box(x,h,z,.02,.3,.02,c,1);
-    const nx=Math.max(3,Math.round(w/.085)), ny=20; for(let a=0;a<nx;a++) for(let b=0;b<ny;b++) if(o.r()<(fix?.3:.17)){ const X=x+(a+.5-nx/2)*w*.9/nx, Y=h-.12-b*.13, q=lerp([1,.62,.28],[1,.85,.62],o.r()), m=.35+o.r()*.65; o.quad([X-.02,Y,z+.02],[X+.02,Y,z+.02],[X+.02,Y+.055,z+.02],[X-.02,Y+.055,z+.02],mul(o.r()<.85?q:[.5,.85,1],m),fix?.95:.6); if(o.r()<.12) o.dot([X,Y,z+.06],mul(q,.9),.05); } }
-  o.box(-1.35,2.32,WZ+.17,1.75,.045,.32,[.13,.075,.042]); let bx=-2.12; for(let i=0;i<15;i++){ const w=.055+o.r()*.055, h=.3+o.r()*.16; if(i===6){ bx+=.32; continue; } o.box(bx+w/2,2.365,WZ+.16,w*.93,h,.2,[[.11,.035,.03],[.04,.065,.085],[.13,.11,.085],[.035,.06,.045],[.12,.075,.03]][Math.floor(o.r()*5)]); bx+=w; }
-  lathe([-1.33,2.365,WZ+.18],[[.05,0],[.075,.12],[.06,.12]],[.17,.09,.06],14); for(let i=0;i<11;i++){ const a=i*GA, l=.1+o.r()*.12, b=[-1.33,2.48,WZ+.18]; tube([b,add(b,[Math.cos(a)*l*.5,.13,Math.sin(a)*l*.4]),add(b,[Math.cos(a)*l,.08+o.r()*.1,Math.sin(a)*l*.7])],[.008,.022,.004],[.03,.075,.04],{n:5,sub:3,flat:.3}); }
-  surf(48,5,(u,v)=>[Math.cos(u*TAU)*v*2.75+.1,.012,Math.sin(u*TAU)*v*1.9-.1],(u,v,p)=>mul(v>.85?[.12,.09,.07]:[.075,.035,.035],Math.abs(p[0])<1.5&&Math.abs(p[2])<.7?.25:1),0,true);
-
-  // the desk
-  const grain=(x,z)=>{ const w=Math.sin(z*46+Math.sin(x*2.1+z*3)*2.6)*.5+Math.sin(z*121+Math.sin(x*3.7)*1.9)*.3, k=Math.floor((z+.62)/.31); return .82+.13*w+.1*Math.sin(k*4.1)-(Math.abs((z+.62)/.31-k)<.035?.25:0); }, OAK=[.235,.118,.056];
-  surf(56,60,(u,v)=>[-1.2+2.5*u,D0,-.62+1.24*v],(u,v,p)=>mul(OAK,grain(p[0],p[2])*shade(p)));
-  o.box(.05,D0-.06,0,2.54,.056,1.28,mul(OAK,.8)); for(const x of [-.86,.96]){ o.box(x,.05,0,.56,.89,1.12,mul(OAK,.55)); o.box(x,0,0,.5,.06,1.0,[.02,.014,.01]); }
-  o.box(.05,.3,.3,1.28,.64,.04,mul(OAK,.42)); for(const x of [-.86,.96]) o.box(x,.14,.555,.45,.7,.016,mul(OAK,.72)); o.box(.05,.38,.325,1.1,.48,.014,mul(OAK,.56));
-  // the desk lamp
-  const BR=[.24,.15,.06], EN=[.03,.085,.07], J=[1.2,D0+.5,-.4]; lathe(LB,[[.15,0],[.15,.02],[.12,.035],[.02,.045]],BR,28); o.beam(add(LB,[0,.04,0]),J,.013,BR,0,8); o.beam(J,add(LH,LD,-.16),.013,BR,0,8); ball(J,[.026,.026,.026],BR,10); 
-  lathe(LH,[[.02,-.19],[.05,-.18],[.065,-.12],[.1,-.07],[.165,.06]],EN,28,.05,LD); lathe(LH,[[.165,.06],[.158,.06]],[1,.7,.35],28,1.1,LD); lathe(LH,[[.158,.058],[.094,-.066],[.0,-.07]],[1,.78,.46],28,fix?1.5:.9,LD); ball(add(LH,LD,.03),[.05,.05,.05],[1,.86,.62],12,fix?4.5:2.6);
-  o.cone(add(LH,LD,.05),add(LH,LD,.86),.62,[1,.68,.34],fix?.62:.36,.15);
-  // a mug
-  const MG=[-.36,D0,-.3]; lathe(MG,[[.001,.004],[.052,.004],[.058,.02],[.058,.13],[.05,.13],[.05,.1]],[.2,.21,.2],20); lathe(add(MG,[0,.098,0]),[[.001,0],[.05,0]],[.03,.014,.008],20); tube([[-.415,1.1,-.29],[-.465,1.09,-.28],[-.46,1.045,-.28],[-.412,1.035,-.29]],[.009,.009,.009,.009],[.2,.21,.2],{n:6,sub:3});
-  if(fix) o.rise(add(MG,[0,.11,0]),.025,70,CH,.017,.3,.07);
-
-  // the person: chair, body, head, arms
-  const CL=[.055,.085,.125], SK=[.4,.245,.17], HA=[.035,.02,.014], ch=[.03,.028,.032];
-  surf(20,8,(u,v)=>{ const a=(u-.5)*1.5; return [PX+Math.sin(a)*.33,.72+v*.62,-.93-Math.cos(a)*.13+.06]; },ch,.02); o.box(PX,.52,-.78,.6,.08,.52,ch); o.beam([PX,.05,-.8],[PX,.52,-.8],.03,ch,0,8); for(let i=0;i<5;i++) o.beam([PX,.07,-.8],[PX+Math.cos(i*TAU/5)*.32,.03,-.8+Math.sin(i*TAU/5)*.32],.02,ch,0,6);
-  const T=[[.58,-.82,.2,.15],[.75,-.82,.19,.14],[.95,-.805,.195,.135],[1.12,-.78,.225,.14],[1.25,-.755,.265,.142],[1.335,-.735,.278,.13],[1.39,-.72,.245,.112],[1.43,-.705,.17,.095],[1.465,-.688,.105,.085],[1.485,-.675,.078,.075]];
-  const TT=t=>{ const x=t*(T.length-1), i=Math.min(T.length-2,Math.floor(x)); return T[i].map((q,k)=>q+(T[i+1][k]-q)*(x-i)); };
-  o.as(PX,.55,-.75,8,.022,()=>{ surf(28,22,(u,v)=>{ const [y,z,w,d]=TT(v), a=u*TAU, c=Math.cos(a), s=Math.sin(a), q=Math.pow(Math.abs(c)**2.5+Math.abs(s)**2.5,-1/2.5); return [PX+c*q*w,y+.02*Math.abs(c)*(v>.5&&v<.7?-1:0),z+s*q*d]; },(u,v)=>mul(CL,.92+.12*Math.sin(v*70)),0,true);
-  tube([[PX-.07,1.49,-.68],[PX-.058,1.475,-.62],[PX,1.455,-.592],[PX+.058,1.475,-.62],[PX+.07,1.49,-.68]],[.015,.018,.018,.018,.015],[.36,.35,.33],{n:8});
-  });
-  const HC=fix?[PX+.015,1.67,-.575]:[PX+.03,1.635,-.54], pit=fix?.42:.62, yaw=fix?.06:.22, rot=p=>{ let [x,y,z]=p; const c=Math.cos(pit),s=Math.sin(pit),a=Math.cos(yaw),b=Math.sin(yaw); [y,z]=[y*c-z*s,y*s+z*c]; [x,z]=[x*a+z*b,-x*b+z*a]; return add(HC,[x,y,z],1.13); };
-  o.as(PX,.55,-.75,8,.022,()=>{ tube([[PX,1.42,-.7],[PX,1.5,-.655],rot([0,-.07,-.035])],[.066,.056,.06],mul(SK,.85),{n:12});
-  const g=(a,b,s,w=1)=>Math.exp(-(a*a*w+b*b)/(s*s)), face=(u,v)=>{ const t=(u-.5)*TAU, th=t-.6*Math.sin(t), q=(v-.5)*Math.PI*2, ph=(q-.28*Math.sin(q))/2, sy=Math.sin(ph), c=Math.cos(ph), sx=Math.sin(th)*c, sz=Math.cos(th)*c, A=Math.abs(th);
-    let thr=.6+(-.12-.6)*sst(.7,1.2,A); thr+=(-.62+.12)*sst(1.45,2.05,A); const hair=sst(thr-.05,thr+.07,sy+.05*Math.sin(th*3+.6)*(sz>0?1:0)); let x=sx*.108, y=sy*.152, z=sz*(sz>0?.122:.14);
-    if(sy<0){ x*=1-.3*sy*sy; z*=sz>0?1-.06*sy*sy:1-.42*sy*sy; y*=1.06; } const fr=sz>0?1:0;
-    z+=fr*(.036*g(sx,sy+.2,.13,1.5)+.02*g(sx,sy-.02,.12,2.4)+.008*g(sx,sy-.22,.2,.25)-.012*(g(sx-.34,sy-.03,.15)+g(sx+.34,sy-.03,.15))+.01*g(sx,sy+.52,.12,.4)+.014*g(sx,sy+.86,.2)); const k=1+hair*(.1+.025*Math.sin(th*9+sy*7)+.05*sst(.3,1,sy));
-    const eye=g(Math.abs(sx)-.35,sy-.01,.045,.16), brow=g(Math.abs(sx)-.35,sy-.2,.045,.09), lip=g(sx,sy+.53,.05,.12); return {p:rot([x*k,y*k,z*k]),c:lerp(lerp(lerp(SK,HA,fr*Math.min(1,eye*.85+brow*.8)),[.3,.11,.09],fr*lip*.8),HA,hair)}; };
-  surf(56,44,(u,v)=>face(u,v).p,(u,v)=>face(u,v).c,0,true); for(const s of [-1,1]) ball(rot([s*.11,-.012,-.008]),[.014,.034,.022],SK,10);
-  for(const s of [-1,1]){ const c=[s*.044,.004,.128], R=.034, L=[]; for(let i=0;i<=14;i++) L.push(rot([c[0]+Math.cos(i/14*TAU)*R,c[1]+Math.sin(i/14*TAU)*R*.82,c[2]-Math.abs(s*Math.cos(i/14*TAU)*.2+.2)*.02])); for(let i=0;i<14;i++) o.beam(L[i],L[i+1],.003,[.09,.06,.03],.05,4); o.beam(rot([s*.077,.01,.118]),rot([s*.113,.012,.0]),.003,[.09,.06,.03],.05,4); } o.beam(rot([-.012,.008,.133]),rot([.012,.008,.133]),.003,[.09,.06,.03],.05,4); });
-  const arm=(s,el,wr)=>{ tube([[PX+s*.17,1.345,-.735],[PX+s*.262,1.285,-.71],lerp([PX+s*.262,1.285,-.71],el,.55),el,lerp(el,wr,.5),wr],[.062,.071,.064,.052,.045,.035],CL,{n:14,sub:7,wr:.035}); const d=unit(sub(wr,el)); tube([add(wr,d,.02),add(wr,d,.036)],[.037,.037],[.36,.35,.33],{n:12,sub:1}); return d; };
-  const hand=(w,d,up,tips,th)=>{ const s=unit(cross(d,up)), k=add(w,d,.1); tube([add(w,d,.03),add(w,d,.07),k],[.026,.036,.036],SK,{n:10,sub:3,flat:.6}); tips.forEach((t,i)=>{ const b=add(k,s,(i-1.5)*.018), m=add(lerp(b,t,.5),up,.016); tube([b,m,t],[.0115,.011,.008],SK,{n:7,sub:3}); }); tube([add(add(w,d,.05),s,-.03),add(lerp(add(w,d,.05),th,.5),s,-.02),th],[.014,.013,.009],SK,{n:7,sub:3}); };
-  const PG=[PX+.02,D0+.006,-.2], tip=[PG[0]+.03,PG[1]+.004,PG[2]+.055];
-  if(fix){ o.as(PX-.13,1.045,-.29,9,.012,()=>{ const w=[PX-.13,1.045,-.29], e=[PX-.37,1.05,-.49], d=arm(-1,e,w), a=add(tip,[-.02,.045,-.018]); hand(w,d,[0,1,0],[add(a,[.012,-.004,0]),add(a,[-.012,-.022,.006]),add(a,[-.03,-.034,.008]),add(a,[-.046,-.036,.004])],add(a,[-.006,-.006,-.022])); o.beam(tip,add(tip,[-.075,.17,-.085]),.0065,[.02,.02,.03],0,8); o.beam(tip,add(tip,[-.009,.02,-.01]),.004,[.6,.42,.16],.1,6); });
-    const w2=[PX+.27,1.04,-.3], d2=arm(1,[PX+.4,1.05,-.52],w2); hand(w2,d2,[0,1,0],[0,1,2,3].map(i=>[PG[0]+.2-i*.012,1.018,-.165+i*.024-.03]),[PG[0]+.17,1.018,-.25]); }
-  else { const w=[PX+.235,1.52,-.42], d=arm(1,[PX+.36,1.06,-.33],w); hand(w,unit([-.45,.85,-.1]),unit([.5,.2,.6]),[0,1,2,3].map(i=>rot([.085-i*.022,.09+i*.012,.1+i*.006])),rot([.125,-.02,.05]));
-    const w2=[PX-.12,1.05,-.25], d2=arm(-1,[PX-.36,1.05,-.46],w2); hand(w2,d2,[0,1,0],[0,1,2,3].map(i=>[PG[0]-.02+i*.012,1.02,-.17+i*.024-.04]),[PG[0]+.0,1.02,-.28]); }
-
-  // a sheet: bent along its width or length, text on the faces that show
-  const INK=[.05,.06,.09], WARM=[.44,.415,.37], COLD=[.33,.42,.45];
-  const sheet=(c,ax,ay,{w=.31,h=.42,bend=0,tall=false,col=WARM,e=.02,back=null,gk=.75,both=false,rows=6,strips=6,tick=0}={})=>{ if(tall) [ax,ay]=[ay,ax.map(x=>-x)]; const N=cross(ax,ay), A=(tall?h:w)/2, B=(tall?w:h)/2, k=bend||1e-4;
-    const at=(u,v,l)=>{ const t=k*u, n=add(mul(N,Math.cos(t)),ax,-Math.sin(t)); return [add(add(add(add(c,ax,Math.sin(t)/k*A),N,(1-Math.cos(t))/k*A),ay,v*B),n,l),n]; };
-    const glow=n=>back?e+gk*Math.pow(Math.abs(dot(n,back)),2):e, q=(u0,v0,u1,v1,l,cc,ee)=>{ const P=[at(u0,v0,l),at(u1,v0,l),at(u1,v1,l),at(u0,v1,l)]; for(const i of [0,1,2,0,2,3]) vt(P[i][0],P[i][1],cc,ee??glow(P[i][1])); };
-    for(let i=0;i<strips;i++) q(-1+i*2/strips,-1,-1+(i+1)*2/strips,1,0,col);
-    // (s,t): across and up the page as you read it
-    const bar=(s0,s1,t0,t1,cc,ee,l)=>{ const n=tall?1:Math.max(1,Math.ceil((s1-s0)/2*strips)); for(let i=0;i<n;i++){ const a=s0+(s1-s0)*i/n, b=s0+(s1-s0)*(i+1)/n; tall?q(t0,-b,t1,-a,l,cc,ee):q(a,t0,b,t1,l,cc,ee); } };
-    for(const l of both?[.004,-.004]:[.003]){ bar(-.74,-.05,.7,.8,mul(INK,.7),0,l); for(let r=0;r<rows;r++){ const t=.5-r*1.12/rows; bar(-.74,-.74+1.48*(r%3===2?.45+.3*o.r():.86+.14*o.r()),t-.028,t+.028,INK,0,l); } }
-    if(tick){ const P=(s,t)=>at(s,t,.006)[0]; const a=P(.3,-.68),b=P(.46,-.84),d=P(.8,-.44); o.beam(a,b,.0105,[.025,.36,.1],.55,6); o.beam(b,tick<1?lerp(b,d,tick):d,.0105,[.025,.36,.1],.55,6); } };
-  const lie=(x,y,z,a,q={})=>sheet([x,y,z],[Math.cos(a),0,-Math.sin(a)],[-Math.sin(a),0,-Math.cos(a)],{strips:3,...q});
-  const pile=(x,y,z,n,lean,col=WARM)=>{ const a0=o.r()*6, th=.0098; let X=x,Z=z; for(let i=0;i<n;i++){ const j=lean?o.j(.12):0, a=(lean?o.j(.5)+Math.sin(i*.22+a0)*.12:0), c=mul(col,(i%2?.62:.85)+(lean?o.r()*.15:0)); X+=lean*.0036*Math.cos(a0)*(1+i*.05); Z+=lean*.003*Math.sin(a0); o.box(X+j*.2,y+i*th,Z+o.j(lean*.02),.31,th*.86,.42,c,0,a); if(i===n-1) lie(X+j*.2,y+n*th+.003,Z,a,{col}); } return y+n*th; };
-
-  if(fix){
-    // drafts come in on one curve and land in one stack
-    const top=pile(-.82,D0,.08,16,0), K=[[3.2,2.7,-1.7],[2.1,2.95,-1.3],[.9,2.9,-.8],[-.2,2.6,-.35],[-.88,2.1,.0],[-1.08,1.58,.1],[-.82,top+.07,.08]];
-    const path=t=>{ const x=t*(K.length-1), i=Math.min(K.length-2,Math.floor(x)), f=x-i, G=k=>K[Math.max(0,Math.min(K.length-1,k))]; return [0,1,2].map(k=>{ const a=G(i-1)[k],b=G(i)[k],c=G(i+1)[k],d=G(i+2)[k]; return .5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f*f*f); }); };
-    const draft=i=>()=>{ const t=.02+i/11*.97, p=path(t), d=unit(sub(path(t+.01),path(t-.01))), l=sst(.7,.97,t), see=unit(add(unit(sub(cam.eye,p)),[.1*Math.sin(i*2.1),.75,.1*Math.cos(i*1.7)])); const nn=unit(lerp(see,[0,1,0],l)), h=unit(lerp(mul(d,-1),[0,0,-1],l)), up=unit(sub(h,mul(nn,dot(h,nn)))), ax=cross(up,nn); sheet(p,ax,up,{bend:(.75+.2*Math.sin(i*1.3))*(1-l)+.1,tall:true,both:true,e:.05+.14*(1-l),rows:5}); }; for(let i=0;i<12;i++) o.morph(...path(.02+i/11*.97),10,draft(i),draft(Math.min(11,i+1)));
-    const L=[]; for(let i=0;i<=22;i++) L.push(path(i/22)); o.stream(L,420,mul(CH,.4),.007,.4,.2); 
-    // the page being checked, and the ones already ticked
-    lie(PG[0],PG[1],PG[2],Math.PI,{rows:6}); { const a=[tip[0]+.075,tip[1],tip[2]-.03], b=[tip[0]+.04,tip[1],tip[2]+.03]; o.beam(a,b,.006,[.025,.36,.1],.55,6); o.beam(b,tip,.006,[.025,.36,.1],.55,6); }
-    for(let i=0;i<5;i++){ const a=(2-i)*.27, R=.62; lie(.74-Math.sin(a)*R,D0+.006+i*.006,.88-Math.cos(a)*R,a,{tick:1,bend:.06}); }
-  } else {
-    for(const [x,z,n] of [[-.93,.04,44],[-.47,.26,28],[1.08,.3,32],[.52,.38,14],[-.95,-.4,30]]) pile(x,D0,z,n,1); for(const [x,z,n] of [[-1.6,.5,50],[-1.15,1.05,24],[.9,1.0,30],[1.75,.2,58],[.1,.95,12]]) pile(x,.012,z,n,1.2,COLD);
-    lie(PG[0],PG[1],PG[2],Math.PI+.1); for(let i=0;i<16;i++) lie(-1.2+o.r()*2.3,D0+.004+i*.0012,.05+o.r()*.45,o.r()*6,{bend:.25,e:.01}); for(let i=0;i<16;i++) lie(-2.2+o.r()*4.4,.02+i*.001,.75+o.r()*.9,o.r()*6,{bend:.3,col:COLD});
-    // the funnel
-    const E=cam.eye, clear=[[PX,1.66,-.55,.36],[PX,1.3,-.6,.36],[LH[0],LH[1],LH[2],.3]], blocked=p=>clear.some(([x,y,z,r])=>{ const d=sub([x,y,z],E), l=Math.hypot(...d), f=mul(d,1/l), t=dot(sub(p,E),f), q=add(E,f,t); return t<l+.12&&Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<r; }), up=unit([.3,.55,-.8]);
-    for(let i=0,k=0;k<138&&i<600;i++){ const t=(i*.61803)%1, a=t*TAU*3.1+(i%2)*Math.PI+o.j(.42), R=.07+1.75*Math.pow(t,1.12)+o.j(.05+t*.2)+(i%11===0?.5*t+.15:0), p=[-.68+t*.95+Math.cos(a)*R,1.45+t*2.25+o.j(.2),.06-t*.5+Math.sin(a)*R*.75]; if(blocked(p)||p[2]<WZ+.3) continue; k++;
-      const near=sst(-.7,1.1,p[2]+Math.sin(a)*.3), W=.24+o.r()*.08; const tan=[-Math.sin(a),-.35,Math.cos(a)], ax=unit(add(tan,[o.j(1.5),o.j(1.5),o.j(1.5)])); let ay=[o.j(1.6),1,o.j(1.6)]; ay=unit(sub(ay,mul(ax,dot(ax,ay)))); o.spin=[p[0]+o.j(.12),p[1]+o.j(.12),0,(o.r()<.5?-1:1)*(.35+o.r()*.6)]; const opt={w:W,h:W*1.36,bend:.5+o.r()*1.1,tall:o.r()<.5,col:mul(lerp(COLD,WARM,o.r()*.35*(1-t)),1-.62*near),e:.02,gk:1.05-.9*near,back:up,both:true,rows:4}; o.as(...p,3,.05+.05*o.r(),()=>sheet(p,ax,ay,opt)); }
-    o.spin=[0,0,0,0];
-    for(let i=0;i<o.n(5200);i++){ const t=o.r(), a=t*TAU*3.2+o.j(2), R=.1+1.85*Math.pow(t,1.12)+o.j(.4), q=u=>[-.66+t*.95+Math.cos(u)*R,1.2+t*2.5,.06-t*.5+Math.sin(u)*R*.75]; const A=q(a), B=q(a+.5); B[1]-=.25; if(blocked(A)||blocked(B)) continue; o.dot(A,mul(lerp(TE,WH,o.r()*.7),.12+o.r()*.3),.012,B,-(.15+o.r()*.2)); }
-    o.cone([.5,5.4,-1.2],[-.55,1.05,.1],1.0,[.25,.8,.85],.36,1.5);
-    // three pages close to the lens, out of focus: soft edges, blurred text
-    const f=unit(sub(cam.at,E)), r=unit(cross(f,[0,1,0])), u=cross(r,f);
-    for(const [d,x,y,s,a,b] of [[2.0,.82,.5,.34,.5,.4],[1.7,.2,-.47,.3,-.35,.5],[2.3,1.0,-.52,.36,.9,.36]]){ const c=add(add(add(E,f,d),r,x),u,y), X=add(mul(r,Math.cos(a)),u,Math.sin(a)), Y=add(mul(u,Math.cos(a)*.8),add(mul(r,-Math.sin(a)*.8),f,.5)), hx=s*.36, hy=s*.5, sf=.055, P=(i,j)=>add(add(add(c,X,i),Y,j),f,-.12*i*i/hx), col=(i,j)=>{ let k=.75+.25*j/hy; const m=j/hy; for(let q=0;q<5;q++) k*=1-.5*Math.exp(-(((m-.62+q*.3)/.085)**2))*sst(.95,.6,Math.abs(i/hx)); return mul([.2,.34,.37],k*b*1.5); };
-      o.as(...c,1,0,()=>surf(8,30,(p,q)=>P((p*2-1)*hx,(q*2-1)*hy),(p,q)=>col((p*2-1)*hx,(q*2-1)*hy),.75));
-      const ed=[]; for(let i=0;i<=8;i++) ed.push([-1+i/4,-1,0,-1]); for(let i=0;i<=30;i++) ed.push([1,-1+i/15,1,0]); for(let i=8;i>=0;i--) ed.push([-1+i/4,1,0,1]); for(let i=30;i>=0;i--) ed.push([-1,-1+i/15,-1,0]); 
-      for(let i=0;i<ed.length;i++){ const A=ed[i], B=ed[(i+1)%ed.length], I=e=>P(e[0]*hx,e[1]*hy), O=e=>P(e[0]*hx+e[2]*sf,e[1]*hy+e[3]*sf), ca=mul(col(A[0]*hx,A[1]*hy),.8), cb=mul(col(B[0]*hx,B[1]*hy),.8); for(const [p,cc,k] of [[I(A),ca,1],[I(B),cb,1],[O(B),cb,0],[I(A),ca,1],[O(B),cb,0],[O(A),ca,0]]) o.g.push(...p,...cc,k); } }
+  // ---- what changes. The machine stands where the biggest towers stood.
+  const MX=-1.36, MZ=1.0;
+  const W=[[[D[2][0],y+.07,D[2][1]-.27],[1.98,y,.12],C3,.08,1],[[-.7,y,1.72],[-2.1,y,1.12],C5,.35,0],[[2.2,y,-.75],[1.05,y,-1.22],C4,.17,0],[[-.02,y,1.3],[1.6,y,.16],C2,.54,0]];
+  for(const [a,b,c,f,s] of W) man(...(fix?b:a),c,f,{seated:!!s&&!fix,v:s&&!fix?null:0,via:fix?a:b,to2:true});
+  const hands=(h,m)=>o.as(.806,y+1.84,Z0+.06,1,0,()=>{ for(const [a,l,w] of [[h,.085,.011],[m,.125,.007]]) o.beam([.806,y+1.84,Z0+.064],[.806+Math.sin(a)*l,y+1.84+Math.cos(a)*l,Z0+.064],w,M.ink,0,5); });
+  if(!fix){ hands(4.55,.9);
+    const t=y+DH; let i=1; for(const [x,yy,z,h] of [
+      [D[0][0]+.3,t,D[0][1],.9],[D[0][0]-.3,t,D[0][1]-.05,.5],[D[1][0]-.3,t,D[1][1]-.04,1.15],[D[1][0]+.3,t,D[1][1],.7],[D[2][0]+.3,t,D[2][1],.95],[D[2][0]-.05,t,D[2][1]+.06,.09],
+      [AX-.36,t,AZ-.02,1.3],[AX+.27,t,AZ+.02,.44],[AX-.06,t,AZ+.05,.05],
+      [-1.95,y,.55,1.45],[-1.5,y,.3,1.6],[-1.25,y,.95,1.15],[-1.8,y,1.05,.7],[-1.0,y,.45,.95],[-.32,y,.35,.95],[-.05,y,.62,1.3],[-.4,y,1.5,.35],[1.22,y,.15,1.1],[1.62,y,.5,.5],[-2.05,y,-.15,.9],[.8,y,-.1,.55]]) stack(x,yy,z,h,1,3,.25,.3,i++*1.37); stack(-.7,y+.2,1.8,.17,.8,1,.17,.21,4);
+    // overdue: the one red thing
+    o.as(AX-.1,t,AZ+.1,1,0,()=>{ const x=AX+.27,z=AZ+.03,Y=t+.452; o.box(x,Y,z,.27,.012,.29,M.red); for(const s of [-1,1]) o.box(x+s*.13,Y,z,.012,.06,.29,M.red); o.box(x,Y,z+.14,.27,.045,.012,M.red); o.box(x,Y,z-.14,.27,.06,.012,M.red); o.box(x,Y+.012,z,.22,.03,.25,M.paper); });
+    for(let k=0;k<20;k++){ const a=k*GA+.4, q=.5+1.75*Math.sqrt((k+.5)/20), c=[Math.cos(a)*q,1.15+((k*.618)%1)*1.75,Math.sin(a)*q*.62+.15], g=o.r()*TAU, u=unit([Math.cos(g),(o.r()-.5)*.9,Math.sin(g)]), v=unit(cross(unit([o.r()-.5,1.1,.7+o.r()*.5]),u)); o.as(...c,3,.05+o.r()*.07,()=>sheet(c,u,v,.2,.26,.03)); }
+  } else { hands(5.2,1.6);
+    // the machine: cream and brass, like a small printing press
+    const H=.62, B=mul(M.cream,1.05); o.as(MX,y,MZ,1,0,()=>{ o.box(MX,y,MZ,.74,.07,.52,M.walnut); o.box(MX,y+.07,MZ,.66,H-.07,.44,B); for(const Y of [.07,H-.03]) o.box(MX,y+Y,MZ,.69,.03,.47,M.brass); for(const s of [-1,1]) for(const q of [-1,1]) o.beam([MX+s*.33,y+.07,MZ+q*.22],[MX+s*.33,y+H,MZ+q*.22],.022,M.brass,0,8);
+      // a barrel top, with the drum the paper runs over
+      const n=12; for(let i=0;i<n;i++){ const a=i/n*Math.PI,b=(i+1)/n*Math.PI, P=(t,x)=>[MX+x,y+H+Math.sin(t)*.17,MZ+Math.cos(t)*.21]; for(const [t,x] of [[a,-.29],[a,.29],[b,.29],[a,-.29],[b,.29],[b,-.29]]) o.s.push(...P(t,x),0,Math.sin(t),Math.cos(t),...B,0,...o.spin); for(const s of [-1,1]) o.tri([MX+s*.29,y+H,MZ],P(a,s*.29),P(b,s*.29),[s,0,0],mul(B,.9)); for(const x of [-.29,0,.29]) o.beam(P(a,x),P(b,x),.012,M.brass,0,5); }
+      // a warm little window with a sheet inside, and a drawer
+      o.box(MX-.13,y+.24,MZ+.22,.29,.26,.02,M.brass); o.box(MX-.13,y+.262,MZ+.226,.246,.216,.02,[1,.66,.28],.75); sheet([MX-.13,y+.36,MZ+.25],[1,0,0],[0,1,0],.13,.16); o.box(MX-.13,y+.12,MZ+.22,.29,.075,.018,mul(M.oak,1.5)); o.box(MX-.13,y+.15,MZ+.235,.07,.014,.014,M.brass);
+      // the tray where a task goes in
+      lathe(MX-.12,y+H+.16,MZ,[[.05,0],[.06,.05],[.13,.14],[.14,.14],[.14,.155],[.12,.155],[.05,.06]],M.brass,20); });
+    const wx=MX+.17, wy=y+.36; o.as(wx,wy,MZ+.24,1,0,()=>{ o.spin=[wx,wy,0,-1.3]; const R=.115, z=MZ+.265; for(let i=0;i<24;i++){ const a=i/24*TAU,b=(i+1)/24*TAU; o.beam([wx+Math.cos(a)*R,wy+Math.sin(a)*R,z],[wx+Math.cos(b)*R,wy+Math.sin(b)*R,z],.016,M.brass,0,6); } for(let i=0;i<5;i++){ const a=i/5*TAU; o.beam([wx,wy,z],[wx+Math.cos(a)*R,wy+Math.sin(a)*R,z],.009,M.brass,0,5); } puck(wx,wy,MZ+.22,.028,.07,M.walnut,12); o.spin=[0,0,0,0]; });
+    // two brass rails: every draft glides down them to the checking desk
+    const t=y+DH, E=[AX-.2,t+.012,AZ+.07], A=[MX+.36,y+.66,MZ+.02], N=10, at=s=>[A[0]+(E[0]-A[0])*s,A[1]+(E[1]-A[1])*s*s*(3-2*s)*.35+(E[1]-A[1])*s*.65+Math.sin(Math.min(1,s*1.02)*Math.PI)*.42*(1-.35*s),A[2]+(E[2]-A[2])*s], fr=s=>{ const u=unit(add(at(Math.min(1,s+.02)),at(Math.max(0,s-.02)),-1)), k=.75*Math.sin(Math.PI*Math.min(1,Math.max(0,s*.9+.1))), v=unit([0,Math.sin(k),-Math.cos(k)]); return [u,v]; };
+    const rail=(s,q)=>{ const [u,v]=fr(s); return add(add(at(s),v,q*.085),unit(cross(u,v)),-.014); };
+    o.as(...at(.5),1,0,()=>{ for(const q of [-1,1]) for(let i=0;i<30;i++) o.beam(rail(i/30*.95,q),rail((i+1)/30*.95,q),.011,M.brass,0,6); for(let i=1;i<14;i++) o.beam(rail(i/14*.95,-1),rail(i/14*.95,1),.007,M.brass,0,5); for(const s of [.3,.66]){ const p=rail(s,-1),q=rail(s,1), m=[(p[0]+q[0])/2,0,(p[2]+q[2])/2]; o.beam([m[0],y,m[2]],[m[0],(p[1]+q[1])/2-.05,m[2]],.013,M.brass,0,8); o.disc(m[0],y,m[2],.07,.02,M.brass,0,18); for(const e of [p,q]) o.beam([m[0],(p[1]+q[1])/2-.055,m[2]],e,.009,M.brass,0,5); } });
+    const draw=i=>()=>{ const s=i/N; if(i<N) sheet(at(s),...fr(s),.17,.24); else sheet(E,[1,0,0],[0,0,-1],.17,.24); }, ST=[AX+.25,t+.1,AZ+.07];
+    for(let i=0;i<N;i++) o.morph(...at(i/N),10,draw(i),draw(i+1));
+    o.morph(...E,10,()=>sheet(E,[1,0,0],[0,0,-1],.17,.24,0,true),()=>sheet([ST[0],ST[1]+.004,ST[2]],[1,0,0],[0,0,-1],.17,.24,0,true));
+    // the stamp: down as a sheet leaves, up while the next one comes
+    const sx=E[0]+.02, sz=E[2]-.0; o.as(sx,t,sz,10,0,()=>{ o.spin=[0,.07,0,0]; const Y=t+.02; o.disc(sx,Y,sz,.046,.022,M.brass,0,16); lathe(sx,Y+.02,sz,[[.03,0],[.014,.022],[.012,.06],[.027,.085],[.029,.105],[.018,.124],[0,.13]],mul(M.walnut,1.6),14); o.spin=[0,0,0,0]; });
+    stack(ST[0],t,ST[2],.087,.12,1,.17,.24,1); o.as(...ST,1,0,()=>sheet(ST,[1,0,0],[0,0,-1],.17,.24,0,true)); 
+    mug(AX+.43,t,AZ+.13); mug(D[1][0]+.24,t,D[1][1]+.08,M.cream); mug(D[0][0]+.22,t,D[0][1]+.06,M.slate); o.as(D[0][0],t,D[0][1]+.06,1,0,()=>sheet([D[0][0],t+.002,D[0][1]+.06],[1,0,0],[0,0,-1],.18,.22)); o.as(D[2][0],t,D[2][1]+.06,1,0,()=>sheet([D[2][0]+.05,t+.002,D[2][1]+.06],[1,0,0],[0,0,-1],.18,.22));
+    mug(1.98+.075,y+.27,.17); o.as(-2.02,y+.3,1.18,1,0,()=>sheet([-2.02,y+.31,1.19],[1,0,.1],[0,1,-.3],.09,.11,0,false,mul(M.brass,1.25)));
+    for(const [x,z] of [[AX+.43,AZ+.02],...D.map(d=>[d[0]-.3,d[1]+.06])]) o.pool(x,t+.004,z,.17,AM,.4,20);
   }
-  o.dust(260,[6,4,3.4],fix?CH:TE,.01,.35);
-  return {gather:[-.82,1.25,.08],gain:1,tint:fix?[.19,.12,.07]:[.045,.165,.2],key:fix?[.62,.5,.42]:[.3,.62,.72],lamp:fix?{p:LP,c:[3.3,1.95,.95],r:2.15}:{p:LP,c:[2.1,1.2,.6],r:1.15},cams:{main:cam,close:{eye:[-.36,2.2,2.85],at:[.6,1.27,-.05],fov:34,ap:.02,far:1.36,x:.42}}};
+  o.dust(300,[5,3,3],CH,.012,.3);
+  return {mood:fix?1:-.35,gather:[MX+.1,y+.85,MZ],lamp:{p:[AX+.36,y+DH+.32,AZ+.2],c:fix?[2.6,1.5,.62]:[.8,.52,.3],r:fix?1.2:.8},cams:{close:shot([.8,.5,1.2],5.5,16,17)}};
 }
 S.office=o=>office(o,false); S.officeFix=o=>office(o,true);
 }
 {
-// Pricing: a balloon with twenty gores, one for each learner. Fifteen lit gores hang under the break-even line; twenty clear it. An illustration.
+// The Relationship Desk: a blossom tree in a small courtyard. Every branch reaches to a group of partners; one has gone bare.
+function desk(o,back){
+  const add=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k), unit=a=>{ const l=Math.hypot(...a)||1; return a.map(x=>x/l); }, cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const v=(p,n,c)=>o.s.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],0,0,0,0,0), at=(a,R,y=F)=>[Math.cos(a)*R,y,Math.sin(a)*R];
+  const WOOD=lerp(M.walnut,M.oak,.5), GREY=mul(M.stone,1.25), PINK=back?[.40,.198,.182]:[.55,.275,.185], DEEP=mul(PINK,.66), CREAM=lerp(M.cream,PINK,.2);
+  // a smooth branch through the points of a cubic curve, thick at the start
+  const curve=(p,t)=>{ const s=1-t; return [0,1,2].map(k=>s*s*s*p[0][k]+3*s*s*t*p[1][k]+3*s*t*t*p[2][k]+t*t*t*p[3][k]); };
+  const limb=(p,r0,r1,col,n=9,m=8,pw=.8)=>{ let u=null, last=null; for(let i=0;i<=n;i++){ const t=i/n, c=curve(p,t), d=unit(add(curve(p,Math.min(1,t+.02)),curve(p,Math.max(0,t-.02)),-1)); u=unit(u?add(u,d,-(u[0]*d[0]+u[1]*d[1]+u[2]*d[2])):cross(d,Math.abs(d[1])>.8?[1,0,0]:[0,1,0])); const w=cross(d,u), r=r1+(r0-r1)*Math.pow(1-t,pw), ring=[];
+      for(let j=0;j<=m;j++){ const a=j/m*TAU, q=u.map((x,k)=>x*Math.cos(a)+w[k]*Math.sin(a)); ring.push([add(c,q,r),q]); }
+      if(last) for(let j=0;j<m;j++) for(const [P,N] of [last[j],last[j+1],ring[j+1],last[j],ring[j+1],ring[j]]) v(P,N,col); last=ring; } };
+  // a solid arc (bench seat, kerb): from angle a0 to a1, between radii r0 and r1
+  const arc=(a0,a1,r0,r1,y,h,col,n=14)=>{ for(let i=0;i<n;i++){ const a=a0+(a1-a0)*i/n, b=a0+(a1-a0)*(i+1)/n, y1=y+h; o.quad(at(b,r0,y1),at(b,r1,y1),at(a,r1,y1),at(a,r0,y1),col); o.quad(at(a,r1,y),at(a,r1,y1),at(b,r1,y1),at(b,r1,y),mul(col,.9)); o.quad(at(b,r0,y),at(b,r0,y1),at(a,r0,y1),at(a,r0,y),mul(col,.9)); }
+    if(a1-a0<6.2) for(const a of [a0,a1]) o.quad(at(a,r0,y),at(a,r1,y),at(a,r1,y+h),at(a,r0,y+h),mul(col,.8)); };
+  // one five-petal flower, a little cupped, facing n
+  const flower=(c,n,r,col,m=5)=>{ const u=unit(cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])), w=cross(n,u), f=o.r()*TAU, P=(a,q,l)=>c.map((x,k)=>x+(u[k]*Math.cos(a)+w[k]*Math.sin(a))*q+n[k]*l), dk=mul(col,.6), N=(a,k)=>unit(n.map((x,i)=>x+(u[i]*Math.cos(a)+w[i]*Math.sin(a))*k));
+    for(let i=0;i<m;i++){ const a=f+i/m*TAU, A=P(a-.52,r*.72,r*.16), B=P(a+.52,r*.72,r*.16), T=P(a,r,r*.34), n1=N(a-.5,.35), n2=N(a+.5,.35), n3=N(a,.5); v(c,n,dk); v(A,n1,col); v(T,n3,col); v(c,n,dk); v(T,n3,col); v(B,n2,col); } };
+  // a big soft clump of blossom: a round heart, covered all over with flowers. It grows from (g) on the branch
+  const puff=(c,R,mix,g=c,sq=.8)=>o.as(g[0],g[1],g[2],2,.03,()=>{ o.clump(c[0],c[1],c[2],R*.9,mul(PINK,.62),sq); const n=Math.round(285*R*R+12), f=o.r()*TAU;
+    for(let i=0;i<n;i++){ const y=1-2*(i+.5)/n, q=Math.sqrt(1-y*y), a=f+i*GA, d=[Math.cos(a)*q,y,Math.sin(a)*q], k=R*(.93+.12*o.r()+.06*Math.sin(d[0]*5+f)*Math.cos(d[2]*5)), N=unit([d[0]+o.j(.5),d[1]/sq+o.j(.4),d[2]+o.j(.5)]);
+      const t=o.r()<mix+.12+.25*y?CREAM:lerp(DEEP,PINK,Math.min(1,.75+.4*y)); flower([c[0]+d[0]*k,c[1]+d[1]*k*sq,c[2]+d[2]*k],N,.088+.03*o.r(),mul(t,.88+.24*o.r())); } });
+  const petal=(x,y,z,r,col,ry,tip=.3)=>{ const c=Math.cos(ry), s=Math.sin(ry), P=(a,b,h)=>[x+a*c+b*s,y+h,z-a*s+b*c], A=P(-r,0,r*tip), B=P(r,0,r*tip), C=P(0,-r*.62,0), D=P(0,r*.62,0); o.quad3(A,D,C,col); o.quad3(B,C,D,mul(col,.9)); };
+  // a paper tag on a thread; the sheet faces the front
+  const tag=(p,len,w,h,col,edge)=>o.as(p[0],p[1],p[2],4,.07,()=>{ const y=p[1]-len, c=.95, s=.3, d=.016, Q=(a,b,e)=>[p[0]+a*c+e*s,y+b,p[2]-a*s+e*c], L=[[-w/2,-h],[w/2,-h],[w/2,-w*.32],[w*.2,0],[-w*.2,0],[-w/2,-w*.32]], n=[s,0,c]; o.beam(p,[p[0],y-.03,p[2]],.0075,M.cream,0,4);
+    for(let i=1;i<5;i++){ o.tri(Q(...L[0],d),Q(...L[i],d),Q(...L[i+1],d),n,col); o.tri(Q(...L[0],-d),Q(...L[i+1],-d),Q(...L[i],-d),mul(n,-1),col); } for(let i=0;i<6;i++){ const a=L[i], b=L[(i+1)%6]; o.quad(Q(...a,-d),Q(...b,-d),Q(...b,d),Q(...a,d),edge); }
+    for(const [k,l] of [[.42,.6],[.6,.6],[.78,.36]]) o.quad(Q(-w*.3,-h*k-.008,d+.003),Q(-w*.3+w*l,-h*k-.008,d+.003),Q(-w*.3+w*l,-h*k+.008,d+.003),Q(-w*.3,-h*k+.008,d+.003),edge); });
+  // a person whose face, coat and pose are chosen, not drawn by lot. r picks hair, skin and whether they look at us
+  const who=(x,z,col,r,q={},y=F)=>{ o.person(x,y,z,col,{h:.46,n:12,b:1.5,v:0,...q}); o.f[o.f.length-7]=r; };
+
+  // the courtyard: rings of flagstones, a rim of grass with a low hedge, a round planter with brass edges
+  o.board(mul(M.paving,.55));
+  o.as(0,0,0,0,0,()=>{ [.72,1.08,1.46,1.86,2.27,2.68].forEach((r,k,A)=>{ if(k===5) return; const n=16+k*6; for(let i=0;i<n;i++){ const a=(i+k*.37)/n*TAU, b=a+TAU/n-.022/r, q=r+.022, e=A[k+1], c=mul(lerp(M.paving,M.stone,o.r()*.75),.92+.22*o.r()), m=(a+b)/2; for(const [s,t] of [[a,m],[m,b]]) o.quad(at(t,q,F+.014),at(t,e,F+.014),at(s,e,F+.014),at(s,q,F+.014),c); } });
+    arc(0,TAU,2.69,2.75,F,.045,M.stone,60); arc(0,TAU,2.75,3.03,F,.025,M.grass,60);
+    arc(0,TAU,.5,.66,F,.3,M.stone,40); arc(0,TAU,.655,.685,F+.255,.05,M.brass,40); arc(0,TAU,.655,.68,F,.035,M.brass,40); arc(0,TAU,.46,.7,F+.3,.03,mul(M.stone,1.25),40); o.disc(0,F,0,.5,.27,M.grass,0,30); });
+  for(let i=0;i<9;i++){ const a=i/9*TAU+.4, p=at(a,.33+.07*o.r(),F+.3); o.clump(...p,.085+.03*o.r(),i%3?M.leaf:M.leaf2); }
+  for(const [a0,a1,n] of [[3.02,4.35,12],[4.75,5.95,11],[1.95,2.4,4]]) o.as(...at((a0+a1)/2,2.88),1,0,()=>{ for(let i=0;i<n;i++) o.clump(...at(a0+(a1-a0)*i/(n-1),2.87,F+.15),.185,i%2?M.leaf:lerp(M.leaf,M.leaf2,.45),1); });
+  // two curved oak benches
+  const bench=(a0,a1,R)=>o.as(...at((a0+a1)/2,R),1,0,()=>{ for(const k of [0,1,2]) arc(a0,a1,R-.13+k*.09,R-.05+k*.09,F+.17,.032,mul(M.oak,1.15-k*.08)); arc(a0,a1,R+.155,R+.18,F+.3,.07,M.oak); arc(a0,a1,R+.16,R+.185,F+.4,.06,mul(M.oak,1.1)); for(let i=0;i<4;i++){ const a=a0+.05+(a1-a0-.1)*i/3; arc(a-.02,a+.02,R-.1,R+.11,F,.17,M.walnut,1); arc(a-.014,a+.014,R+.14,R+.165,F,.46,M.walnut,1); } });
+  bench(2.72,3.62,2.2); bench(4.82,5.9,2.22);
+  for(const a of [2.55,4.55,6.13]) o.post(...at(a,2.58),.95);
+
+  // the tree
+  o.as(0,F+.27,0,0,0,()=>{ limb([[0,F+.24,0],[.02,.62,.02],[-.1,.95,.0],[.02,1.5,0]],.25,.17,WOOD,10,12,2.2); limb([[.02,1.42,0],[.06,1.8,0],[-.08,2.3,-.05],[.0,3.15,-.05]],.17,.04,WOOD,8,9); });
+  const B=[[.06,2.3,2.5,1],[1.3,1.78,2.5,0],[2.25,1.98,2.3,0],[3.12,2.15,2.4,0],[4.05,1.95,2.6,0],[4.95,1.9,2.62,0]].map(([a,R,y,bare],i)=>{ const d=[Math.cos(a),0,Math.sin(a)], e=[-d[2],0,d[0]], b=i%2?.16:-.14, y0=1.02+(i*.37%1)*.3, P=(q,h,s)=>[d[0]*q+e[0]*s,h,d[2]*q+e[2]*s];
+    return {a,d,e,bare,p:[P(.02,y0,0),P(.5,y0+.42,b),P(R*.62,y+.28,b*1.3),P(R,y-.12,0)]}; });
+  for(const b of B) o.as(...b.p[0],0,0,()=>{ const c=b.bare&&!back?GREY:WOOD, tw=(t,s,up,l,r)=>{ const p=curve(b.p,t), q=add(add(b.d.map(x=>x*l*.62),b.e,s*l),[0,up*l,0]), e=add(p,q), m=add(add(p,q,.5),[0,-.1*l,0]); limb([p,add(p,q,.25),m,e],r,.008,c,5,6); return [p,m,e]; };
+    limb(b.p,.125,.022,c,12,9,.85); if(b.bare) for(const [t,s,up,l,r] of [[.42,.55,.9,.62,.045],[.55,-.75,.65,.62,.04],[.68,.6,.75,.55,.034],[.8,-.6,.6,.46,.027],[.9,.5,.45,.36,.02]]){ const [p,m,e]=tw(t,s,up,l,r); limb([m,add(m,[.03,.1,.02]),add(m,[.08,.16,s*.1]),add(m,[.1,.27,-s*.2])],.016,.006,c,3,5); limb([m,add(m,[.08,.02,.0]),add(m,[.15,.05,s*.12]),add(m,[.24,.05,s*.24])],.015,.006,c,3,5); }
+    else for(const [t,s,l] of [[.5,.7,.5],[.66,-.7,.5]]) tw(t,s,.5,l,.045); });
+  // the canopy: big soft clumps, branch by branch, and the crown
+  const crown=(b,k)=>{ const T=(t,s,u,R,m)=>{ const p=curve(b.p,t); puff(add(add(p,b.e,s),[0,u,0]),R,m,p); }; T(.97,0,.12,.46,k); T(.74,.3,.3,.44,k+.1); T(.72,-.34,.24,.42,k-.05); T(.5,0,.42,.42,k+.05); };
+  B.forEach((b,i)=>{ if(i) crown(b,[0,.3,.18,.34,.22,.3][i]); });
+  for(const [x,y,z,R,m] of [[-.05,3.45,-.05,.6,.45],[-.55,3.14,.2,.54,.3],[.3,3.16,-.42,.5,.35],[-.4,3.08,-.55,.5,.35],[.28,3.1,.36,.48,.4]]) puff([x,y,z],R,m);
+  // tags: one for every group, red where it has gone quiet
+  B.forEach((b,i)=>{ const p=curve(b.p,i?.86:.8); i?tag(p,[0,.72,.62,.66,.7,1.3][i],.17,.24,M.paper,mul(M.oak,1.2)):tag(p,.5,.23,.32,back?mul(M.brass,1.25):M.red,back?M.walnut:mul(M.red,.55)); });
+
+  // the partners, a small group under every branch
+  const C={blue:[.30,.48,.68],navy:[.13,.20,.42],cream:[.95,.84,.66],green:[.34,.46,.27],rust:[.62,.30,.17],oak:[.62,.42,.24],rose:[.80,.50,.46],amber:[1,.62,.10]};
+  who(.42,1.78,C.green,.03); who(.72,1.92,C.cream,.33,{v:1}); who(.98,1.7,C.blue,.60);
+  who(-1.22,1.42,C.rust,.38); who(-.92,1.56,C.navy,.56,{v:1});
+  who(...[0,2].map(k=>at(3.02,2.12)[k]),C.cream,.09,{seated:true,v:2}); who(...[0,2].map(k=>at(3.24,2.12)[k]),C.blue,.64,{seated:true,v:2}); who(-1.62,.42,C.oak,.86);
+  who(-1.6,-1.32,C.rose,.30,{v:1}); who(-1.32,-1.46,C.navy,.91);
+  who(...[0,2].map(k=>at(4.95,2.14)[k]),C.rust,.36,{seated:true,v:2}); who(...[0,2].map(k=>at(5.14,2.14)[k]),C.cream,.58,{seated:true,v:2});
+  // the secret: a cat asleep on the rim of the planter
+  { const [x,,z]=at(1.66,2.5), y=F+.015, c=mul(M.oak,1.9); o.as(x,y,z,8,.05,()=>{ o.clump(x,y+.045,z,.085,c,.62); o.clump(x+.085,y+.045,z+.025,.045,c,.9); for(const k of [-.02,.022]) o.quad3([x+.07+k,y+.075,z+.04],[x+.1+k,y+.075,z+.03],[x+.087+k,y+.112,z+.03],c); limb([[x-.07,y+.03,z+.03],[x-.05,y+.02,z+.1],[x+.02,y+.02,z+.11],[x+.07,y+.02,z+.09]],.018,.01,mul(c,.8),5,5); }); }
+  // petals that fell long ago, everywhere a few
+  o.as(0,0,0,0,0,()=>{ for(let i=0;i<46;i++){ const a=1+o.r()*4.6, q=.8+o.r()*1.8; petal(Math.cos(a)*q,F+.02,Math.sin(a)*q,.035,mul(lerp(PINK,CREAM,o.r()),.85),o.r()*6); } });
+
+  // the quiet partner, alone under the bare branch; then someone comes and stands with them
+  const L0=[2.08,.72], L1=[2.0,.76], G=curve(B[0].p,.8);
+  if(back){ who(...L1,C.navy,.018,{to2:true,via:[L0[0],F,L0[1]]}); who(1.7,.9,C.amber,.58,{via:[1.75,F,2.75]});
+    const b=B[0], T=(t,s,u,R,m)=>{ const p=curve(b.p,t); puff(add(add(p,b.e,s),[0,u,0]),R,m,p); }; T(.97,0,.12,.46,.3); T(.76,.32,.3,.44,.35); T(.74,-.34,.26,.42,.2); T(.52,0,.4,.44,.35);
+    for(const [x,y,z] of [[1.4,1.5,.9],[2.45,1.2,.5],[1.9,1.0,1.1],[2.6,1.75,.2],[1.2,.8,1.3],[-.4,1.2,1.7],[-1.9,1.3,.9]]) o.as(x,y,z,3,.09,()=>petal(x,y,z,.045,lerp(PINK,CREAM,o.r()),o.r()*6,.3)); }
+  else { who(...L0,C.navy,.185,{to2:true,b:.3,via:[L1[0],F,L1[1]]});
+    for(let i=0;i<13;i++){ const a=o.r()*TAU, q=.2+o.r()*.55, x=1.95+Math.cos(a)*q, z=.6+Math.sin(a)*q*.8; o.as(x,F+.02,z,3,0,()=>petal(x,F+.02,z,.055,mul(PINK,.8),o.r()*6)); } }
+  o.dust(300,[5,3,3],CH,.012,.3);
+  return {mood:back?1:-.35,gather:G,lamp:{p:[2.35,.85,1.15],c:back?[2.2,1.4,.7]:[3,2.4,1.7],r:back?1.1:1},cams:{quiet:shot([1.0,.55,1.0],8.0,16,15,{far:1.75})}};
+}
+S.desk=o=>desk(o,false); S.deskFix=o=>desk(o,true);
+}
+{
+// Atlas: an imaginary little campus, and one brass way through it, from a visitor with a suitcase to an open door.
+S.atlas=(o)=>{
+  o.board(mul(M.paving,.62));
+  const un=v=>{ const l=Math.hypot(...v)||1; return v.map(x=>x/l); }, sh=(c,k=.12)=>mul(c,1-k+2*k*o.r());
+  // a flat piece whose normal looks towards n
+  const flat=(pts,n,col,e=0)=>{ for(let i=1;i<pts.length-1;i++) o.tri(pts[0],pts[i],pts[i+1],n,col,e); };
+  // ---- the way, as one smooth curve
+  const K=[[-1.3,2.12],[-.45,2.2],[.2,1.75],[.3,1.05],[.42,.35],[1.0,-.02],[1.12,-.42],[.72,-.72],[.6,-1.0]], way=[];
+  const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+  const curve=(K,n)=>{ const w=[]; for(let i=0;i<K.length-1;i++) for(let k=0;k<n;k++) w.push([0,1].map(j=>cr(K[Math.max(0,i-1)][j],K[i][j],K[i+1][j],K[Math.min(K.length-1,i+2)][j],k/n))); w.push(K[K.length-1]); return w; };
+  way.push(...curve(K,8));
+  const strip=(w,a,b,y,h,col,e=0,gap=0)=>{ const N=w.length, sd=w.map((p,i)=>{ const A=w[Math.max(0,i-1)],B=w[Math.min(N-1,i+1)],d=un([B[0]-A[0],B[1]-A[1]]); return [-d[1],d[0]]; }), P=(i,s,Y)=>[w[i][0]+sd[i][0]*s,Y,w[i][1]+sd[i][1]*s];
+    for(let i=0;i<N-1;i++){ const q=(j,s,Y)=>gap&&(gap>.05||(j===i)===(i%2===0))?lerp(P(j,s,Y),P(j===i?i+1:i,s,Y),gap):P(j,s,Y), c=typeof col==='function'?col(i):col; const T=[q(i,a,y+h),q(i,b,y+h),q(i+1,b,y+h),q(i+1,a,y+h)]; flat(T,[0,1,0],c,e);
+      for(const s of [a,b]){ const n=un([sd[i][0]*(s===b?1:-1),0,sd[i][1]*(s===b?1:-1)]); flat([q(i,s,y),q(i+1,s,y),q(i+1,s,y+h),q(i,s,y+h)],n,mul(c,.8),e); } } };
+  // ---- paving
+  o.as(0,F,0,0,0,()=>{ const g=.27; for(let k=-12;k<12;k++) for(let i=-12;i<13;i++){ const x=(i+.5+(k%2?.25:-.25))*g, z=(k+.5)*g, w=g/2-.008; if(Math.hypot(x,z)>3.04) continue; flat([[x-w,z+w],[x+w,z+w],[x+w,z-w],[x-w,z-w]].map(([X,Z])=>{ const k=Math.min(1,3.03/Math.hypot(X,Z)); return [X*k,F+.006,Z*k]; }),[0,1,0],sh(M.paving,.16)); } });
+  // lawns with a stone kerb
+  const lawn=(x,z,rx,rz)=>o.as(x,F,z,0,0,()=>{ const m=36, P=(a,t,y)=>[x+Math.cos(a)*rx*t,y,z+Math.sin(a)*rz*t], k=1+.05/rx; for(let i=0;i<m;i++){ const a=i/m*TAU,b=(i+1)/m*TAU,n=[Math.cos(a),0,Math.sin(a)]; flat([P(a,k,F),P(b,k,F),P(b,k,F+.04),P(a,k,F+.04)],n,M.stone); flat([P(a,k,F+.04),P(b,k,F+.04),P(b,1,F+.04),P(a,1,F+.04)],[0,1,0],mul(M.stone,1.25));
+      flat([[x,F+.055,z],P(a,.5,F+.055),P(b,.5,F+.055)],[0,1,0],mul(M.grass,1.08)); flat([P(a,.5,F+.055),P(a,1,F+.042),P(b,1,F+.042),P(b,.5,F+.055)],[0,1,0],mul(M.grass,i%2?.98:1.06)); }
+    for(let i=0;i<34;i++){ const a=o.r()*TAU,t=Math.sqrt(o.r())*.9,p=P(a,t,F+.045); for(const d of [-.018,0,.018]) o.tri([p[0]+d-.008,p[1],p[2]],[p[0]+d+.008,p[1],p[2]],[p[0]+d*1.8,p[1]+.05,p[2]],[0,.8,.6],mul(M.leaf2,.8)); } });
+  lawn(-.75,1.12,.72,.68); lawn(1.42,1.0,.82,.6);
+  // the pale side paths that lead nowhere
+  const lost=(K)=>o.as(K[0][0],F,K[0][1],0,0,()=>strip(curve(K,5),-.085,.085,F+.004,.012,i=>mul(M.stone,i%2?1.5:1.32),0,.06));
+  lost([[.3,.95],[.0,.22],[-.65,.1],[-1.3,.18]]); lost([[.2,1.75],[.9,1.95],[1.65,1.9],[2.2,1.62]]); lost([[1.12,-.42],[1.5,-.2],[1.72,.15]]); lost([[-.45,.12],[-.62,-.45],[-.62,-1.0]]);
+  // the brass way: a dark bed, then solid brass plates
+  o.as(.3,F,.9,0,0,()=>{ strip(way,-.13,.13,F+.006,.007,mul(M.walnut,.55)); strip(way,-.092,.092,F+.008,.013,i=>mul(M.brass,(i>>1)%2?1.2:1.1),.36,.045); });
+  { const q=(i,s,k)=>{ const A=way[Math.max(0,i-1)],B=way[Math.min(way.length-1,i+1)],d=un([B[0]-A[0],B[1]-A[1]]); return [way[i][0]-d[1]*s,F+.045,way[i][1]+d[0]*s,...AM,k]; }; for(let i=0;i<way.length-1;i++) for(const s of [-1,1]) o.g.push(...q(i,.06*s,.2),...q(i,.32*s,0),...q(i+1,.32*s,0),...q(i,.06*s,.2),...q(i+1,.32*s,0),...q(i+1,.06*s,.2)); }
+
+  // ---- buildings. A pitched roof of real slates; the ridge runs along x ('x') or along z ('z')
+  const roof=(x,z,w,d,y,rh,ax,rows=7)=>{ const L=ax==='x'?w:d, D=(ax==='x'?d:w)/2, ov=.075, P=(u,Y,v)=>ax==='x'?[x+u,Y,z+v]:[x+v,Y,z-u], run=D+ov, sl=rh/D, y0=y-ov*sl, top=y+rh, H=L/2+ov;
+    for(const s of [-1,1]){ const n=un(P(0,D,s*rh).map((v,i)=>i===1?v:v-(i?z:x))), up=t=>[y0+(top-y0)*t,s*run*(1-t)]; const A=up(0),B=up(1); flat([P(-H,A[0],A[1]),P(H,A[0],A[1]),P(H,B[0],B[1]),P(-H,B[0],B[1])],n,mul(M.slate,.6));
+      const m=Math.round(L/.13); for(let r=0;r<rows;r++){ const a=up(r/rows),b=up(Math.min(1,(r+1.12)/rows)), lift=.03, off=r%2?.5:0; for(let i=0;i<m+(r%2);i++){ const u0=Math.max(-H,-H+(i-off)*2*H/m+.004),u1=Math.min(H,-H+(i+1-off)*2*H/m-.004), c=mul(M.slate,.85+.6*o.r()), l0=a[0]+lift, l1=b[0]+.008; flat([P(u0,l0,a[1]),P(u1,l0,a[1]),P(u1,l1,b[1]),P(u0,l1,b[1])],n,c); flat([P(u0,l0-lift,a[1]),P(u1,l0-lift,a[1]),P(u1,l0,a[1]),P(u0,l0,a[1])],P(0,0,s).map((v,i)=>i===1?0:v-(i?z:x)),mul(c,.6)); } }
+      for(const e of [-1,1]) o.beam(P(e*H,A[0]-.01,A[1]),P(e*H,top+.02,0),.032,M.cream,0,6); o.beam(P(-H,A[0]-.01,A[1]),P(H,A[0]-.01,A[1]),.024,M.cream,0,6); }
+    o.beam(P(-H,top+.035,0),P(H,top+.035,0),.03,mul(M.slate,.7),0,6); };
+  // the walls: corner stones, a plinth, a string course, loose bricks picked out
+  const walls=(x,z,w,d,h,rh,ax,col,brick,band,hole)=>{ const run=(y,W,H,D,c)=>{ if(!hole) return o.box(x,y,z,W,H,D,c); const [a,b]=hole; o.box((x-W/2+a)/2,y,z,a-x+W/2,H,D,c); o.box((x+W/2+b)/2,y,z,x+W/2-b,H,D,c); }; run(F,w,h,d,col); if(hole) o.box((hole[0]+hole[1])/2,F+1.12,z,hole[1]-hole[0],h-1.12,d,col); const f=z+d/2, r=x+w/2;
+    for(const s of [-1,1]){ if(ax==='x') flat([[x+s*w/2,F+h,z+d/2],[x+s*w/2,F+h,z-d/2],[x+s*w/2,F+h+rh,z]],[s,0,0],col); else flat([[x-w/2,F+h,z+s*d/2],[x+w/2,F+h,z+s*d/2],[x,F+h+rh,z+s*d/2]],[0,0,s],col); }
+    run(F,w+.08,.11,d+.08,mul(M.stone,.8)); if(band) run(F+band,w+.05,.035,d+.05,M.cream);
+    const c=()=>mul(col,brick?.6+.9*o.r():.75+.55*o.r()), bw=brick?.085:.15, bh=brick?.034:.07; for(let i=0;i<(w+d)*h*(brick?34:15);i++){ const v=F+.14+Math.floor(o.r()*(h-.2)/(bh+.01))*(bh+.01), side=o.r()<d/(w+d), L=side?d:w, u=(Math.floor(o.r()*(L-bw)/bw)+.5)*bw-L/2+.02, C=c(); if(hole&&!side&&x+u+bw>hole[0]&&x+u<hole[1]) continue; side?flat([[r+.005,v,z-u],[r+.005,v,z-u-bw+.012],[r+.005,v+bh,z-u-bw+.012],[r+.005,v+bh,z-u]],[1,0,0],C):flat([[x+u,v,f+.005],[x+u+bw-.012,v,f+.005],[x+u+bw-.012,v+bh,f+.005],[x+u,v+bh,f+.005]],[0,0,1],C); }
+    for(const [cx,cz] of [[x-w/2,f],[r,f],[r,z-d/2]]) for(let k=0,y=F+.11;y<F+h-.1;k++,y+=.105) o.box(cx,y,cz,k%2?.17:.11,.095,k%2?.11:.17,mul(M.stone,1.15+.3*(k%2))); };
+  const chimney=(x,y,z,h)=>{ o.box(x,y,z,.15,h,.15,M.brick); o.box(x,y+h,z,.2,.035,.2,M.stone); for(const s of [-1,1]) o.beam([x+s*.035,y+h+.03,z],[x+s*.035,y+h+.12,z],.024,mul(M.brick,1.4),0,8); };
+  const door=(face,x,y,z,w=.24,h=.44)=>{ const R=face==='right', B=(u,v,q,W,H,D,c,e=0)=>R?o.box(x+q,y+v,z-u,D,H,W,c,e):o.box(x+u,y+v,z+q,W,H,D,c,e); B(0,0,0,w+.09,h+.045,.05,M.cream); B(0,0,.022,w,h,.03,M.walnut); for(const s of [-1,1]) for(const v of [.06,.25]) B(s*w*.23,v,.04,w*.33,.13,.012,mul(M.oak,.7)); B(w*.33,h*.45,.05,.02,.02,.02,M.brass); B(0,h+.05,.05,w+.16,.03,.14,M.slate); B(0,0,.09,w+.12,.035,.13,M.stone); };
+
+  // the hall, brick, with the great open door in its own gable
+  const HX=.6, HZ=-1.8, HW=2.25, HD=1.0, hh=1.42, FZ=HZ+HD/2, px=.6, pz=-1.06;
+  o.as(HX,F,HZ,0,0,()=>{ walls(HX,HZ,HW,HD,hh,.72,'x',M.brick,1,.74,[.2,1.0]); roof(HX,HZ,HW,HD,F+hh,.72,'x',8); chimney(1.42,F+hh+.35,HZ-.12,.6); 
+    for(const u of [-.86,.82]){ o.window('back',HX+u,F+.24,FZ,.22,.4,'warm'); o.window('back',HX+u,F+.88,FZ,.22,.4,u<0?'dark':'warm'); } for(const v of [-.24,.24]){ o.window('left',HX+HW/2,F+.24,HZ+v,.2,.4,v<0?'dark':'warm'); o.window('left',HX+HW/2,F+.88,HZ+v,.2,.4,'warm'); } o.window('left',HX+HW/2,F+hh+.12,HZ,.16,.28,'warm'); });
+  const pw=.56, ph=1.5, pt=2.42, dw=.3, dh=.74, zi=pz-.62, wl=mul(M.stone,1.12);
+  o.as(px,F,pz,0,0,()=>{ const V=(x,y,z=pz)=>[x,F+y,z], N=[0,0,1], n=16, arc=(t,r=1)=>[px+Math.cos(t)*dw*r,dh+Math.sin(t)*dw*1.12*r];
+    for(const s of [-1,1]){ flat([V(px+s*dw,0),V(px+s*pw,0),V(px+s*pw,dh),V(px+s*dw,dh)],N,wl); flat([V(px+s*dw,dh),V(px+s*pw,dh),V(px+s*pw,ph)],N,wl); flat([V(px+s*pw,0),V(px+s*pw,0,FZ-.1),V(px+s*pw,ph,FZ-.1),V(px+s*pw,ph)],[s,0,0],wl); }
+    for(let i=0;i<n;i++){ const a=Math.PI*(1-i/n),b=Math.PI*(1-(i+1)/n),A=arc(a),B=arc(b),x0=px-pw+2*pw*i/n,x1=px-pw+2*pw*(i+1)/n; flat([V(...A),V(...B),V(x1,ph),V(x0,ph)],N,wl);
+      // the reveal, and the arch stones
+      flat([V(...A),V(...B),V(...B,zi),V(...A,zi)],un([-Math.cos((a+b)/2),-Math.sin((a+b)/2),0]),[.5,.26,.09],.5);
+      const r0=.99,r1=1.24,C=arc(a-.012,r0),D=arc(b+.012,r0),E=arc(b+.012,r1),G=arc(a-.012,r1), c=mul(M.cream,i%2?.9:1.1), q=pz+.055; flat([V(...C,q),V(...D,q),V(...E,q),V(...G,q)],N,c); flat([V(...G,q),V(...E,q),V(...E),V(...G)],[Math.cos(a),Math.sin(a),0],mul(c,.8)); flat([V(...C,q),V(...D,q),V(...D),V(...C)],[-Math.cos(a),-Math.sin(a),0],mul(c,.7)); }
+    // inside: a warm hall with arches going back
+    const wi=dw*1.5, back=(x,y)=>[...V(x,y,zi),0,0,1,1,.56-.16*Math.min(1,y),.17-.07*Math.min(1,y),1.15-.55*Math.min(1,y),0,0,0,0]; for(let k=0;k<5;k++){ const y0=k*.25,y1=y0+.25; o.s.push(...back(px-wi,y0),...back(px+wi,y0),...back(px+wi,y1),...back(px-wi,y0),...back(px+wi,y1),...back(px-wi,y1)); }
+    flat([V(px-dw,.1),V(px+dw,.1),V(px+dw,.1,zi),V(px-dw,.1,zi)],[0,1,0],M.oak,.5); o.box(px,F+.1,(pz+zi)/2,.22,.008,.6,M.rug,.4);
+    for(const s of [-1,1]) flat([V(px+s*dw,0),V(px+s*dw,0,zi),V(px+s*dw,dh,zi),V(px+s*dw,dh)],[-s,0,0],[.5,.26,.09],.5);
+    for(const r of [.8,.56]){ const q=zi+.02; for(let i=0;i<10;i++){ const a=i/10*Math.PI,b=(i+1)/10*Math.PI,g=t=>V(px+Math.cos(t)*dw*r,dh*r+.08+Math.sin(t)*dw*r,q); o.beam(g(a),g(b),.016*r,[.42,.17,.05],.45,4); } for(const s of [-1,1]) o.beam(V(px+s*dw*r,.1,q),V(px+s*dw*r,dh*r+.08,q),.016*r,[.42,.17,.05],.45,4); }
+    // jamb stones, the two open leaves, steps, lamps
+    for(const s of [-1,1]){ for(let k=0;k<7;k++) o.box(px+s*dw*1.115,F+k*dh/7,pz+.025,dw*.25,dh/7-.008,.06,mul(M.cream,k%2?.9:1.1)); 
+      const a=[px+s*(dw+.02),pz+.06], b=[px+s*(dw+.17),pz+.32], t=un([b[0]-a[0],0,b[1]-a[1]]), m=un([-s*t[2],0,s*t[0]]), Q=(u,v,q)=>[a[0]+(b[0]-a[0])*u+m[0]*q,F+.07+v,a[1]+(b[1]-a[1])*u+m[2]*q], top=u=>dh-.05+.33*Math.sqrt(1-u*u*.98);
+      for(let i=0;i<5;i++){ const u=i/5,w=(i+1)/5-.02; for(const q of [-.018,.018]) flat([Q(u,0,q),Q(w,0,q),Q(w,top(1-w),q),Q(u,top(1-u),q)].map((p,j)=>p),m.map(v=>v*Math.sign(q)),mul(M.oak,i%2?1.0:1.25)); flat([Q(w,0,-.018),Q(w,0,.018),Q(w,top(1-w),.018),Q(w,top(1-w),-.018)],t,mul(M.oak,.8)); } for(const v of [.16,.56]) for(const q of [-.024,.024]) o.beam(Q(.04,v,q),Q(.86,v,q),.014,M.brass,0,5);
+      o.box(px+s*pw,F,pz+.02,.17,ph*.8,.2,mul(wl,1.15)); o.box(px+s*pw,F+ph*.8,pz+.01,.13,.09,.15,M.cream); o.box(px+s*pw,F,pz+.02,.21,.12,.25,mul(M.stone,.8));
+      o.box(px+s*.46,F+.86,pz+.09,.07,.12,.07,[1,.7,.32],1.7); o.box(px+s*.46,F+.98,pz+.09,.1,.02,.1,M.ink); o.box(px+s*.46,F+.84,pz+.09,.09,.02,.09,M.ink); o.box(px+s*.46,F+.99,pz+.05,.02,.02,.1,M.ink); }
+    for(let i=0;i<2;i++) o.box(px,F,pz+.13-.05*i,dw*2+.34-i*.12,.05*(i+1),.22,mul(M.stone,1.25));
+    // the pointed gable with its round window, and its roof
+    flat([V(px-pw,ph),V(px+pw,ph),V(px,pt)],N,wl); { const zb=HZ, h2=.07, ov=.1; for(const s of [-1,1]){ const sl=(pt-ph)/pw, e=[px+s*(pw+ov),ph-ov*sl], q=[px,pt], nn=un([s*(pt-ph),pw,0]), m=8; for(let r=0;r<m;r++) for(let k=0;k<6;k++){ const A=lerp(e,q,r/m),B=lerp(e,q,Math.min(1,(r+1.1)/m)),z0=pz+ov-k*(pz+ov-zb)/6,z1=z0-(pz+ov-zb)/6+.006,c=mul(M.slate,.85+.6*o.r()); flat([V(A[0],A[1]+.075,z0),V(A[0],A[1]+.075,z1),V(B[0],B[1]+.05,z1),V(B[0],B[1]+.05,z0)],nn,c); flat([V(A[0],A[1]+.04,z0),V(A[0],A[1]+.04,z1),V(A[0],A[1]+.075,z1),V(A[0],A[1]+.075,z0)],[s,0,0],mul(c,.6)); }
+        o.beam(V(e[0],e[1]+.02,pz+ov),V(px,pt+.03,pz+ov),.042,M.cream,0,6); flat([V(e[0],e[1]+.02,pz+ov),V(e[0],e[1]+.02,zb),V(px,pt+.03,zb),V(px,pt+.03,pz+ov)],nn.map(v=>-v),mul(M.slate,.5)); } o.beam(V(px,pt+.07,pz+ov),V(px,pt+.07,zb),.03,mul(M.slate,.7),0,6); o.beam(V(px,pt,pz+ov),V(px,pt+.26,pz+ov),.016,M.brass,0,6); lathe(px,F+pt+.24,pz+ov,.04); }
+    const c=V(px,ph+.2,pz+.02), q=(t,r,z)=>[c[0]+Math.cos(t)*r,c[1]+Math.sin(t)*r,c[2]+z]; for(let i=0;i<20;i++){ const a=i/20*TAU,b=(i+1)/20*TAU; o.tri(c,q(a,.16,0),q(b,.16,0),N,[.5,.31,.11],.95); o.beam(q(a,.18,.015),q(b,.18,.015),.032,M.cream,0,5); if(i%5===0) { o.beam(q(a,.05,.01),q(a,.16,.01),.009,M.cream,0,4); } o.beam(q(a,.055,.01),q(b,.055,.01),.009,M.cream,0,4); } });
+  function lathe(x,y,z,R,col=M.brass,e=0){ const n=10,m=6,P=(i,k)=>{ const a=i/n*TAU,b=k/m*Math.PI,v=[Math.cos(a)*Math.sin(b),-Math.cos(b),Math.sin(a)*Math.sin(b)]; return [x+v[0]*R,y+v[1]*R,z+v[2]*R,...v,...col,e,...o.spin]; }; for(let i=0;i<n;i++) for(let k=0;k<m;k++) o.s.push(...P(i,k),...P(i,k+1),...P(i+1,k+1),...P(i,k),...P(i+1,k+1),...P(i+1,k)); }
+
+  // the clock tower, stone, to the left of the hall
+  const tx=-.92, tz=-1.62, tw=.7, th=2.55;
+  o.as(tx,F,tz,0,0,()=>{ walls(tx,tz,tw,tw,th,0,'x',M.stone,0,0); for(const y of [.95,1.72,th-.04]) o.box(tx,F+y,tz,tw+.12,.06,tw+.12,M.cream);
+    const h=.36, y1=F+th+.02; o.box(tx,y1,tz,tw*.62,h,tw*.62,mul(M.walnut,.6)); o.box(tx,y1+.04,tz,.2,.2,.2,[1,.6,.22],.8); for(const a of [-1,1]) for(const b of [-1,1]) o.box(tx+a*tw*.42,y1,tz+b*tw*.42,.13,h,.13,mul(M.stone,1.3)); for(const a of [-1,1]){ o.box(tx+a*tw*.42,y1,tz,.05,.12,tw*.7,M.cream); o.box(tx,y1,tz+a*tw*.42,tw*.7,.12,.05,M.cream); } o.box(tx,y1+h,tz,tw+.14,.05,tw+.14,M.cream);
+    const s=tw/2+.09, y2=y1+h+.05, top=F+3.62, C=[[-s,s],[s,s],[s,-s],[-s,-s]], m=7; for(let i=0;i<4;i++){ const p=C[i],q=C[(i+1)%4],nn=un([p[0]+q[0],.8,p[1]+q[1]]); for(let r=0;r<m;r++){ const k0=(1-r/m)**1.12,k1=(1-(r+1)/m)**1.12,Y=t=>y2+(top-y2)*t, g=Math.max(1,6-r); for(let u=0;u<g;u++){ const a=lerp(p,q,u/g),b=lerp(p,q,(u+1)/g),c=mul(M.slate,.85+.6*o.r()),G=(v,k,y)=>[tx+v[0]*k,y,tz+v[1]*k]; flat([G(a,k0+.03,Y(r/m)+.012),G(b,k0+.03,Y(r/m)+.012),G(b,k1,Y((r+1)/m)+.012),G(a,k1,Y((r+1)/m)+.012)],nn,c); flat([G(a,k0+.03,Y(r/m)-.02),G(b,k0+.03,Y(r/m)-.02),G(b,k0+.03,Y(r/m)+.012),G(a,k0+.03,Y(r/m)+.012)],[nn[0],0,nn[2]],mul(c,.6)); } } }
+    o.beam([tx,top-.05,tz],[tx,top+.24,tz],.016,M.brass,0,6); lathe(tx,top+.06,tz,.045); lathe(tx,top+.25,tz,.028);
+    for(const [dx,dz] of [[0,1],[1,0]]){ const c=[tx+dx*(tw/2+.02),F+2.13,tz+dz*(tw/2+.02)], q=(t,r,k=0)=>[c[0]+dz*Math.sin(t)*r+dx*k,c[1]+Math.cos(t)*r,c[2]-dx*Math.sin(t)*r+dz*k]; for(let i=0;i<24;i++){ const a=i/24*TAU,b=(i+1)/24*TAU; o.tri(c,q(a,.25),q(b,.25),[dx,0,dz],[.5,.39,.23],.85); o.beam(q(a,.265,.015),q(b,.265,.015),.032,M.brass,0,5); if(i%2===0) o.beam(q(a,i%6?.205:.18,.008),q(a,.232,.008),.009,M.ink,0,4); } o.beam(q(0,0,.02),q(-1.0,.13,.02),.014,M.ink,0,4); o.beam(q(0,0,.024),q(1.05,.2,.024),.01,M.ink,0,4); }
+    o.window('back',tx,F+1.12,tz+tw/2,.2,.44,'warm'); o.window('left',tx+tw/2,F+1.12,tz,.2,.44,'warm'); o.window('back',tx,F+.32,tz+tw/2,.2,.44,'dark'); });
+
+  // three smaller neighbours round the square
+  o.as(-2.05,F,-.62,0,0,()=>{ const x=-2.05,z=-.62,w=.95,d=1.2,h=1.12; walls(x,z,w,d,h,.62,'z',M.brick,1,.545); roof(x,z,w,d,F+h,.62,'z',7); chimney(x-.2,F+h+.3,z-.25,.5); for(const u of [-.24,.24]) o.window('back',x+u,F+.63,z+d/2,.18,.34,u<0?'warm':'dark'); o.window('back',x-.24,F+.15,z+d/2,.18,.32,'warm'); door('front',x+.2,F,z+d/2+.01); o.window('back',x,F+h+.1,z+d/2,.14,.26,'warm'); for(const v of [-.36,0,.36]){ o.window('left',x+w/2,F+.63,z+v,.15,.34,v?'warm':'dark'); o.window('left',x+w/2,F+.15,z+v,.15,.32,v>0?'dark':'warm'); } });
+  o.as(2.2,F,-.42,0,0,()=>{ const x=2.2,z=-.42,w=.85,d=1.0,h=.86; walls(x,z,w,d,h,.56,'z',mul(M.ivory,.72),0,0); roof(x,z,w,d,F+h,.56,'z',6); chimney(x-.15,F+h+.25,z-.2,.46); door('front',x-.17,F,z+d/2+.01); o.window('back',x+.2,F+.24,z+d/2,.19,.4,'warm'); o.window('back',x,F+h+.06,z+d/2,.14,.26,'warm'); for(const v of [-.25,.2]) o.window('left',x+w/2,F+.24,z+v,.19,.42,v<0?'dark':'warm'); });
+  o.as(-2.3,F,.95,0,0,()=>{ const x=-2.28,z=.95,w=.72,d=.72,h=.7; walls(x,z,w,d,h,.48,'x',mul(M.stone,1.1),0,0); roof(x,z,w,d,F+h,.48,'x',6); chimney(x-.18,F+h+.22,z-.1,.4); o.window('back',x-.17,F+.2,z+d/2,.18,.36,'warm'); door('front',x+.15,F,z+d/2+.01,.2,.42); o.window('left',x+w/2,F+.2,z,.18,.38,'warm'); });
+
+  // ---- green things: trees, and the hedges that close the wrong paths
+  o.tree(-1.02,F+.04,.95,1.0); o.tree(1.85,F+.04,.95,.8); o.tree(-1.5,F,-1.95,1.45); o.tree(2.05,F,-1.45,1.35);
+  const hedge=(x,z,a,n)=>o.as(x,F,z,1,0,()=>{ for(let i=0;i<n;i++){ const u=(i-(n-1)/2)*.15; o.clump(x+Math.cos(a)*u,F+.09,z+Math.sin(a)*u,.125,M.leaf,1.0); } });
+  hedge(-1.36,.2,1.5,3); hedge(2.36,1.55,1.9,4); hedge(-.92,-.98,0,3); hedge(1.33,-1.15,0,3); hedge(1.72,.28,.1,2); hedge(-2.5,1.5,.25,2);
+  // ---- brass flags at the turns
+  for(const [x,z] of [[-.38,2.44],[.52,1.72],[.18,.38],[1.36,-.12]]) o.as(x,F,z,2,.006,()=>{ const h=.56; o.disc(x,F,z,.045,.03,M.brass,0,12); o.beam([x,F,z],[x,F+h,z],.013,M.brass,0,6); lathe(x,F+h+.015,z,.024); for(const q of [-.007,.007]) flat([[x+.01,F+h-.01,z+q],[x+.01,F+h-.17,z+q],[x+.23,F+h-.09,z+q+.03]],un([-.1,0,Math.sign(q)]),mul(M.brass,1.3),.3); });
+  // ---- lamps and benches
+  for(const [x,z] of [[-1.72,1.72],[-.02,1.2],[1.42,-.86],[.02,-.72],[2.45,.75]]) o.post(x,F,z,.72);
+  const bench=(x,z,a)=>o.as(x,F,z,1,0,()=>{ const c=Math.cos(a),s=Math.sin(a),B=(u,v,q,w,h,d,k)=>o.box(x+u*c+q*s,F+v,z-u*s+q*c,w,h,d,k,0,a); for(const q of [-.055,0,.055]) B(0,.15,q,.52,.022,.045,M.oak); for(const v of [.22,.29]) B(0,v,-.095,.52,.045,.02,M.oak); for(const u of [-.21,.21]){ B(u,0,.05,.025,.15,.025,M.ink); B(u,0,-.09,.025,.34,.025,M.ink); B(u,.13,-.02,.025,.02,.16,M.ink); } });
+  bench(.85,2.45,.12); bench(-.62,.78,0);
+  // the secret: a cat asleep on the bench
+  o.as(.92,F+.17,2.46,8,.012,()=>{ const x=.95,y=F+.172,z=2.45,c=mul(M.cream,.9); const e=(X,Y,Z,rx,ry,rz,col)=>{ const a=o.s.length; lathe(0,0,0,1,col); for(let i=a;i<o.s.length;i+=14){ o.s[i]=X+o.s[i]*rx; o.s[i+1]=Y+o.s[i+1]*ry; o.s[i+2]=Z+o.s[i+2]*rz; } }; e(x,y+.052,z,.115,.058,.07,c); e(x-.03,y+.066,z,.05,.052,.068,mul(M.oak,1.5)); e(x+.115,y+.065,z+.035,.05,.046,.046,c); for(const s of [-1,1]) o.tri([x+.115+s*.036-.017,y+.096,z+.035],[x+.115+s*.036+.017,y+.096,z+.035],[x+.115+s*.04,y+.143,z+.03],[0,.3,1],mul(M.oak,1.5)); for(const s of [-1,1]) o.beam([x+.115+s*.02-.008,y+.066,z+.082],[x+.115+s*.02+.008,y+.066,z+.082],.0035,M.ink,0,4); o.tri([x+.107,y+.058,z+.084],[x+.115,y+.05,z+.084],[x+.123,y+.058,z+.084],[0,0,1],M.walnut); for(let i=0;i<7;i++){ const a=2.6-i*.3,b=a-.3; o.beam([x+Math.cos(a)*.125,y+.02,z+Math.sin(a)*.085],[x+Math.cos(b)*.125,y+.02,z+Math.sin(b)*.085],.016,mul(M.oak,1.5),0,6); } });
+
+  // ---- people: the visitor at the start with a suitcase and a map
+  const vx=-1.25, vz=2.16, H={h:.46,n:0}; o.person(vx,F+.03,vz,[1,.72,.3],{...H,v:0});
+  o.as(vx-.2,F,vz+.1,1,0,()=>{ const x=vx-.21,z=vz+.1; o.box(x,F+.02,z,.19,.2,.085,mul(M.oak,.8)); for(const s of [-1,1]) o.box(x+s*.055,F+.018,z,.018,.206,.092,M.brass); for(const s of [-1,1]) o.beam([x+s*.035,F+.22,z],[x+s*.035,F+.255,z],.008,M.walnut,0,4); o.beam([x-.035,F+.255,z],[x+.035,F+.255,z],.009,M.walnut,0,4); });
+  o.as(vx+.1,F+.3,vz+.1,1,0,()=>{ const X=vx+.09,Y=F+.23,Z=vz+.09; for(let i=0;i<4;i++){ const a=[X-.0+i*.045,Z+(i%2)*.03],b=[X+(i+1)*.045,Z+((i+1)%2)*.03],n=un([-(b[1]-a[1]),.25,b[0]-a[0]]); flat([[a[0],Y,a[1]],[b[0],Y,b[1]],[b[0],Y+.14,b[1]-.03],[a[0],Y+.14,a[1]-.03]],n,mul(M.paper,i%2?.85:1.05)); } o.beam([X+.02,Y+.03,Z+.035],[X+.075,Y+.08,Z+.03],.007,M.brass,.3,4); o.beam([X+.075,Y+.08,Z+.03],[X+.15,Y+.1,Z+.015],.007,M.brass,.3,4); });
+  // two who keep walking along the way, a few who are simply about
+  const go=(a,b,col,v,phase)=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]); o.person(a[0],F+.036,a[1],col,{...H,v,to:[b[0],F+.036,b[1]],speed:.15/l,phase}); };
+  go([.22,1.62],[.36,.55],[.35,.6,1],0,.45); go([.55,.24],[1.06,-.12],[1,.95,.85],1,.3);
+  o.person(px+.13,F+.1,pz+.2,[1,.72,.3],{...H,v:1}); o.person(-1.05,F,-.55,[.4,.75,.45],{...H,v:0}); o.person(-.86,F,-.5,[1,.95,.85],{...H,v:1}); o.person(2.0,F,1.98,[.35,.6,1],{...H,v:1});
+  // the light that spills out of the door
+  { const q=(x,z,k)=>[x,F+.11*(1-Math.min(1,(z-pz)/.3))+.04,z,...AM,k]; for(let i=0;i<16;i++){ const a=i/8-1,b=(i+1)/8-1,ka=.7*(1-a*a),kb=.7*(1-b*b); o.g.push(...q(px+a*dw,pz+.03,ka),...q(px+b*dw,pz+.03,kb),...q(px+b*.75,pz+1.05,0),...q(px+a*dw,pz+.03,ka),...q(px+b*.75,pz+1.05,0),...q(px+a*.75,pz+1.05,0)); } }
+  o.dust(300,[5,3,3],CH,.012,.3);
+  return {mood:.8,lamp:{p:[px,F+.6,pz+.35],c:[2.6,1.45,.5],r:1.3},cams:{street:shot([-1.0,.72,1.5],6.0,14,17),door:shot([.6,1.0,-.9],5.6,16,14)}};
+};
+}
+{
+// Pricing: a balloon with twenty panels, one for each learner, on a village meadow. Fifteen are filled and it hangs under the ribbon (break-even); five more get in and it clears. An illustration.
 function balloon(o,full){
-  const G=20, DARK=5, R=.9, L=3, y0=full?L+.32:.5, START=-.27, C0=.62, big=o.Q<.5?1.35:1, GOLD=[1,.62,.24], ROSE=[1,.3,.2], sm=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
-  // the shape: round on top, then straight sides down to the mouth
+  const G=20, DARK=5, R=.9, L=1.74, D=F+.13, LOW=.33, HIGH=1.93, y0=full?HIGH:LOW, START=-.2, C0=.62, sm=(a,b,x)=>{ x=Math.min(1,Math.max(0,(x-a)/(b-a))); return x*x*(3-2*x); };
+  const same=(seed,f)=>{ const r=o.r; o.r=rng(seed); f(); o.r=r; }; // the same person in both pictures, whatever was drawn before
+  const who=(seed,x,y,z,col,q={})=>same(seed,()=>o.person(x,y,z,col||CH,{h:.46,n:6,v:0,b:col?1.5:.7,...q}));
+  const turn=(x,y,z,ry)=>{ const c=Math.cos(ry), s=Math.sin(ry); return (u,v,w)=>[x+u*c+w*s,y+v,z-u*s+w*c]; }, AMBER=[.62,.33,.065];
+
+  /* the meadow */
+  o.board(M.grass);
+  o.as(0,0,0,0,0,()=>{ for(let i=0;i<30;i++){ const t=i/29, z=1.36+t*1.55, x=-.52-.25*Math.sin(t*2)+(i%3-1)*.2+o.j(.05), n=7, r=.085+o.r()*.03, a0=o.r()*3, c=mul(M.paving,.85+o.r()*.5), y=F+.012; if(Math.hypot(x,z)>2.93) continue; for(let k=0;k<n;k++){ const P=(k,h,q=1)=>{ const a=a0+k/n*TAU; return [x+Math.cos(a)*r*q*1.15,h,z+Math.sin(a)*r*q*.8]; }; o.tri([x,y,z],P(k,y,.9),P(k+1,y,.9),[0,1,0],c); o.quad(P(k,F),P(k+1,F),P(k+1,y,.9),P(k,y,.9),mul(c,.8)); } }
+    for(let i=0;i<150;i++){ const a=o.r()*TAU, q=1.55+o.r()*1.42, x=Math.cos(a)*q, z=Math.sin(a)*q; if(Math.abs(x+.6)<.42&&z>0) continue; const h=.05+o.r()*.05, c=mul(M.leaf2,.7+o.r()*.6); for(let k=0;k<3;k++){ const b=o.r()*TAU, dx=Math.cos(b)*.014, dz=Math.sin(b)*.014, ex=o.j(.05); o.quad3([x-dx,F,z-dz],[x+dx,F,z+dz],[x+ex,F+h,z+o.j(.05)],c); }
+      if(i%5===0){ const c=i%2?M.ivory:M.brass; for(let k=0;k<5;k++){ const b=k/5*TAU; o.quad3([x,F+h,z],[x+Math.cos(b)*.024,F+h+.012,z+Math.sin(b)*.024],[x+Math.cos(b+.9)*.024,F+h+.012,z+Math.sin(b+.9)*.024],c); } } } });
+  for(const [a,q,h,c] of [[3.42,2.62,1.25,0],[3.8,2.6,1.7,1],[4.2,2.62,1.35,0],[4.62,2.68,1.85,0],[5.02,2.6,1.4,1],[5.4,2.66,1.65,0]]) o.tree(Math.cos(a)*q,F,Math.sin(a)*q,h,c?mul(M.leaf2,.8):M.leaf);
+  for(const [x,z,r] of [[-2.0,-1.55,.17],[-.75,-2.25,.2],[.6,-2.3,.16],[1.45,-1.95,.2],[2.72,.3,.13],[-2.75,.45,.14]]) o.as(x,F,z,1,0,()=>o.clump(x,F+r*.5,z,r,M.leaf));
+
+  /* the round oak deck with its brass edge, steps, stakes and sandbags */
+  o.as(0,F,0,0,0,()=>{ o.disc(0,F,0,1.16,.05,M.walnut,0,64); o.disc(0,F+.05,0,1.1,D-F-.05,M.oak,7.7,64); for(let i=0;i<64;i++){ const a=i/64*TAU,b=(i+1)/64*TAU; o.beam([Math.cos(a)*1.1,D-.004,Math.sin(a)*1.1],[Math.cos(b)*1.1,D-.004,Math.sin(b)*1.1],.017,M.brass,0,5); } });
+  const GA0=1.98, gx=Math.cos(GA0), gz=Math.sin(GA0), gy=Math.PI/2-GA0; o.box(gx*1.2,F,gz*1.2,.5,.085,.24,M.oak,0,gy); o.box(gx*1.34,F,gz*1.34,.5,.042,.2,M.walnut,0,gy);
+  const ST=[.35,2.75,3.95,5.5].map(a=>[Math.cos(a)*.9,D,Math.sin(a)*.9]);
+  for(const [x,y,z] of ST) o.as(x,y,z,1,0,()=>{ o.disc(x,y,z,.045,.02,M.brass,0,14); o.beam([x,y,z],[x,y+.11,z],.017,M.brass,0,8); o.disc(x,y+.1,z,.032,.022,M.brass,0,12); for(let k=0;k<2;k++) for(let i=0;i<14;i++){ const a=i/14*TAU,b=(i+1)/14*TAU, r=.085-k*.018; o.beam([x+Math.cos(a)*r,y+.012+k*.02,z+Math.sin(a)*r],[x+Math.cos(b)*r,y+.012+k*.02,z+Math.sin(b)*r],.011,mul(M.cream,.75),0,4); } });
+  const bag=(x,y,z,ry,c=mul(M.oak,1.25))=>{ const P=turn(x,y,z,ry), n=10, m=6, at=(i,j)=>{ const a=i/n*TAU, t=j/m*Math.PI, r=Math.pow(Math.sin(t),.55); return [[-Math.cos(t)*.105,.05+Math.sin(a)*r*.05,Math.cos(a)*r*.068],[-Math.cos(t)*.5,Math.sin(a)*r,Math.cos(a)*r]]; }, cs=Math.cos(ry), sn=Math.sin(ry); for(let j=0;j<m;j++) for(let i=0;i<n;i++) for(const [p,q] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){ const [v,w]=at(p,q); o.s.push(...P(...v),w[0]*cs+w[2]*sn,w[1],-w[0]*sn+w[2]*cs,...c,0,...o.spin); } const a=P(.1,.05,0), b=P(.135,.075,0); o.beam(a,b,.014,M.cream,0,5); };
+  for(const [x,z,ry] of [[.86,.5,.7]]) o.as(x,D,z,1,0,()=>{ bag(x,D,z,ry); bag(x-.14,D,z+.14,ry+.3); bag(x-.07,D+.085,z+.07,ry+.1,mul(M.oak,1.45)); });
+
+  /* a low white fence with the gate where the learners wait */
+  o.as(0,F,0,0,0,()=>{ const q=1.52, seg=(a0,a1)=>{ const n=Math.round((a1-a0)*q/.115); for(let i=0;i<=n;i++){ const a=a0+(a1-a0)*i/n, x=Math.cos(a)*q, z=Math.sin(a)*q, ry=Math.PI/2-a, P=turn(x,F,z,ry); o.box(x,F,z,.05,.17,.018,M.cream,0,ry); o.quad3(P(-.025,.17,.009),P(.025,.17,.009),P(0,.21,0),M.cream); if(i<n){ const b=a0+(a1-a0)*(i+1)/n; for(const h of [.06,.135]) o.beam([x*.99,F+h,z*.99],[Math.cos(b)*q*.99,F+h,Math.sin(b)*q*.99],.01,mul(M.cream,.85),0,4); } } }; seg(.55,GA0-.23); seg(GA0+.23,2.85); });
+  o.as(gx*1.52,F,gz*1.52,1,0,()=>{ for(const s of [-1,1]){ const a=GA0+s*.2, x=Math.cos(a)*1.52, z=Math.sin(a)*1.52; o.box(x,F,z,.065,.36,.065,M.walnut,0,gy); o.box(x,F+.36,z,.09,.025,.09,M.brass,0,gy); o.disc(x,F+.385,z,.026,.04,M.brass,0,10); } });
+
+  /* break-even: two poles and one ribbon */
+  const PX=1.95, PZ=1.04;
+  for(const s of [-1,1]) o.as(s*PX,F,PZ,1,0,()=>{ const x=s*PX; o.disc(x,F,PZ,.13,.05,M.walnut,0,20); o.disc(x,F+.05,PZ,.09,.035,M.brass,0,20); o.beam([x,F,PZ],[x,L+.22,PZ],.034,mul(M.oak,1.15),0,12); for(const y of [L-.075,L+.06]) o.disc(x,y,PZ,.045,.02,M.brass,0,14); o.disc(x,L+.21,PZ,.05,.03,M.brass,0,14); const N=8; for(let j=0;j<N;j++) for(let i=0;i<12;i++) for(const [p,q] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]]){ const a=p/12*TAU,t=q/N*Math.PI, n=[Math.sin(t)*Math.cos(a),Math.cos(t),Math.sin(t)*Math.sin(a)]; o.s.push(x+n[0]*.055,L+.29+n[1]*.06,PZ+n[2]*.055,...n,...M.brass,0,...o.spin); } });
+  o.as(0,L,PZ,0,0,()=>{ const N=56, c=full?AMBER:M.red, e=full?.4:.45, H=.03, P=(i,s)=>{ const t=i/N, u=t*2-1; return [u*PX,L-.055*(1-u*u)+s*H,PZ+.035+.018*Math.sin(t*23)*(1-u*u)+s*.008*Math.sin(t*31)]; };
+    for(let i=0;i<N;i++){ const k=.88+.16*Math.cos(i/N*23); o.quad(P(i,-1),P(i+1,-1),P(i+1,1),P(i,1),mul(c,k),e); const b=v=>[v[0],v[1],v[2]-.014]; o.quad(P(i,1),P(i+1,1),b(P(i+1,1)),b(P(i,1)),c,e); o.quad(b(P(i,-1)),b(P(i+1,-1)),P(i+1,-1),P(i,-1),mul(c,.6),e); }
+    for(const s of [-1,1]){ const x=s*PX, z=PZ+.05; o.box(x,L-.05,PZ,.09,.1,.1,c,e); for(const [d,l] of [[-.03,.36],[.035,.27]]){ const p=(t,q)=>[x+d*(1+t*1.6)+q*.03,L-.02-t*l,z+.012*Math.sin(t*6+d*50)]; for(let i=0;i<5;i++) o.quad(p((i+1)/5,-1),p((i+1)/5,1),p(i/5,1),p(i/5,-1),mul(c,.8),e); } } });
+
+  /* the ticket booth */
+  { const X=2.12, Z=-.62, ry=.16, P=turn(X,F,Z,ry), W=.4, E=.3, B=(u,v,w,a,h,d,c,e=0)=>{ const p=P(u,v,w); o.box(p[0],p[1],p[2],a,h,d,c,e,ry); }, stripe=i=>i%2?M.walnut:M.cream;
+    o.as(X,F,Z,1,0,()=>{ B(0,0,0,W*2+.1,.05,E*2+.1,M.walnut); for(let i=0;i<9;i++) B((i-4)*W*2/9,.05,E,W*2/9-.004,.4,.035,stripe(i)); for(let i=0;i<7;i++) for(const s of [-1,1]) B(s*W,.05,(i-3)*E*2/7,.035,.4,E*2/7-.004,stripe(i)); B(0,.05,-E,W*2,.95,.035,M.walnut); B(0,.45,E+.03,W*2+.12,.035,.17,M.oak); B(0,.45,0,W*2,.02,E*2,M.oak);
+      for(const a of [-1,1]) for(const b of [-1,1]) B(a*W,.05,b*E,.055,.98,.055,M.cream); B(0,.94,E,W*2,.06,.04,M.walnut); B(0,.55,-E+.025,.62,.34,.01,[1,.62,.22],.5); B(-.2,.485,E+.03,.12,.07,.08,M.brass); B(.2,.485,E+.03,.15,.016,.1,M.paper); B(.2,.501,E+.03,.12,.012,.08,M.brass);
+      const a=W+.1, b=E+.12, y=1.0, top=P(0,1.42,0), S=(p,q,n)=>{ for(let i=0;i<n;i++){ const t=i/n, u=(i+1)/n, m=(t+u)/2, at=(t,v)=>P(p[0]+(q[0]-p[0])*t,v,p[1]+(q[1]-p[1])*t), c=stripe(i); o.quad3(at(t,y),at(u,y),top,c); o.quad3(at(t,y),at(u,y),at(u,y-.07),c); o.quad3(at(t,y),at(u,y-.07),at(t,y-.07),c); const A=at(t,y-.07), B=at(u,y-.07), C=at(m,y-.07); for(let k=0;k<4;k++){ const g=j=>{ const h=Math.PI*j/4; return A.map((v,z)=>v+(B[z]-v)*(.5-.5*Math.cos(h))-(z===1?.04*Math.sin(h):0)); }; o.tri(C,g(k),g(k+1),[Math.sin(ry),0,Math.cos(ry)],c); } } };
+      S([-a,b],[a,b],9); S([a,b],[a,-b],7); S([a,-b],[-a,-b],9); S([-a,-b],[-a,b],7); B(0,1.38,0,.07,.05,.07,M.brass); o.beam(P(0,1.4,0),P(0,1.66,0),.01,M.brass,0,6); o.quad3(P(.008,1.655,0),P(.008,1.53,0),P(.2,1.59,.02),M.navy); });
+    const k=P(0,.03,-.02); who(12,k[0],k[1]+.2,k[2],[.35,.5,.8]); }
+
+  /* the picnic table, a bench, a cat asleep */
+  { const X=-2.12, Z=-.42, ry=.5, P=turn(X,F,Z,ry), B=(u,v,w,a,h,d,c)=>{ const p=P(u,v,w); o.box(p[0],p[1],p[2],a,h,d,c,0,ry); };
+    o.as(X,F,Z,1,0,()=>{ for(let i=0;i<4;i++) B(0,.255,(i-1.5)*.085,.82,.025,.078,mul(M.oak,1+.12*(i%2))); for(const s of [-1,1]){ for(let i=0;i<2;i++) B(0,.14,s*(.27+i*.07),.82,.022,.062,M.oak); B(s*.28,.115,0,.045,.026,.66,M.walnut); for(const t of [-1,1]) o.beam(P(s*.28,0,t*.24),P(s*.28,.25,t*.09),.02,M.walnut,0,5); } B(0,.28,0,.4,.006,.33,M.cream); B(0,.2801,0,.13,.007,.335,M.slate);
+      const b=P(-.24,.28,0); o.box(b[0],b[1],b[2],.15,.075,.11,mul(M.oak,1.5),0,ry); o.box(b[0],b[1]+.075,b[2],.16,.015,.12,M.walnut,0,ry); const c=P(.05,.286,.03); o.disc(c[0],c[1],c[2],.06,.01,M.ivory,0,18); o.disc(c[0],c[1]+.01,c[2],.042,.03,M.brass,0,14); for(const [u,w] of [[.2,.08],[.17,-.09]]){ const q=P(u,.286,w); o.disc(q[0],q[1],q[2],.018,.045,M.ivory,0,10); } });
+    for(const [i,u,w] of [[0,-.18,-.32],[1,.2,-.32]]){ const q=P(u,-.05,w); who(31+i,q[0],q[1]+.05,q[2],null,{v:2}); } }
+  { const X=1.62, Z=1.98, ry=-.35, P=turn(X,F,Z,ry), B=(u,v,w,a,h,d,c)=>{ const p=P(u,v,w); o.box(p[0],p[1],p[2],a,h,d,c,0,ry); };
+    o.as(X,F,Z,1,0,()=>{ for(let i=0;i<3;i++) B(0,.15,(i-1)*.065,.72,.024,.058,mul(M.oak,1.05)); for(let i=0;i<2;i++) B(0,.24+i*.085,-.12,.72,.062,.02,mul(M.oak,1.05)); for(const s of [-1,1]){ B(s*.3,0,.07,.035,.15,.035,M.walnut); B(s*.3,0,-.115,.035,.38,.035,M.walnut); } });
+    const c=P(.17,.174,0); o.as(c[0],c[1],c[2],8,.05,()=>{ const f=M.slate; o.clump(c[0],c[1]+.045,c[2],.082,f,.62); const h=P(.09,.215,.04); o.clump(h[0],h[1],h[2],.043,f,.85); for(const s of [-1,1]) o.quad3([h[0]+s*.03-.014,h[1]+.025,h[2]],[h[0]+s*.03+.014,h[1]+.025,h[2]],[h[0]+s*.032,h[1]+.08,h[2]],f); for(let i=0;i<7;i++){ const t=j=>{ const a=.4+j*.32; return [c[0]+Math.cos(a)*.1,c[1]+.02,c[2]+Math.sin(a)*.085]; }; o.beam(t(i),t(i+1),.014,M.ivory.map((v,k)=>i>4?v:f[k]),0,5); } }); }
+
+  /* bunting at the back */
+  const pole=(x,z,h)=>o.as(x,F,z,1,0,()=>{ o.beam([x,F,z],[x,F+h,z],.02,M.oak,0,8); o.disc(x,F+h,z,.032,.035,M.brass,0,10); }), PO=[[-2.86,.25,1.05],[-1.62,-1.75,1.3],[1.35,-1.55,1.3]]; for(const p of PO) pole(...p);
+  const flags=(a,b,n)=>o.as((a[0]+b[0])/2,a[1],(a[2]+b[2])/2,0,0,()=>{ const p=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-.2*Math.sin(Math.PI*t),a[2]+(b[2]-a[2])*t]; for(let i=0;i<n;i++){ const A=p(i/n),B=p((i+1)/n), m=p((i+.5)/n); o.beam(A,B,.006,M.cream,0,4); const q=p((i+.12)/n), r=p((i+.88)/n); o.quad3(q,r,[m[0],m[1]-.15,m[2]+.015],[M.cream,M.slate,M.brass,mul(M.leaf2,1.3)][i%4]); } });
+  flags([-2.86,F+1.04,.25],[-1.62,F+1.28,-1.75],13); flags([-1.62,F+1.28,-1.75],[1.35,F+1.28,-1.55],17); flags([1.35,F+1.28,-1.55],[2.08,F+1.36,-.72],7);
+
+  /* the people who stay on the ground */
+  const STAY=[[.42,F,1.86],[2.45,F,.55],[-1.72,F,1.5],[.86,F,2.12]]; STAY.forEach((p,i)=>who(50+i*3,...p,[[.45,.75,.6],[.95,.85,.68],[.9,.8,.66],[.35,.5,.8]][i])); who(71,1.46,F,1.97,null,{v:2}); who(80,-.86,D,.3,[.35,.5,.8]);
+
+  /* the balloon: round on top, then straight sides down to the mouth */
   const TH=2.24, sT=Math.sin(TH), cT=Math.cos(TH), LEN=.9, prof=t=>{ const k=t*(TH+LEN); if(k<TH) return [Math.sin(k),.9*Math.cos(k)]; const q=k-TH; return [sT+cT*q,.9*cT-.9*sT*q]; }, low=prof(1), MY=C0, top=MY-low[1]*R, mouth=low[0]*R;
-  const skin=(cx,cy,cz,s,i,u,t,slackOn)=>{ const f=START+(i+u)/G*TAU, [r,y]=prof(t), puff=Math.pow(Math.sin(Math.PI*u),.8), w=Math.min(1,r*1.1); let q=r*R, yy=top+y*R;
-    if(slackOn&&i<DARK){ const sl=Math.pow(Math.sin(Math.PI*(i+u)/DARK),.7)*sm(0,.25,t)*(1-.6*sm(.8,1,t)); q*=1-.13*sl; q-=R*w*puff*(.05+.016*Math.sin(t*31+i*2.1+u*5)+.012*Math.sin(t*17-u*9+i)); yy-=.05*sl; } else q+=R*.062*w*puff*(1-.5*sm(.85,1,t));
-    return [cx+Math.cos(f)*q*s,cy+yy*s,cz+Math.sin(f)*q*s]; };
-  const cloth=(cx,cy,cz,s,nu,nt,k,slackOn)=>{ for(let i=0;i<G;i++){ const dark=slackOn&&i<DARK, V=[];
-      for(let b=0;b<=nt;b++) for(let a=0;a<=nu;a++){ const u=nu>4?[0,.035,.1,.26,.5,.74,.9,.965,1][a]:a/nu, t=.004+.996*b/nt, e=.004, u1=Math.max(0,u-e),u2=Math.min(1,u+e),t1=Math.max(.001,t-e),t2=Math.min(1,t+e), p=skin(cx,cy,cz,s,i,u,t,slackOn), d=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]], A=d(skin(cx,cy,cz,s,i,u2,t,slackOn),skin(cx,cy,cz,s,i,u1,t,slackOn)), B=d(skin(cx,cy,cz,s,i,u,t2,slackOn),skin(cx,cy,cz,s,i,u,t1,slackOn));
-        let n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]]; const l=Math.hypot(...n)||1; n=n.map(x=>x/l);
-        const edge=Math.min(u,1-u), seam=nu>4?(edge<.01?.05:.42+.58*sm(.02,.34,edge)):.3+.7*sm(0,.2,edge), heat=(.1+.9*Math.pow(t,1.55))*(1-.25*sm(.9,1,t))*(.86+.24*n[0]*(n[0]*Math.cos(START+(i+u)/G*TAU)<0?-1:1)); let c;
-        if(dark) c=mul([.05,.042,.095],.25+.75*seam); else c=mul(lerp(i%2?[.84,.17,.045]:[.92,.29,.06],[1,.6,.2],heat*heat*.55),heat*seam*k); V.push([p,n,c]); }
-      for(let b=0;b<nt;b++) for(let a=0;a<nu;a++){ const m=b*(nu+1)+a; for(const q of [m,m+nu+1,m+nu+2,m,m+nu+2,m+1]){ const v=V[q]; o.s.push(...v[0],...v[1],...v[2],dark?.12:.8,0,0,s===1?1:0,0); } } } };
-  cloth(0,y0,0,1,8,28,full?1.2:.85,!full);
+  const skin=(i,u,t)=>{ const f=START+(i+u)/G*TAU, [r,y]=prof(t), puff=Math.pow(Math.sin(Math.PI*u),.8), w=Math.min(1,r*1.1); let q=r*R, yy=top+y*R;
+    if(!full&&i<DARK){ const sl=Math.pow(Math.sin(Math.PI*(i+u)/DARK),.7)*sm(0,.25,t)*(1-.6*sm(.8,1,t)); q*=1-.13*sl; q-=R*w*puff*(.05+.016*Math.sin(t*31+i*2.1+u*5)+.012*Math.sin(t*17-u*9+i)); yy-=.05*sl; } else q+=R*.062*w*puff*(1-.5*sm(.85,1,t));
+    return [Math.cos(f)*q,y0+yy,Math.sin(f)*q]; };
+  o.spin=[0,0,1,0]; // everything from here rides up between the two pictures
+  { const one=[], U=[0,.035,.1,.26,.5,.74,.9,.965,1], nu=8, nt=28, d=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]], vert=(j,u,t)=>{ const e=.004, p=skin(j,u,t), A=d(skin(j,Math.min(1,u+e),t),skin(j,Math.max(0,u-e),t)), B=d(skin(j,u,Math.min(1,t+e)),skin(j,u,Math.max(.001,t-e))), n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]], g=(n[0]*p[0]+n[2]*p[2]+n[1]*(p[1]-y0-top)*(t<.7?1:0)<0?-1:1)/(Math.hypot(...n)||1); return [p,n.map(x=>x*g)]; };
+    { const q=DARK/G*TAU, c=Math.cos(q), z=Math.sin(q), un=v=>[v[0]*c+v[2]*z,v[1],v[2]*c-v[0]*z]; for(let b=0;b<=nt;b++) for(let a=0;a<=nu;a++){ const u=U[a], t=.004+.996*b/nt, [p,n]=vert(DARK,u,t); one.push([un(p),un(n)]); } }
+    for(let i=0;i<G;i++){ const five=i<DARK, dark=five&&!full, V=[], tc=Math.cos(i/G*TAU), ts=Math.sin(i/G*TAU);
+      for(let b=0;b<=nt;b++) for(let a=0;a<=nu;a++){ const u=U[a], t=.004+.996*b/nt, w=v=>[v[0]*tc-v[2]*ts,v[1],v[0]*ts+v[2]*tc], [p,n]=dark?vert(i,u,t):one[b*(nu+1)+a].map(w);
+        const edge=Math.min(u,1-u), seam=edge<.01?.35:.72+.28*sm(.02,.3,edge), heat=Math.pow(t,1.5), belt=t>.6&&t<.655; let c=dark?mul(M.stone,i%2?1.25:1.7):five?(i%2?[.50,.23,.035]:[.70,.38,.07]):i%2?M.cream:[.46,.20,.032]; if(belt&&!dark) c=mul(M.walnut,1.6); V.push([p,n,mul(c,seam),dark?0:(full?.16:.05)+(full?.75:.3)*heat+(five?.16:0)]); }
+      for(let b=0;b<nt;b++) for(let a=0;a<nu;a++){ const m=b*(nu+1)+a; for(const q of [m,m+nu+1,m+nu+2,m,m+nu+2,m+1]){ const v=V[q]; o.s.push(...v[0],...v[1],...v[2],v[3],...o.spin); } } } }
   // mouth, ropes, burner
-  o.spin=[0,0,1,0]; // it rides up between the two pictures
-  const at=(a,r,y)=>[Math.cos(a)*r,y0+y,Math.sin(a)*r], BW=.27, BD=.2, BH=.25, rim=a=>{ const c=Math.cos(a), s=Math.sin(a), k=Math.pow(Math.pow(Math.abs(c),4)+Math.pow(Math.abs(s),4),-.25); return [c*k*BW,s*k*BD]; };
-  for(let i=0;i<20;i++) o.beam(at(i/20*TAU,mouth,MY),at((i+1)/20*TAU,mouth,MY),.009,[.09,.04,.02],.1,5);
-  for(let i=0;i<12;i++){ const a=(i+.5)/12*TAU, q=rim(a); o.beam(at(a,mouth,MY),[q[0],y0+BH,q[1]],.0035,[.2,.14,.09],.12,4); }
-  for(const a of [.7,2.44,3.84,5.58]){ const q=rim(a); o.beam([q[0],y0+BH,q[1]],[q[0]*.45,y0+.51,q[1]*.45],.007,[.1,.09,.09],.05,5); } o.disc(0,y0+.5,0,.07,.022,[.12,.11,.11],.05,16);
+  const at=(a,r,y)=>[Math.cos(a)*r,y0+y,Math.sin(a)*r], BW=.43, BD=.29, BH=.25, rim=a=>{ const c=Math.cos(a), s=Math.sin(a), k=Math.pow(Math.pow(Math.abs(c),4)+Math.pow(Math.abs(s),4),-.25); return [c*k*BW,s*k*BD]; };
+  o.disc(0,y0+top+.9*R-.01,0,.07,.025,M.brass,0,16);
+  for(let i=0;i<20;i++) o.beam(at(i/20*TAU,mouth,MY),at((i+1)/20*TAU,mouth,MY),.012,M.brass,0,5);
+  for(let i=0;i<12;i++){ const a=(i+.5)/12*TAU, q=rim(a); o.beam(at(a,mouth,MY),[q[0],y0+BH,q[1]],.005,mul(M.cream,.7),0,4); }
+  for(const a of [.7,2.44,3.84,5.58]){ const q=rim(a); o.beam([q[0],y0+BH,q[1]],[q[0]*.3,y0+.53,q[1]*.4],.01,M.walnut,0,5); } o.disc(0,y0+.51,0,.075,.03,M.brass,0,16);
   // wicker: over and under, row by row
-  const M=72, N=15; for(let j=0;j<N;j++) for(let i=0;i<M;i++){ const a=i/M*TAU,b=(i+1)/M*TAU, y1=y0+BH*j/N, y2=y0+BH*(j+1)/N, on=(i+j)%2, g=j=>.86+.14*j/N, k=on?1.02:.99, p=rim(a), q=rim(b); o.quad([p[0]*g(j)*k,y1,p[1]*g(j)*k],[q[0]*g(j)*k,y1,q[1]*g(j)*k],[q[0]*g(j+1)*k,y2,q[1]*g(j+1)*k],[p[0]*g(j+1)*k,y2,p[1]*g(j+1)*k],on?[.27,.15,.066]:[.13,.068,.03],.06); }
-  for(const [y,w,c] of [[BH,.016,[.16,.07,.035]],[.01,.012,[.09,.045,.025]]]) for(let i=0;i<32;i++){ const p=rim(i/32*TAU), q=rim((i+1)/32*TAU), g=y>.1?1:.87; o.beam([p[0]*g,y0+y,p[1]*g],[q[0]*g,y0+y,q[1]*g],w,c,.06,6); }
-  for(const [x,z,h] of [[-.17,.05,.42],[-.055,.1,.4],[.07,.08,.43],[.18,.03,.4]]) o.person(x,y0+.02,z,CH,{h,n:10,b:.7,v:0,loop:2});
-  o.spin=[0,0,0,0];
-  // soft glow cards that face the eye
-  const puff=(x,y,z,rx,ry,col,k,n=18)=>{ for(let i=0;i<n;i++){ const a=i/n*TAU,b=(i+1)/n*TAU; o.g.push(x,y,z,...col,k, x+rx*Math.cos(a),y+ry*Math.sin(a),z,...col,0, x+rx*Math.cos(b),y+ry*Math.sin(b),z,...col,0); } };
-  const fl=full?1:.72; puff(0,y0+.63,.02,.034,.13*fl,[1,.8,.45],1.7); puff(0,y0+.6,.02,.018,.07,[.6,.75,1],1.2); puff(0,y0+.62,.03,.34,.34,AM,.55);
-  for(let i=0;i<o.n(260);i++) o.dot([o.j(.03),y0+.53,o.j(.03)],mul(lerp(AM,CH,o.r()),.8),.016,[o.j(.05),y0+.53+(.15+o.r()*.22)*fl,o.j(.05)],-(.9+o.r()));
-  // the break-even line, inside a thin sheet of cloud
-  const strip=(h,col,k,x0,x1,z)=>{ const S=24, f=i=>{ const t=i/S; return Math.min(1,Math.sin(Math.PI*t)*1.7); }; for(let i=0;i<S;i++){ const a=x0+(x1-x0)*i/S,b=x0+(x1-x0)*(i+1)/S, p=k*f(i), q=k*f(i+1); for(const s of [-h,h]) o.g.push(a,L,z,...col,p, b,L,z,...col,q, b,L+s,z,...col,0, a,L,z,...col,p, b,L+s,z,...col,0, a,L+s,z,...col,0); } };
-  strip(.024,[1,.15,.09],full?2.1:1.8,-4.6,6,.0); strip(.12,RE,.62,-4.8,6.2,0); strip(.5,RE,.26,-5,6.5,0);
-  const lit=full?[1,.6,.36]:[.5,.3,.6], under=full?[.7,.14,.1]:[.45,.1,.24], fade=x=>sm(-5.2,-1.6,x);
-  for(let i=0;i<46;i++){ const x=-4.6+i*.27+o.j(.3), z=-4.5+o.r()*5.4, W=.5+o.r()*.6, hh=.1+o.r()*.16, f=Math.sqrt(fade(x));
-    puff(x,L-.03,z,W*1.7,.2,under,(full?.3:.36)*f,18); puff(x+o.j(.4),L-.12,z,W,.13+o.r()*.12,under,.2*f,16);
-    for(let k=0;k<9;k++){ const u=o.r()*2-1, d=Math.sqrt(1-u*u), a=.14+o.r()*.2; puff(x+u*W*.8,L+.03+d*hh*o.r(),z+.02*k,a*1.7,a*(.5+.3*d),lit,(full?.215:.23)*f,14); } }
-  // fine mist in the cloud
-  for(let i=0;i<o.n(13000);i++){ const x=-4.8+o.r()*12.3, z=-4.5+o.r()*5, y=o.j(.16)+.03; o.dot([x,L+y,z],mul(y>.02?lit:under,(.05+o.r()*.09)*fade(x)),.02*big,[x+.35,L+y,z],-(.02+o.r()*.04)); }
-  // dawn: far hills over still water, and the sky behind them
-  const sun=[3.4,1.9,-15]; if(full){ puff(sun[0],sun[1],sun[2],17,8,[1,.46,.2],.6,40); puff(sun[0],sun[1],sun[2],7,4,GOLD,.68,40); puff(sun[0],sun[1],sun[2],1.5,1.3,CH,.9,30); } else { puff(sun[0],sun[1],sun[2],16,6,[.5,.2,.62],.42,40); puff(sun[0],sun[1]-.3,sun[2],7,2.4,[.9,.3,.4],.4,40); }
-  [[-13.5,1.9,.5,0],[-11.5,1.35,.8,2.3],[-9.5,.8,1.2,5.1]].forEach(([z,h,f,s],k)=>{ const H=x=>h*(.55+.28*Math.sin(x*f+s)+.17*Math.sin(x*f*2.3+s*2)+.04*Math.sin(x*f*6.1)+.012*Math.sin(x*17+s)), c=lerp(full?[.17,.085,.085]:[.07,.048,.125],[.011,.011,.024],k/2.4), low=lerp(c,full?[.3,.15,.09]:[.12,.06,.16],.45*(1-k*.3)), S=140, ed=x=>1-sm(17,24,Math.abs(x)); // mist pools at the foot
-    for(let i=0;i<S;i++){ const a=-24+i*48/S,b=a+48/S, A=H(a)*ed(a)+.01,B=H(b)*ed(b)+.01, v=(x,y,c)=>o.s.push(x,y,z,0,0,1,...c,.5,0,0,0,0); v(a,0,low);v(b,0,low);v(b,B,c);v(a,0,low);v(b,B,c);v(a,A,c);
-      const d=mul(low,.34), e=mul(c,.16); v(a,0,d);v(b,0,d);v(b,-B*.8,e);v(a,0,d);v(b,-B*.8,e);v(a,-A*.8,e); } });
-  // on the water: the balloon's light and the sun's
-  puff(0,-y0-.7,0,.4,1.3,AM,full?.4:.34); puff(sun[0]*.7,-1.2,-9,full?1.6:2.4,2.6,full?GOLD:[.7,.25,.5],full?.5:.28);
-  for(let i=0;i<90;i++){ const d=o.r(), z=-8.6+d*6.5, w=.1+o.r()*.35; puff(sun[0]*(-z/12)+o.j(.5+d*1.1),.012,z,w,.006+.008*d,full?GOLD:[.8,.4,.7],.5+o.r()*.45,8); }
-  // two more, a long way off
-  for(const [x,y,z,s] of [[3.7,3.75,-7,.34],[-3.5,4.4,-9,.3]]) o.as(x,y,z,6,.3,()=>{ cloth(x,y,z,s,2,9,full?.34:.2,false); o.box(x,y+.05*s,z,.36*s,.24*s,.3*s,[.05,.03,.02],.05); });
-  o.dust(full?170:260,[11,6,7],full?GOLD:VI,.015,.4);
-  return {ride:y0,gain:1.15,solidMirror:false,tint:full?[.52,.25,.22]:[.36,.2,.56],key:full?[.8,.62,.45]:[.5,.46,.75],lamp:{p:[0,y0+.66,.16],c:full?[3.2,1.7,.7]:[2.4,1.2,.5],r:.9},cams:{main:{eye:[.9,2.95,10.1],at:[0,2.9,0],fov:35,ap:.006,far:1.94},peak:{eye:[-1.7,2.7,9.95],at:[0,2.9,0],fov:35,ap:.006,far:1.94},crowd:{eye:[1.3,3.5,4.9],at:[0,4.32,0],fov:35,ap:.008,far:1.8}}};
+  const m=72, N=13; for(let j=0;j<N;j++) for(let i=0;i<m;i++){ const a=i/m*TAU,b=(i+1)/m*TAU, y1=y0+BH*j/N, y2=y0+BH*(j+1)/N, on=(i+j)%2, g=j=>.88+.12*j/N, k=on?1.02:.99, p=rim(a), q=rim(b); o.quad([p[0]*g(j)*k,y1,p[1]*g(j)*k],[q[0]*g(j)*k,y1,q[1]*g(j)*k],[q[0]*g(j+1)*k,y2,q[1]*g(j+1)*k],[p[0]*g(j+1)*k,y2,p[1]*g(j+1)*k],on?mul(M.oak,1.5):mul(M.oak,.75)); }
+  for(const [y,w,c] of [[BH,.021,M.walnut],[.01,.015,M.walnut]]) for(let i=0;i<32;i++){ const p=rim(i/32*TAU), q=rim((i+1)/32*TAU), g=y>.1?1:.89; o.beam([p[0]*g,y0+y,p[1]*g],[q[0]*g,y0+y,q[1]*g],w,c,0,6); }
+  o.as(0,y0,0,1,0,()=>o.box(0,y0+.01,0,.68,.02,.44,M.walnut));
+  [[-.25,-.12],[.08,-.13],[.28,-.1]].forEach(([x,z],i)=>who(101+i*7,x,y0+.02,z,[[.3,.45,.75],[.95,.85,.68],[.45,.62,.38]][i],{loop:2}));
+  // the flame
+  const puff=(x,y,z,rx,ry,col,k,n=18)=>{ for(let i=0;i<n;i++){ const a=i/n*TAU,b=(i+1)/n*TAU; o.g.push(x,y,z,...col,k, x+rx*Math.cos(a),y+ry*Math.sin(a),z,...col,0, x+rx*Math.cos(b),y+ry*Math.sin(b),z,...col,0); } }, fl=full?1:.6;
+  puff(0,y0+.64,.02,.034,.13*fl,[1,.8,.45],1.5); puff(0,y0+.62,.03,.32,.32,AM,full?.5:.25);
+  for(let i=0;i<o.n(120);i++) o.dot([o.j(.03),y0+.54,o.j(.03)],mul(lerp(AM,CH,o.r()),.7),.016,[o.j(.05),y0+.54+(.13+o.r()*.18)*fl,o.j(.05)],-(.9+o.r()));
+
+  /* what changes */
+  const FIVE=[[-.62,1.7],[-.3,1.78],[-.95,1.76],[-.72,2.02],[-.34,2.1]], IN=[[-.31,.12],[-.1,.14],[.11,.14],[.31,.12],[-.09,-.1]], PACK=[M.navy,M.leaf2,M.slate,mul(M.oak,1.2),M.leaf], gold=[1,.6,.17];
+  // they reach the basket just as it leaves the deck: later ones step a little higher
+  const boards=(x,z,X)=>{ X*=.8; const d=Math.min(1,Math.hypot(X-x,.5,.4-z)/5), w=.21+.72*d; return [X,LOW+4*w*w*w*(HIGH-LOW)*.9,.4]; };
+  const pack=(x,y,z,ry,c)=>{ const P=turn(x,y,z,ry), B=(u,v,w,a,h,d,q)=>{ const p=P(u,v,w); o.box(p[0],p[1],p[2],a,h,d,q,0,ry); }; B(0,0,0,.115,.12,.075,c); B(0,.12,-.005,.1,.025,.062,mul(c,1.25)); B(0,.015,.045,.08,.055,.025,mul(c,1.5)); B(0,.05,.06,.02,.014,.008,M.brass); o.beam(P(-.025,.14,-.02),P(0,.175,-.02),.007,M.cream,0,4); o.beam(P(0,.175,-.02),P(.025,.14,-.02),.007,M.cream,0,4); };
+  if(full){ FIVE.forEach((_,i)=>{ who(200+i*5,IN[i][0],y0+.02,IN[i][1],gold,{loop:2}); const x=(i-2)*.155, z=BD+.055; o.as(x,y0+.05,z,1,0,()=>pack(x,y0+.05,z,0,PACK[i])); });
+    for(const [x,z] of [[-.4,.2],[.4,.2]]) o.beam([x,y0+.05,z],[x*1.06,y0-.2,z+.02],.009,mul(M.cream,.75),0,5);
+    o.spin=[0,0,0,0]; STAY.forEach(([x,y,z],i)=>{ const X=x+.09; o.as(X,y+.22,z,4,.22,()=>{ o.beam([X,y+.2,z+.01],[X,y+.66,z+.01],.008,M.oak,0,5); o.quad3([X,y+.655,z+.01],[X,y+.5,z+.01],[X+.21,y+.58,z+.03],AMBER); }); }); }
+  else { o.spin=[0,0,0,0]; FIVE.forEach(([x,z],i)=>{ who(200+i*5,x,F,z,gold,{via:boards(x,z,IN[i][0])}); const X=x-.145, Z=z+.05; o.as(X,F,Z,3,0,()=>pack(X,F,Z,.25*(i%3-1),PACK[i])); });
+    for(const [x,y,z] of ST){ const s=Math.sign(x), t=Math.sign(z); o.as(x,y,z,1,0,()=>o.beam([x,y+.09,z],[s*.4,y0+.22,t*.22],.011,mul(M.cream,.8),0,5)); } }
+  o.dust(300,[5,3,3],CH,.012,.3);
+  return {ride:y0,mood:full?1:-.35,gather:[0,LOW+.35,.3],lamp:{p:[0,y0+.66,.3],c:full?[2.8,1.45,.5]:[1.1,.55,.22],r:full?1.1:.8},cams:full?{peak:shot([0,2.6,0],8.4,18,12),crowd:shot([.05,1.22,.8],7.4,12,14)}:{peak:shot([0,1.32,0],8,18,13),crowd:shot([-.1,.8,.9],6,10,16)}};
 }
 S.pricing=o=>balloon(o,false); S.pricingFix=o=>balloon(o,true);
 }
 {
-// Shared by both scenes: smooth turned shapes, swept timber and see-through glass.
-const v3=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k), nrm3=a=>{ const l=Math.hypot(...a)||1; return a.map(x=>x/l); }, crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-// a grid of points with smooth normals; col(i,j) gives the colour at a corner
-function skin(o,P,col,e=0,flip=1){ const m=P.length-1, n=P[0].length-1, wrap=Math.hypot(...v3(P[0][0],P[m][0],-1))<1e-6;
-  const N=P.map((r,i)=>r.map((p,j)=>{ const a=P[i<m?i+1:wrap?1:m][j], b=P[i>0?i-1:wrap?m-1:0][j], c=r[Math.min(n,j+1)], d=r[Math.max(0,j-1)]; return nrm3(crs(v3(a,b,-1),v3(c,d,-1))).map(x=>x*flip); }));
-  const put=(i,j)=>o.s.push(...P[i][j],...N[i][j],...col(i,j),e,...o.spin); for(let i=0;i<m;i++) for(let j=0;j<n;j++){ put(i,j);put(i+1,j);put(i+1,j+1); put(i,j);put(i+1,j+1);put(i,j+1); } }
-const lathe=(o,x,y,z,prof,col,e=0,n=28)=>{ const P=[]; for(let i=0;i<=n;i++){ const a=(i%n)/n*TAU; P.push(prof.map(([r,h])=>[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r])); } skin(o,P,typeof col==='function'?col:()=>col,e,-1); };
-const pane=(o,q,col,k)=>{ const K=Array.isArray(k)?k:[k,k,k,k]; for(const i of [0,1,2,0,2,3]) o.g.push(...q[i],...col,K[i]); };
-
-// How I work with Claude: one pavilion, finished bay by bay. Sparks, a drawing, parts flying in, one part held back, and an open door.
+// How I work with Claude: a small timber hall going up, read from left to right. The plan on the table, the team passing panels along, the check on the bench (one red panel set aside), the finished end with its lights on.
 S.method=o=>{
-  const L=1.42, X=i=>-3.55+i*L, W=1.75, H=2.62, Y0=.12, OAK=[.3,.165,.08], OAK2=[.21,.115,.056], BLU=[.34,.66,1], K=10;
-  const at=(t,g=0)=>{ const f=u=>{ const a=Math.min(1,Math.max(0,u))*Math.PI, c=Math.cos(a), s=Math.sin(a); return [Math.sign(c)*Math.pow(Math.abs(c),.84)*W,Y0+H*Math.pow(Math.max(0,s),.88)]; }, p=f(t), a=f(t-.012), b=f(t+.012), d=[b[0]-a[0],b[1]-a[1]], l=Math.hypot(...d); return [p[0]+d[1]/l*g*-1*-1,p[1]-d[0]/l*g]; };
-  const P=(x,t,g=0)=>{ const p=at(t,g); return [x,p[1],p[0]]; };
-  const rib=(x,w,d,col,e=0,n=34)=>{ for(let i=0;i<n;i++){ const a=i/n,b=(i+1)/n, q=(t,s,g)=>P(x+s*w/2,t,g); o.quad(q(a,-1,d),q(a,1,d),q(b,1,d),q(b,-1,d),col,e); o.quad(q(a,-1,0),q(a,1,0),q(b,1,0),q(b,-1,0),mul(col,1.15),e); for(const s of [-1,1]) o.quad(q(a,s,0),q(a,s,d),q(b,s,d),q(b,s,0),mul(col,.85),e); } };
-  const cell=(i,u,k,g=.05)=>{ const x0=X(i)+u*L/2+.03, x1=x0+L/2-.06, a=k/K+.005, b=(k+1)/K-.005; return [P(x0,a,g),P(x1,a,g),P(x1,b,g),P(x0,b,g)]; };
-  const edge=(q,w,col,e)=>{ for(let i=0;i<4;i++) o.beam(q[i],q[(i+1)%4],w,col,e,4); };
-  const planks=(q,col,e=0)=>{ for(let k=0;k<4;k++){ const f=(s)=>[v3(q[0],v3(q[3],q[0],-1),s),v3(q[1],v3(q[2],q[1],-1),s)], [a,b]=f(k/4+.02), [d,c]=f((k+1)/4-.02); o.quad(a,b,c,d,mul(col,.8+((k*7+q[0][0]*31)&3)*.16),e); } };
-  // the floor it stands on, and the timber of the three built bays
-  const x2=X(2), x5=X(5); o.box((x2+x5)/2+.08,0,0,x5-x2+.3,Y0,W*2+.5,[.07,.06,.055],.0); for(let i=0;i<14;i++) o.box((x2+x5)/2,Y0,-W+.13+i*.25,x5-x2,.012,.235,mul(OAK,.55+(i*5%3)*.14),0); o.box(x5+.5,0,0,.62,Y0*.55,1.5,[.08,.068,.06],0);
-  for(let h=4;h<=10;h++){ const x=X(h/2), big=h%2===0; rib(x,big?.1:.055,big?.17:.1,big?OAK:OAK2); }
-  for(let k=1;k<K;k++) o.beam(P(x2,k/K,.05),P(x5,k/K,.05),k===5?.045:.022,OAK2,0,4);
-  // 5 decide: finished, glass and oak, lit from inside
-  const warm=[1,.5,.17], cool=[.3,.45,.62];
-  for(const i of [3,4]) for(const u of [0,1]) for(let k=0;k<K;k++){ if(i===3&&u===1&&k===2) continue; const q=cell(i,u,k), fin=i===4;
-    if(k>=6||k===4) planks(q,mul(OAK,fin?1.25:.5),fin?.62:.04); else pane(o,q,fin?warm:cool,fin?[.4,.4,.24,.24]:[.24,.24,.15,.15]); }
-  const top=z=>Y0+H*Math.pow(Math.max(0,1-Math.pow(Math.abs(z)/W,2/.84)),.44), dw=.47, dh=1.5; rib(x5+.04,.16,.2,mul(OAK,1.25));
-  for(const z of [-dw,dw]) o.box(x5,Y0,z,.09,top(z)-Y0,.075,OAK); for(const z of [-1.12,1.12]) o.box(x5,Y0,z,.06,top(z)-Y0,.045,OAK2); o.box(x5,Y0+dh,0,.08,.07,W*1.9,OAK); o.box(x5,Y0+dh+.55,0,.05,.04,W*1.55,OAK2);
-  for(let i=0;i<24;i++){ const a=-W+i/24*W*2,b=a+W/12, y=z=>Math.abs((a+b)/2)<dw?Y0+dh:Y0; pane(o,[[x5,y(a),a],[x5,y(b),b],[x5,top(b),b],[x5,top(a),a]],warm,[.36,.36,.24,.24]); }
-  for(const s of [-1,1]){ const h=[x5+.05,Y0+.02,s*dw], e=[x5+.42,Y0+.02,s*(dw+.2)], q=[h,e,[e[0],Y0+dh-.03,e[2]],[h[0],Y0+dh-.03,h[2]]]; edge(q,.028,mul(OAK,1.3),0); o.beam(v3(h,[0,.7,0]),v3(e,[0,.7,0]),.018,OAK,0,4); pane(o,q,warm,.3); }
-  for(const [x,z] of [[2.75,.8],[2.95,-.8]]){ lathe(o,x,Y0,z,[[.33,.02],[.3,.2],[.3,.4],[0,.41]],[.3,.26,.21],.02,20); o.dot([x,Y0+.5,z],mul(AM,2.4),.07); }
-  for(const [x,z] of [[3.15,0],[2.7,.55],[2.7,-.55],[2.3,0]]){ o.beam([x,2.02,z],[x,2.6,z],.006,OAK2,0,4); lathe(o,x,1.9,z,[[.14,0],[.11,.08],[.02,.15]],[.1,.06,.03],.1,14); o.disc(x,1.885,z,.12,.018,[1,.72,.38],2.6,14); }
-  o.pool(3.0,Y0+.03,0,1.5,AM,.62); o.person(x5+.12,Y0,.02,CH,{h:1.08,n:0,v:0,b:.9}); o.f[o.f.length-7]=.02;
-  for(let i=0;i<3;i++) o.pool(x5+.5+i*.55,Y0*(i?0:1)+.012,.0+i*.1,.75+i*.3,AM,.5-i*.1);
-  // 4 check: one panel is wrong, so it is out in the light
-  { const h=cell(3,1,2), c=h[0].map((x,i)=>(h[0][i]+h[1][i]+h[2][i]+h[3][i])/4), n=nrm3(crs(v3(h[1],h[0],-1),v3(h[3],h[0],-1))).map(x=>-x), s=n[2]>0?1:-1, d=[.5,.92,.5], q=h.map(p=>v3(c.map((x,i)=>x+d[i]),v3(p,c,-1),1.12));
-    planks(q,[.7,.05,.035],.42); edge(q,.022,[1,.16,.1],1.3); edge(h,.012,[1,.2,.13],1); for(let i=0;i<4;i++) o.wire(h[i],q[i],.005,[1,.25,.18],.7);
-    o.person(c[0]+.15,0,c[2]+d[2]+.55,CH,{h:1.02,n:0,v:1,b:.8}); o.f[o.f.length-7]=.15; o.pool(c[0],.01,c[2]+d[2]+.35,.8,[1,.4,.28],.4); }
-  // 3 delegate: parts arrive from every side at once
-  const fly=[[0,2,[-.75,.7,1.2],.9,TE],[1,3,[-.3,1.3,.5],.9,AM],[0,4,[-.9,1.5,.2],1.0,VI],[1,5,[.35,1.5,-.9],1.7,TE],[0,6,[-.2,1.0,-1.5],1.0,AM],[1,1,[0,.1,1.5],.8,VI],[0,3,[-1.3,1.0,1.1],1.55,AM]], gone=new Set(fly.map(f=>f[0]+'-'+f[1]));
-  for(const u of [0,1]) for(let k=0;k<K;k++) if(!gone.has(u+'-'+k)){ const q=cell(2,u,k); k>=6?planks(q,mul(OAK,.9)):pane(o,q,cool,.2); }
-  fly.forEach(([u,k,dir,far,c],j)=>{ const h=cell(2,u,k), m=h[0].map((x,i)=>(h[0][i]+h[1][i]+h[2][i]+h[3][i])/4), C=v3(m,dir,far*.62), a=.35+far*.35*(j%2?1:-1), ca=Math.cos(a), sa=Math.sin(a), q=h.map(p=>{ const r=v3(p,m,-1); return v3(C,[r[0]*ca-r[1]*sa,r[0]*sa+r[1]*ca,r[2]]); });
-    const part=z=>()=>{ planks(z,mul(OAK,1.3),.3); edge(z,.014,lerp(c,CH,.45),.8); }; o.morph(...C,11,part(q),part(h)); const E=v3(m,dir,far*.62+.55); for(let i=0;i<o.n(150);i++){ const e4=o.r()*4, w0=h[Math.floor(e4)], w=v3(w0,v3(h[(Math.floor(e4)+1)%4],w0,-1),e4%1), r=v3(v3(w,m,-1),[0,0,0]); o.dot(v3(E,r,1.1),mul(lerp(c,CH,.4),.6+o.r()*.7),.016,v3(m,r),-(.16+o.r()*.12)); } });
-  // 2 plan: the same building, drawn in light
-  const line=(a,b,w,k)=>o.wire(a,b,w,BLU,k); for(const [x,w,k] of [[X(1),.011,1.7],[X(1.5),.006,.8]]) for(const g of w>.01?[0,.17]:[.05]) for(let i=0;i<34;i++) line(P(x,i/34,g),P(x,(i+1)/34,g),w,k);
-  for(let k=0;k<=K;k++) line(P(X(1),k/K,.05),P(x2,k/K,.05),k%5?.005:.01,k%5?.8:1.6); for(const z of [-W-.25,W+.25]) for(const y of [.004,Y0]) line([X(1),y,z],[x2,y,z],.006,1); for(const y of [.004,Y0]) line([X(1),y,-W-.25],[X(1),y,W+.25],.006,1);
-  for(let i=1;i<7;i++) line([X(1),Y0,-W+i*.5],[x2,Y0,-W+i*.5],.0035,.45); line([X(1),.004,W+.62],[x2,.004,W+.62],.005,.9); for(const x of [X(1),x2]) line([x,.004,W+.5],[x,.004,W+.74],.005,.9);
-  // 1 brief: loose sparks that are starting to find the shape
-  for(let i=0;i<o.n(9000);i++){ const s=Math.pow(o.r(),.75), t=o.r(), x=X(1)-s*L*1.05, p=P(x,t,.05+o.j(.12+s*.5)), c=lerp(BLU,o.r()<.35?AM:WH,o.r()*.7); o.dot([p[0]-.4-o.r()*1.3*s,p[1]*(1-.35*s)+o.j(.7*s)+.12,p[2]*(1-.3*s)+o.j(.7*s)+s*.5],mul(c,(1-s*.55)*(.5+Math.pow(o.r(),3)*1.8)),.013+o.r()*.012,p,-(.05+o.r()*.08)); }
-  for(let i=0;i<o.n(2600);i++){ const p=P(X(0)+.35+(o.r()<.5?0:.7),o.r(),.05+o.j(.05)); o.dot(p,mul(lerp(BLU,WH,o.r()*.5),.5+o.r()),.014); }
-  o.dust(1200,[12,4.5,9],CH,.02,.35);
-  return {gain:1.5,tint:[.3,.32,.42],key:[.8,.88,1.1],lamp:{p:[3.0,1.7,.1],c:[5.4,2.9,1.15],r:1.75},cams:{main:{eye:[12.2,3.7,14.0],at:[.15,1.5,.1],fov:25,ap:.012,far:1.78,x:.33}}};
-};
+  const OAK=mul(M.oak,1.25), PALE=[.27,.155,.075], DK=mul(M.walnut,1.3), CR=M.cream, SL=mul(M.slate,1.15), ROPE=[.30,.22,.12];
+  const v=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k), mid=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+  const man=(x,y,z,col,r,m={})=>{ o.person(x,y,z,col,{h:.46,v:0,n:0,b:1.6,...m}); o.f[o.f.length-7]=r; };
+  // a plank or panel with thickness: q = 4 outer corners (a,b along the bottom, c,d the top), n = the way it faces
+  const slab=(q,t,col,side=mul(col,.6))=>{ const u=v(q[1],q[0],-1), w=v(q[3],q[0],-1), n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]], l=Math.hypot(...n), i=q.map(p=>v(p,n,-t/l)); o.quad(...q,col); o.quad(i[1],i[0],i[3],i[2],side); for(let k=0;k<4;k++){ const j=(k+1)%4; o.quad(i[k],i[j],q[j],q[k],side); } };
 
-// Get in touch: the gala room after everyone has left. One table still lit, one chair pulled out.
-S.sign=o=>{
-  const BR=[.2,.125,.05], WAL=[.075,.04,.022], LIN=[.3,.262,.215], hash=a=>Math.sin(a*7+1.3)*.5+Math.sin(a*13+.4)*.3+Math.sin(a*3+2)*.35;
-  // a cloth: flat on top, then soft pleats that open toward the floor
-  const cloth=(x,z,R,h,col,n,m,e=0)=>{ const P=[], fold=(a)=>Math.cos(a*17+hash(a)*1.5), prof=(a,j)=>{ if(j<=2) return [R*j/2*.985,h]; if(j===3) return [R+.008,h-.018]; const t=(j-3)/(m-3), f=fold(a), r=R+.012+t*.1+Math.pow(t,.7)*(.075*f+.02*Math.sin(a*5)); return [r,(h-.018)*(1-t)+.012]; };
-    for(let i=0;i<=n;i++){ const a=(i%n)/n*TAU; P.push(Array.from({length:m+1},(_,j)=>{ const [r,y]=prof(a,j); return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]; })); }
-    skin(o,P,(i,j)=>{ const t=Math.max(0,(j-3)/(m-3)), f=fold((i%n)/n*TAU)*.5+.5; return mul(col,j<3?1:(1-.35*t)*(1-Math.min(1,t*3)*(.72*(1-f)))); },e,-1); };
-  const chair=(x,z,ry,k=1,det=true,s=1.0)=>{ const c=Math.cos(ry), q=Math.sin(ry), T=(a,b,d)=>[x+(a*c+d*q)*s*1.14,b*s*.97,z+(-a*q+d*c)*s*1.14], w=mul(WAL,k), B=(a,b,r,n=8)=>o.beam(T(...a),T(...b),r*s,w,0,det?n:4), A=det?8:5, G=det?24:14;
-    for(const u of [-1,1]){ B([u*.2,.46,.2],[u*.215,0,.23],.017); B([u*.19,.46,-.2],[u*.2,0,-.27],.017); B([u*.19,.46,-.2],[u*.2,.98,-.29],.016); B([u*.2,.2,.21],[u*.195,.2,-.23],.009,6); } B([-.2,.24,-.22],[.2,.24,-.22],.009,6);
-    const arc=(y,d,r)=>{ for(let i=0;i<A;i++){ const f=t=>[-.2+.4*t,y+Math.sin(t*Math.PI)*.045,d-Math.sin(t*Math.PI)*.045]; B(f(i/A),f((i+1)/A),r); } }; arc(.97,-.29,.02); arc(.6,-.225,.011); if(det){ arc(.86,-.27,.012); for(let i=1;i<6;i++){ const t=i/6, b=Math.sin(t*Math.PI)*.045; B([-.2+.4*t,.6+b,-.225-b],[-.2+.4*t,.86+b,-.27-b],.0085,6); } }
-    const S1=[]; for(let i=0;i<=G;i++){ const a=(i%G)/G*TAU, u=Math.cos(a), v=Math.sin(a), g=1/Math.pow(Math.pow(Math.abs(u),5)+Math.pow(Math.abs(v),5),.2); S1.push([[0,.525],[.55,.522],[.85,.51],[1,.485],[1,.455],[.9,.445]].map(([r,y])=>T(u*g*r*.235,y,v*g*r*.23))); } skin(o,S1,(i,j)=>j<4?mul([.105,.028,.032],k):w,0,-1); };
-  cloth(0,0,.92,.78,LIN,204,14);
-  chair(-1.2,.12,1.62,1.1); chair(1.42,.62,-.72,1.25);
-  // on the table: candles, a vase with one sprig, two places, a blank card
-  const flame=(x,y,z,s=1)=>{ lathe(o,x,y,z,[[.001,0],[.009*s,.012*s],[.0125*s,.028*s],[.008*s,.055*s],[.001,.088*s]],[1,.66,.27],2.6,10); for(let i=0;i<2;i++) o.dot([x,y+.035*s,z],mul(AM,.3),.05+.06*i); };
-  for(const [x,z,h] of [[-.2,.1,.3],[-.06,-.17,.4],[-.36,-.12,.22]]){ lathe(o,x,.782,z,[[.055,0],[.055,.008],[.014,.018],[.012,.05],[.024,.06],[.024,.078],[0,.078]],[.3,.19,.07],.03,16); lathe(o,x,.85,z,[[.0135,0],[.0125,h],[0,h+.004]],[.5,.42,.32],.12,12); o.beam([x,.85+h,z],[x,.862+h,z],.002,[.02,.02,.02],0,4); flame(x,.858+h,z); }
-  lathe(o,.2,.782,-.04,[[.04,0],[.075,.03],[.088,.08],[.07,.135],[.032,.18],[.026,.215],[.036,.235],[.028,.232],[.02,.2]],[.05,.085,.12],.03,26);
-  const twig=[[.2,.98,-.04],[.215,1.12,-.04],[.25,1.24,-.02],[.315,1.36,.0],[.42,1.46,.02],[.55,1.52,.03]], tw2=[[.25,1.24,-.02],[.2,1.35,-.05],[.17,1.47,-.09]], tw3=[[.315,1.36,0],[.42,1.37,.06],[.5,1.35,.1]]; for(const t of [twig,tw2,tw3]) for(let i=0;i<t.length-1;i++) o.beam(t[i],t[i+1],.0065-.0008*i,[.075,.045,.03],0,6);
-  const bloom=(c,s,k)=>{ const n=nrm3([o.j(.9)+.25,.45+o.j(.5),.8]), u=nrm3(crs(n,[0,1,.1])), v=crs(n,u); for(let i=0;i<5;i++){ const a=i/5*TAU+k, d=v3(mul(u,Math.cos(a)),v,Math.sin(a)), e=v3(mul(u,-Math.sin(a)),v,Math.cos(a)), p=(r,w,l)=>v3(v3(v3(c,d,r*s),e,w*s),n,l*s), col=lerp([.62,.4,.4],[.7,.56,.52],o.r()); const q=[p(.1,0,0),p(.6,.36,.22),p(1,.2,.34),p(1,-.2,.34),p(.6,-.36,.22)]; for(let j=1;j<4;j++) o.tri(q[0],q[j],q[j+1],n,col,.12); } o.dot(v3(c,n,s*.25),mul(AM,.8),.012); };
-  [[.55,1.525,.03],[.49,1.5,.05],[.42,1.475,.03],[.36,1.42,.03],[.17,1.48,-.08],[.19,1.4,-.05],[.5,1.355,.1],[.43,1.385,.07],[.3,1.32,.03],[.24,1.23,.0],[.58,1.5,.06]].forEach((c,i)=>bloom(c,.034+(i%3)*.007,i)); bloom([.36,.8,.2],.03,1);
-  const glassy=(x,z)=>{ const c=[1,.72,.42], y=.782; for(const [r,h,k] of [[.032,.004,.5],[.036,.215,.9],[.043,.15,.3]]) for(let i=0;i<20;i++){ const a=i/20*TAU,b=(i+1)/20*TAU; o.wire([x+r*Math.cos(a),y+h,z+r*Math.sin(a)],[x+r*Math.cos(b),y+h,z+r*Math.sin(b)],.0012,c,k); } o.wire([x,y,z],[x,y+.095,z],.003,c,.35);
-    const pf=[[.004,.095],[.034,.12],[.043,.15],[.036,.215]]; for(let i=0;i<16;i++){ const a=i/16*TAU,b=(i+1)/16*TAU; for(let j=0;j<3;j++) pane(o,[[a,j],[b,j],[b,j+1],[a,j+1]].map(([t,m])=>[x+pf[m][0]*Math.cos(t),y+pf[m][1],z+pf[m][0]*Math.sin(t)]),c,j?.2:.34); } };
-  for(const [x,z,gx,gz] of [[-.5,-.4,-.62,-.12],[.42,.46,.66,.2]]){ lathe(o,x,.782,z,[[.1,0],[.155,.02],[.158,.024],[.15,.024],[.105,.013],[0,.013]],[.4,.38,.36],.02,30); glassy(gx,gz); }
-  { const a=[-.17,.784,.47], b=[.03,.784,.55], m=[.02,.12,-.05], n=v3(m,[0,0,0]), r=[.05,0,-.12]; o.quad(a,b,v3(b,n),v3(a,n),[.55,.5,.43],.04); o.quad(v3(a,n),v3(b,n),v3(b,r),v3(a,r),[.4,.36,.31],.02); }
-  // the chandelier, turned down
-  const cy=2.62; o.beam([0,cy+.2,0],[0,5,0],.012,BR,0,6); lathe(o,0,cy-.16,0,[[.001,0],[.05,.05],[.03,.11],[.07,.2],[.03,.3],[.02,.5],[0,.52]],BR,.03,18);
-  for(const [R,y,n] of [[.74,cy,12],[.42,cy+.34,8]]){ for(let i=0;i<36;i++){ const a=i/36*TAU,b=(i+1)/36*TAU; o.beam([R*Math.cos(a),y,R*Math.sin(a)],[R*Math.cos(b),y,R*Math.sin(b)],.013,BR,.03,5); }
-    for(let i=0;i<n;i++){ const a=i/n*TAU+.1, p=[R*Math.cos(a),y,R*Math.sin(a)]; lathe(o,p[0],y,p[2],[[.012,0],[.034,.02],[.034,.026],[.011,.026],[.011,.11],[0,.112]],[.36,.27,.16],.05,7); lathe(o,p[0],y+.112,p[2],[[.001,0],[.011,.015],[.008,.035],[.001,.056]],[1,.5,.17],1.15,6); o.beam(p,[0,cy+.34+(R<.5?.2:0),0],.005,BR,0,4);
-      const b=a+TAU/n, z=[R*Math.cos(b),y,R*Math.sin(b)]; for(let k=1;k<9;k++){ const t=k/9; o.dot([p[0]+(z[0]-p[0])*t,y-Math.sin(t*Math.PI)*.12,p[2]+(z[2]-p[2])*t],mul(CH,.5),.013); } } }
-  // the rest of the room: covered tables, chairs, tall windows
-  [[-3.0,-2.3],[2.7,-2.5],[-.3,-3.3],[-4.9,-3.6],[4.9,-1.3],[4.6,-3.8]].forEach(([x,z],t)=>{ cloth(x,z,.88,.78,[.06,.06,.07],68,6); for(let i=0;i<5;i++){ const a=i/5*TAU+t*.9+.4; chair(x+Math.cos(a)*1.2,z+Math.sin(a)*1.2,Math.atan2(-Math.cos(a),-Math.sin(a)),.4,false); } });
-  const zw=-5.4, wl=[.026,.026,.034]; o.quad([-34,0,zw-.12],[34,0,zw-.12],[34,14,zw-.12],[-34,14,zw-.12],wl,.0); o.box(0,0,zw-.06,68,.3,.08,mul(wl,1.5),0);
-  for(let i=-3;i<=2;i++){ const x=i*2.35+.3, w=.62, h0=.62, h1=3.1, sky=y=>lerp([.3,.27,.33],[.045,.075,.16],Math.min(1,Math.max(0,(y-.6)/3.1))), rnd=t=>[x+Math.cos(t)*w,h1+Math.sin(t)*w,zw];
-    const put=(p)=>o.s.push(...p,0,0,1,...sky(p[1]),.4,0,0,0,0); for(let k=0;k<8;k++){ const a=h0+(h1-h0)*k/8,b=h0+(h1-h0)*(k+1)/8; [[-w,a],[w,a],[w,b],[-w,a],[w,b],[-w,b]].forEach(([u,y])=>put([x+u,y,zw])); } for(let k=0;k<16;k++){ put([x,h1,zw]);put(rnd(k/16*Math.PI));put(rnd((k+1)/16*Math.PI)); o.beam(v3(rnd(k/16*Math.PI),[0,0,.03]),v3(rnd((k+1)/16*Math.PI),[0,0,.03]),.05,mul(wl,2),0,5); }
-    for(const u of [-w,w]) o.box(x+u,h0,zw+.03,.09,h1-h0,.09,mul(wl,2),0); o.box(x,h0-.06,zw+.05,w*2+.24,.07,.16,mul(wl,2.2),0); o.box(x,h0,zw+.03,.035,h1-h0+w,.04,wl,0); for(let k=1;k<5;k++) o.box(x,h0+k*.62,zw+.03,w*2,.028,.04,wl,0);
-    o.cone([x,h1+.3,zw+.05],[x+1.3,0,zw+3.0],1.15,[.45,.5,.7],.27,.12); }
-  o.pool(0,.006,.1,2.3,AM,.34); o.pool(0,.79,0,.9,AM,.42); o.dust(420,[8,3.2,5],AM,.011,.4);
-  return {gain:1.0,tint:[.44,.27,.16],key:[.42,.42,.52],lamp:{p:[.25,1.75,1.05],c:[3.3,1.85,.85],r:1.7},cams:{main:{eye:[2.15,2.0,6.2],at:[.1,1.36,0],fov:33,ap:.025,far:1.82}}};
+  // ground: grass, with one paved way that runs from the plan to the open hall
+  o.board(M.grass);
+  o.as(0,0,0,0,0,()=>{ for(let i=0;i<13;i++) for(let j=0;j<4;j++){ const x=-2.42+i*.385+(j%2)*.13, z=.92+j*.3+Math.sin(i*.5)*.05; if(Math.hypot(x,z)>2.72) continue; o.box(x,F,z,.355,.014+((i*3+j*5)%4)*.003,.27,mul(M.paving,.92+((i*7+j*3)%5)*.07)); } });
+
+  // the hall: 7 oak ribs, 6 bays
+  const X=i=>-1.38+i*.6, ZC=-.85, D=.98, EY=1.42, TOP=1.62, A1=1.36, FL=F+.09, c1=Math.cos(A1), K=6;
+  const prof=(u,g=0)=>{ const a=u*A1, z=D*(Math.cos(a)-c1)/(1-c1), y=EY+TOP*Math.sin(a)/Math.sin(A1), nz=Math.cos(a)*TOP/D, ny=Math.sin(a), l=Math.hypot(nz,ny); return [z+nz/l*g,y+ny/l*g]; }, at=(x,u,s,g=0)=>{ const [z,y]=prof(u,g); return [x,y,ZC+s*z]; };
+  o.as(0,0,0,0,0,()=>{ o.box((X(0)+X(6))/2,F,ZC,X(6)-X(0)+.3,.06,2*D+.34,M.stone); for(let i=0;i<9;i++) o.box((X(0)+X(6))/2,F+.06,ZC-D+(i+.5)*2*D/9,X(6)-X(0)+.2,.03,2*D/9-.012,mul(OAK,.85+(i*5%4)*.09)); o.box(1.32,F,.36,.95,.05,.3,M.stone); });
+  for(let i=0;i<=K;i++) o.as(X(i),F,ZC,1,0,()=>{ const x=X(i), w=.045, d=.1, c=i<2?PALE:mul(PALE,.86);
+    for(const s of [1,-1]){ o.box(x,FL,ZC+s*(D-d/2),w*2,EY-FL,d,c); const n=12; for(let k=0;k<n;k++){ const a=k/n, b=(k+1)/n, q=(e,t,g)=>at(x+e*w,t,s,g); for(const g of [0,-d]) o.quad(q(-1,a,g),q(1,a,g),q(1,b,g),q(-1,b,g),mul(c,g?.8:1)); for(const e of [-1,1]) o.quad(q(e,a,0),q(e,a,-d),q(e,b,-d),q(e,b,0),mul(c,.9)); } }
+    o.box(x,2.36,ZC,.05,.07,1.36,mul(c,.9)); });
+  // long timbers between the ribs
+  for(const s of [1,-1]) for(const [u,w] of [[.0,.034],[.34,.022],[.67,.022]]) for(let i=0;i<K;i++) o.beam(at(X(i),u,s,-.04),at(X(i+1),u,s,-.04),w,mul(PALE,.8),0,5);
+  for(let i=0;i<K;i++) o.beam([X(i),EY+TOP-.03,ZC],[X(i+1),EY+TOP-.03,ZC],.04,PALE,0,6);
+  // roof panels, laid from the right: three bays done, the next one half way
+  const N=6, plate=(i,k,s)=>{ const x0=X(i)+.012, x1=X(i+1)-.012, a=k/N, b=(k+1)/N, q=[at(x0,a,s,.085),at(x1,a,s,.085),at(x1,b,s,.05),at(x0,b,s,.05)]; if(k===0) for(const j of [0,1]) q[j]=v(q[j],[0,-.06,s*.05]); return s>0?q:[q[1],q[0],q[3],q[2]]; };
+  const tone=(i,k)=>k%2?mul(CR,.82+((i*3+k)%3)*.05):mul(SL,.95+((i*5+k)%3)*.12);
+  for(const s of [1,-1]) for(let i=2;i<K;i++) for(let k=0;k<N;k++){ if(i===2&&k>(s>0?1:2)) continue; const q=plate(i,k,s), c=mid(q[0],q[2],.5); o.as(...c,1,0,()=>{ for(let j=0;j<4;j++){ const e=j/4+.006, f=(j+1)/4-.006; slab([mid(q[0],q[1],e),mid(q[0],q[1],f),mid(q[3],q[2],f),mid(q[3],q[2],e)],.035,mul(tone(i,k),.9+((i*3+k*5+j*7)%4)*.06)); } }); }
+  o.box((X(3)+X(6))/2,EY+TOP+.03,ZC,X(6)-X(3)+.14,.05,.17,CR);
+  // the finished end: oak back wall with lit windows, a gable with a tall window, light and two guests
+  const xm=(X(3)+X(6))/2; o.as(xm,F,ZC-D,1,0,()=>{ const n=12; for(let i=0;i<n;i++) o.box(X(3)+(i+.5)*1.8/n,FL,ZC-D+.05,1.8/n-.008,EY-FL,.05,mul(OAK,.85+(i*7%4)*.08)); });
+  for(let i=3;i<6;i++) o.window('back',(X(i)+X(i+1))/2,FL+.3,ZC-D+.08,.3,.78,'warm');
+  o.as(X(6),F,ZC,1,0,()=>{ const x=X(6)+.05, n=20; for(let i=0;i<n;i++){ const f=t=>D*(1-2*t), h=z=>{ let u=0; while(u<1&&prof(u)[0]>Math.abs(z)) u+=.01; return prof(Math.min(1,u))[1]; }, z0=f(i/n)-.004, z1=f((i+1)/n)+.004, c=mul(CR,.80+(i*7%4)*.05); const p=[[x,FL,ZC+z0],[x,FL,ZC+z1],[x,h(z1),ZC+z1],[x,h(z0),ZC+z0]]; o.quad(...p,c); o.quad(...p.map(q=>[x-.04,q[1],q[2]]),mul(OAK,.9)); }
+    for(let k=0;k<12;k++) for(const s of [1,-1]) o.beam(at(x+.02,k/12,s,.03),at(x+.02,(k+1)/12,s,.03),.035,PALE,0,5); for(const s of [1,-1]) o.box(x+.02,FL,ZC+s*D,.07,EY-FL,.07,PALE); });
+  o.window('left',X(6)+.06,FL+.32,ZC+.42,.4,1.15,'warm'); o.window('left',X(6)+.06,FL+.32,ZC-.42,.4,1.15,'warm'); o.window('left',X(6)+.06,2.05,ZC,.34,.5,'warm');
+  for(let i=3;i<6;i++) o.as(X(i),EY,ZC+D,1,0,()=>{ for(const e of [0,1]){ const x=X(i+e), s=e?-1:1; o.beam([x+s*.03,EY-.3,ZC+D-.05],[x+s*.27,EY-.03,ZC+D-.05],.018,PALE,0,4); } });
+  o.chandelier(xm+.02,.98,ZC+.35,.19);
+  man(1.02,FL,-.32,[.86,.80,.68],.86); man(1.36,FL,-.42,[.10,.22,.50],.31,{v:1}); o.pool(xm,FL+.012,ZC+.3,.95,AM,.5); o.pool(1.32,F+.075,.62,.75,AM,.32);
+  // its small flag: done
+  o.as(X(6)-.04,3.1,ZC,2,.05,()=>{ const x=X(6)-.04; o.beam([x,3.08,ZC],[x,3.62,ZC],.014,M.brass,0,6); slab([[x+.01,3.36,ZC],[x+.34,3.45,ZC],[x+.34,3.49,ZC],[x+.01,3.58,ZC]],.012,mul(M.brass,1.2)); });
+
+  // the open end: scaffold with a deck, and someone fixing the frame
+  const sx=[-1.62,-.98,-.34], sz=[.3,.66]; o.as(-.98,F,.48,1,0,()=>{ for(const x of sx) for(const z of sz) o.beam([x,F,z],[x,F+1.62,z],.017,ROPE,0,5); for(const y of [.95,1.52]) for(const z of sz) o.beam([sx[0]-.08,y,z],[sx[2]+.08,y,z],.013,ROPE,0,4); for(const x of sx) o.beam([x,.95,.22],[x,.95,.74],.013,ROPE,0,4); for(let i=0;i<3;i++) o.box(-.98,.965,.36+i*.115,1.46,.022,.1,mul(OAK,1+i*.12)); });
+  man(-.92,.99,.46,[.30,.42,.24],.72);
+  // the ladder at the bay that is being closed
+  const ladder=(a,b,w)=>o.as(...a,1,0,()=>{ for(const s of [-1,1]) o.beam(v(a,[s*w,0,0]),v(b,[s*w,0,0]),.014,PALE,0,5); for(let i=1;i<11;i++){ const p=mid(a,b,i/11); o.beam(v(p,[-w,0,0]),v(p,[w,0,0]),.01,PALE,0,4); } });
+  ladder([.12,F,.74],[.12,1.78,.2],.085); man(.12,.78,.56,[.34,.44,.56],.2);
+
+  // the crane: mast, arm, and a panel swinging over its place
+  const mx=-2.2, mz=-.12, jy=3.62, hx=.12; o.as(mx,F,mz,1,0,()=>{ o.box(mx,F,mz,.62,.08,.5,DK); for(const [a,b] of [[-1,0],[1,0],[0,1],[0,-1]]) o.beam([mx+a*.27,F+.08,mz+b*.21],[mx,F+.8,mz],.024,OAK,0,5); o.box(mx,F+.08,mz,.11,jy-F+.2,.11,OAK); o.box((mx-.62+hx+.14)/2,jy,mz,hx+.14-mx+.62,.09,.09,PALE); o.beam([mx,2.75,mz],[mx+.8,jy,mz],.028,OAK,0,5); o.beam([mx,jy+.3,mz],[hx,jy+.09,mz],.009,ROPE,0,4); o.beam([mx,jy+.3,mz],[mx-.58,jy+.09,mz],.009,ROPE,0,4); o.box(mx-.5,jy-.26,mz,.24,.26,.24,M.stone); o.box(mx,jy+.2,mz,.16,.05,.16,DK); });
+  o.as(hx,jy,mz,4,.055,()=>{ const y=2.62, z=mz; o.beam([hx,jy,z],[hx,y+.36,z],.009,ROPE,0,4); o.disc(hx,jy-.07,z,.05,.05,M.brass,0,12); for(const s of [-1,1]) o.beam([hx,y+.36,z],[hx+s*.24,y+.1,z],.007,ROPE,0,4); for(let j=0;j<4;j++){ const a=hx-.28+j*.141, b=a+.135; slab([[a,y-.17,z+.12],[b,y-.17,z+.12],[b,y+.12,z-.04],[a,y+.12,z-.04]],.04,mul(tone(2,3),.92+(j*3%4)*.05)); } });
+
+  // its winch, always turning a little
+  { const y=1.16, z=mz+.1, sp=o.spin; o.beam([mx,y,mz],[mx,y,z+.05],.03,M.brass,0,8); o.as(mx,y,z,1,0,()=>{ o.spin=[mx,y,0,.45]; const n=20,R=.2, q=(a,R)=>[mx+Math.cos(a)*R,y+Math.sin(a)*R,z]; for(let i=0;i<n;i++) o.beam(q(i/n*TAU,R),q((i+1)/n*TAU,R),.018,PALE,0,5); for(let i=0;i<6;i++) o.beam(q(i/6*TAU,.02),q(i/6*TAU,R+.055),.011,PALE,0,4); o.spin=sp; }); }
+
+  // 1 and 2: the drawing table. The plan of this very hall, the person who sets the goal, and a cat on the paper
+  const tx=-1.7, tz=1.68, T=(a,b,h=0)=>[tx+a,F+.29-b*.42+h*.92,tz+b*.91+h*.39]; // a across, b down the sheet
+  o.as(tx,F,tz,1,0,()=>{ slab([T(-.62,.36),T(.62,.36),T(.62,-.36),T(-.62,-.36)],.045,OAK); for(const a of [-.55,.55]) for(const b of [-.3,.3]){ const p=T(a,b,-.04); o.beam([p[0],F,p[2]],p,.022,DK,0,5); } });
+  o.as(tx,F+.3,tz,1,.0,()=>{ const pg=[T(-.54,.31,.012),T(.5,.31,.012),T(.5,-.32,.012),T(-.54,-.32,.012)]; o.quad(...pg,mul(M.paper,1.05)); for(const e of [-.55,.51]) o.beam(T(e,.315,.03),T(e,-.325,.03),.028,mul(M.paper,.9),0,10);
+    const ln=(a,b,c,d,w=.009)=>{ const l=Math.hypot(c-a,d-b), x=-(d-b)/l*w/2, y=(c-a)/l*w/2; o.quad(T(a+x,b+y,.018),T(a-x,b-y,.018),T(c-x,d-y,.018),T(c+x,d+y,.018),M.navy); };
+    const ar=(cx,w,h)=>{ let p=null; for(let i=0;i<=14;i++){ const t=i/14*Math.PI, q=[cx-Math.cos(t)*w,.12-Math.sin(t)*h]; if(p) ln(...p,...q,.012); p=q; } ln(cx-w,.12,cx-w,.22,.012); ln(cx+w,.12,cx+w,.22,.012); }; for(let i=0;i<4;i++) ar(-.24+i*.09,.17,.31); ln(-.46,.22,.24,.22,.012); ln(-.46,.265,.24,.265,.006); });
+  o.as(...T(.34,.17,.02),1,0,()=>{ const p=T(.34,.2,.02), n=16; for(const [R,h,c] of [[.062,0,M.brass],[.042,.008,mul(M.brass,1.45)]]) for(let i=0;i<n;i++){ const a=i/n*TAU,b=(i+1)/n*TAU, q=t=>T(.34+Math.cos(t)*R,.2+Math.sin(t)*R,.024+h); o.quad3(T(.34,.2,.024+h),q(b),q(a),c); } });
+  { const G=[.30,.135,.045], c=T(.3,-.14,.05); o.as(c[0],c[1]-.03,c[2],8,.12,()=>{ o.clump(c[0],c[1]+.02,c[2],.105,G,.62); o.clump(c[0]-.1,c[1]+.045,c[2]+.035,.055,mul(G,1.12),.9); for(const s of [-1,1]){ const e=[c[0]-.1+s*.03,c[1]+.085,c[2]+.04]; o.quad3(v(e,[-.02,0,0]),v(e,[.02,0,0]),v(e,[s*.008,.042,0]),G); } let p=null; for(let i=0;i<=8;i++){ const a=-.5+i*.32, q=[c[0]+Math.cos(a)*.12,c[1]-.012,c[2]+Math.sin(a)*.1]; if(p) o.beam(p,q,.016,mul(G,.8),0,5); p=q; } }); }
+  const rx=-.93, rz=1.72; o.pool(rx-.1,F+.03,rz+.05,.62,AM,.5); o.box(rx,F,rz,.3,.12,.26,OAK); man(rx,F+.12,rz,[1,.56,.10],.36); { const h=[rx-.035,F+.12+.28,rz+.06]; o.as(...h,8,.05,()=>o.beam(h,T(.2,.03,.03),.0085,M.brass,0,5)); }
+
+  // 3: the team. Panels go from the stack from hand to hand, one place at a time, to the bench
+  const px=k=>-.42+k*.47, pz=1.5, py=k=>k===0?F+.235:k===4?F+.27:F+.25, pan=(k,m=1,c=CR)=>{ for(let j=0;j<4;j++) o.box(px(k)+(j-1.5)*.086*m,py(k),pz+.1,.08*m,.03*m,.25*m,mul(c,.92+(j*3%4)*.05)); };
+  o.as(px(0),F,pz+.1,1,0,()=>{ for(let i=0;i<2;i++) o.box(px(0)-.12+i*.24,F,pz+.1,.05,.035,.3,DK); for(let k=0;k<5;k++) o.box(px(0)+(k%2)*.012,F+.035+k*.04,pz+.1,.35,.034,.26,k%2?CR:SL); pan(0,.97); });
+  for(let k=0;k<4;k++) o.morph(px(k),py(k),pz+.1,10,()=>pan(k),()=>pan(k+1));
+  [[.10,.20,.46,.37],[.72,.66,.56,.63],[.30,.42,.24,.08]].forEach(([r,g,b,s],i)=>man(px(i+1),F,pz-.04,[r,g,b],s));
+  // 4: the bench, a measuring stick, and the one panel that did not pass
+  const bx=px(4); o.as(bx,F,pz+.1,1,0,()=>{ o.box(bx,F+.225,pz+.1,.62,.04,.36,OAK); for(const s of [-1,1]) for(const e of [-1,1]) o.beam([bx+s*.25,F+.23,pz+.1+e*.08],[bx+s*.28,F,pz+.1+e*.17],.017,DK,0,4); pan(4,.97); });
+  man(bx+.06,F,pz-.14,[.12,.22,.46],.6); o.as(bx,F+.31,pz+.14,8,.12,()=>{ const y=F+.32, z=pz+.14; o.box(bx+.02,y,z,.66,.016,.035,mul(M.brass,1.3)); for(let i=0;i<9;i++) o.box(bx-.28+i*.075,y+.014,z+.006,.008,.004,i%2?.014:.026,M.ink); });
+  o.as(2.12,F,1.62,1,0,()=>{ const x=2.12, z=1.62; for(const s of [-1,1]){ o.beam([x+s*.15,F,z+.12],[x+s*.15,F+.4,z-.08],.014,DK,0,4); o.beam([x+s*.15,F+.36,z-.06],[x+s*.15,F,z-.2],.014,DK,0,4); } for(let j=0;j<4;j++){ const a=x-.17+j*.086, b=a+.08, t=[1,1,.62,1][j], y=F+.05+.26*t, k=z+.15-.15*t; slab([[a,F+.05,z+.15],[b,F+.05,z+.15],[b,y+(j===2?.03:0),k],[a,y,k]],.03,mul(M.red,.3+(j%2)*.06)); } o.beam([x-.17,F+.12,z+.075],[x+.17,F+.12,z+.075],.012,DK,0,4);; });
+
+  // around: timber, toolbox, wheelbarrow, lamps, a tree
+  o.as(.52,F,2.48,1,0,()=>{ for(let r=0;r<3;r++) for(let i=0;i<4-r;i++) o.box(.52,F+.03+r*.075,2.36+r*.045+i*.09,.86,.068,.08,mul(PALE,.8+((r*3+i*5)%4)*.1)); for(const s of [-.35,.35]) o.box(.52+s,F,2.49,.05,.03,.42,DK); });
+  o.as(1.4,F,2.3,1,0,()=>{ const x=1.4,z=2.3; o.box(x,F,z,.27,.11,.15,mul(M.navy,2.2)); o.box(x,F+.11,z,.28,.016,.16,mul(M.navy,3)); for(const s of [-1,1]) o.beam([x+s*.1,F+.12,z],[x+s*.1,F+.19,z],.009,M.brass,0,4); o.beam([x-.11,F+.19,z],[x+.11,F+.19,z],.012,M.brass,0,5); });
+  o.as(-.56,F,2.44,1,0,()=>{ const x=-.56, z=2.44, c=mul(M.slate,1.6), A=[[x-.15,F+.12,z+.12],[x+.13,F+.12,z+.12],[x+.13,F+.12,z-.12],[x-.15,F+.12,z-.12]], B=[[x-.2,F+.27,z+.17],[x+.25,F+.27,z+.17],[x+.25,F+.27,z-.17],[x-.2,F+.27,z-.17]]; o.quad(...A,c); for(let k=0;k<4;k++){ const n=(k+1)%4; slab([A[k],A[n],B[n],B[k]],.014,mul(c,k%2?.85:1)); } o.quad(...B.map(q=>[q[0],q[1]-.035,q[2]]),mul(M.oak,.7)); for(let k=0;k<5;k++) o.box(x-.1+k*.065,F+.235,z+((k*3)%4-1.5)*.05,.09,.06,.07,M.stone);
+    for(const e of [-1,1]){ o.beam([x+.36,F+.09,z+e*.03],[x-.5,F+.25,z+e*.15],.014,PALE,0,5); o.beam([x-.12,F+.15,z+e*.12],[x-.17,F,z+e*.13],.012,DK,0,4); } const R=.085, q=(a,e)=>[x+.33+Math.cos(a)*R,F+.09+Math.sin(a)*R,z+e*.02]; for(let i=0;i<16;i++){ const a=i/16*TAU,b=(i+1)/16*TAU; o.quad(q(a,1),q(b,1),q(b,-1),q(a,-1),M.ink); for(const e of [-1,1]) o.quad3([x+.33,F+.09,z+e*.02],q(a,e),q(b,e),mul(M.oak,.8)); } });
+  o.tree(-2.2,F,-1.4,1.75,M.leaf); o.post(-2.62,F,.72,.85); o.post(2.6,F,.85,.85);
+  // two people on their rounds, each with a lantern
+  const walk=(a,b,col,speed,phase,r)=>{ man(...a,col,r,{to:b,speed,phase}); const d=[r>.5?.075:-.075,.17,.06]; o.dot(v(a,d),[1.5,.8,.28],.045,v(b,d),speed,phase); };
+  walk([2.42,F,.78],[.42,F,.78],[.62,.52,.36],.055,.45,.3); walk([-1.3,FL,-1.0],[.55,FL,-1.0],[.74,.62,.42],.06,.3,.6);
+  o.dust(300,[5,3,3],CH,.012,.3);
+  return {mood:.8,lamp:{p:[xm,1.05,-.4],c:[5.5,2.9,1.1],r:1.6},cams:{}};
 };
 }
+{
+// The end: the same ballroom after the guests have left. One table is still laid, and one chair is pulled out for you.
+S.sign=o=>{ const R=o.room({wins:4,side:1}), y=F; o.chandelier(.1,2.0,-.35,.36);
+  const T=[[-1.55,-.95],[0,-1.05],[1.55,-.95],[-1.65,.35],[1.85,.3]]; for(const [x,z] of T){ o.cloth(x,y,z,.32,mul(M.cream,.75)); for(let i=0;i<4;i++){ const a=i/4*TAU+.5+x; o.chair(x+Math.cos(a)*.5,y,z+Math.sin(a)*.5,-a-Math.PI/2); } }
+  o.as(.1,y,.75,0,0,()=>o.disc(.1,y,.75,1.02,.012,M.rug,0,48)); o.cloth(.1,y+.012,.75,.46); const t=y+.372;
+  for(let i=0;i<5;i++){ const a=i/6*TAU+2.45, out=i===4?.98:.68; o.chair(.1+Math.cos(a)*.66,y+.012,.75+Math.sin(a)*.66,-a-Math.PI/2); } o.chair(1.02,y+.012,1.28,-2.35);
+  for(let i=0;i<6;i++){ const a=i/6*TAU+2.45; o.disc(.1+Math.cos(a)*.33,t,.75+Math.sin(a)*.33,.075,.008,M.paper,0,20); }
+  for(const [x,z,h] of [[-.04,.72,.2],[.1,.62,.27],[.2,.76,.16]]){ o.as(x,t,z,1,0,()=>{ o.disc(x,t,z,.035,.012,M.brass,0,14); o.beam([x,t,z],[x,t+h,z],.013,M.paper,0,8); }); o.as(x,t+h,z,7,.3,()=>o.beam([x,t+h+.005,z],[x,t+h+.05,z],.011,[1,.66,.25],4,6)); }
+  o.dust(500,[5,2.4,3],CH,.012,.35);
+  return {mood:.55,lamp:{p:[.08,t+.32,.72],c:[2.4,1.3,.55],r:1.1},cams:{}}; };
+}
+
+// Puts a scene on the table: scale, turn, move (before anything is matched or packed).
+function fit(o,m,{s=1,t=[0,0,0],yaw=0,man=1}){ const c=Math.cos(yaw), n=Math.sin(yaw), R=(x,z)=>[x*c+z*n,z*c-x*n], P=(a,i,mv=1)=>{ const [x,z]=R(a[i],a[i+2]); a[i]=x*s+t[0]*mv; a[i+1]=a[i+1]*s+t[1]*mv; a[i+2]=z*s+t[2]*mv; }, kind=new Uint8Array(o.s.length/14);
+  for(const g of o.o){ const k=Math.floor(g[5]), a=g[5]-k; for(let i=g[0];i<g[1];i++) kind[i]=k; P(g,2); g[5]=k+Math.min(.99,k===2?a/s:[3,5,6,9].includes(k)?a*s:a); }
+  for(let i=0;i<o.s.length;i+=14){ P(o.s,i); const [x,z]=R(o.s[i+3],o.s[i+5]); o.s[i+3]=x; o.s[i+5]=z; if(kind[i/14]>=10) P(o.s,i+10,0); else if(o.s[i+13]){ o.s[i+10]=o.s[i+10]*s+t[0]; o.s[i+11]=o.s[i+11]*s+t[1]; } }
+  for(let i=0;i<o.p.length;i+=12){ P(o.p,i); const b=[o.p[i+4],o.p[i+5],o.p[i+6]]; P(b,0); o.p[i+4]=b[0]; o.p[i+5]=b[1]; o.p[i+6]=b[2]; o.p[i+11]*=s; }
+  for(let i=0;i<o.f.length;i+=20){ P(o.f,i); P(o.f,i+4); o.f[i+11]*=s*man; if(o.f[i+19]) P(o.f,i+16); else o.f[i+17]*=s; }
+  for(let i=0;i<o.g.length;i+=7) P(o.g,i); for(let i=0;i<o.h.length;i+=12){ P(o.h,i); P(o.h,i+4); o.h[i+3]*=s; o.h[i+7]*=s; }
+  if(m.lamp){ m.lamp.p=[...m.lamp.p]; P(m.lamp.p,0); m.lamp.r*=s; } if(m.gather){ m.gather=[...m.gather]; P(m.gather,0); } if(m.wind) m.wind=[m.wind[0]/s,m.wind[1]*s+t[1],0]; if(m.ride!=null) m.ride=m.ride*s+t[1]; for(const k in m.cams) for(const q of ['eye','at']){ m.cams[k][q]=[...m.cams[k][q]]; P(m.cams[k][q],0); } o.big=3.4*s; }
 // Packs the solids for the graphics card (56 bytes a corner) and marks what is the same before and after.
 const seen={}, keyOf=(o,g)=>{ const e=g[1]*14-14, q=v=>Math.round(v*40); return [g[1]-g[0],q(g[2]),q(g[3]),q(g[4]),q(o.s[e]),q(o.s[e+1]),q(o.s[e+2]),Math.floor(g[5])].join(); };
 const who=f=>[f[0],f[1],f[2],f[4],f[5],f[6]].map(v=>Math.round(v*30)).join();
-function make(name,Q){ let h=7; for(const ch of name.replace('Fix','')) h=h*31+ch.charCodeAt(0)|0; const o=new Set3(h,Q), meta=S[name](o), k=new Set(); for(const g of o.o) k.add(keyOf(o,g)); for(let i=0;i<o.f.length;i+=20) k.add('p'+who(o.f.slice(i,i+7))); seen[name]=k; return [o,meta]; }
+function make(name,Q){ let h=7; for(const ch of name.replace('Fix','')) h=h*31+ch.charCodeAt(0)|0; const o=new Set3(h,Q), meta=S[name](o), k=new Set(), ft=FIT[name.replace('Fix','')]; if(ft) fit(o,meta,ft); for(const g of o.o) k.add(keyOf(o,g)); for(let i=0;i<o.f.length;i+=20) k.add('p'+who(o.f.slice(i,i+7))); seen[name]=k; return [o,meta]; }
 function pack(o,twin){ const s=o.s, n=s.length/14, A=new Float32Array(n*14), U=new Uint16Array(A.buffer), I=new Int8Array(A.buffer), u=v=>Math.max(0,Math.min(65535,Math.round(v*8191.875)));
   for(let i=0;i<n;i++){ const a=i*14; for(let k=0;k<3;k++){ A[a+k]=s[a+k]; I[a*4+12+k]=Math.round(Math.max(-1,Math.min(1,s[a+3+k]))*127); } for(let k=0;k<4;k++){ U[a*2+8+k]=u(s[a+6+k]); A[a+6+k]=s[a+10+k]; } }
-  for(const g of o.o){ let lo=[9e9,9e9,9e9], hi=[-9e9,-9e9,-9e9]; for(let i=g[0];i<g[1];i++) for(let k=0;k<3;k++){ const v=s[i*14+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } if(g[5]===1&&Math.max(hi[0]-lo[0],hi[2]-lo[2])>3.4) continue; // too big to be a thing: part of the set
+  for(const g of o.o){ let lo=[9e9,9e9,9e9], hi=[-9e9,-9e9,-9e9]; for(let i=g[0];i<g[1];i++) for(let k=0;k<3;k++){ const v=s[i*14+k]; if(v<lo[k]) lo[k]=v; if(v>hi[k]) hi[k]=v; } if(g[5]===1&&Math.max(hi[0]-lo[0],hi[2]-lo[2])>(o.big||3.4)) continue; // too big to be a thing: part of the set
     const w=g[5]+(twin&&twin.has(keyOf(o,g))?100:0); for(let i=g[0];i<g[1];i++){ const a=i*14+10; A[a]=g[2]; A[a+1]=g[3]; A[a+2]=g[4]; A[a+3]=w; } }
   if(twin) for(let i=0;i<o.f.length;i+=20) if(!o.f[i+19]&&twin.has('p'+who(o.f.slice(i,i+7)))) o.f[i+19]=2;
   return A; }

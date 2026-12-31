@@ -1,8 +1,8 @@
 // The Rehearsal: the story (Dec 2026). Coco plans lunch for 200; the visitor tests the plan on a model and finds who it forgot.
 // The crowd is a real simulation (js/rehearsal-sim.js), so the times shown are measured, not written here. The venue,
 // the event and the guests are made up, and Coco's lines are scripted: no live AI.
-import { FLOOR, RULES, clock, lunchSeat, rehearse } from './rehearsal-sim.js?v=fa5e22c6';
-import { createChart, createTags } from './rehearsal-view.js?v=fa5e22c6';
+import { FLOOR, RULES, clock, lunchSeat, rehearse } from './rehearsal-sim.js?v=b1ef03e1';
+import { createChart, createTags } from './rehearsal-view.js?v=b1ef03e1';
 
 const root = document.querySelector( '.night' );
 const canvas = root.querySelector( '.night-scene' );
@@ -380,7 +380,7 @@ opening();
 document.documentElement.classList.add( 'night-js' );
 ( async () => {
 	try {
-		const { createRoom } = await import( './rehearsal-room.js?v=fa5e22c6' );
+		const { createRoom } = await import( './rehearsal-room.js?v=b1ef03e1' );
 		room = await createRoom( canvas, { reduce, model, small, onPick: ( i ) => onGuest?.( i ), onFrame: () => { if ( room ) tags.place( room, free ); },
 			onTap: ( x, y ) => { const k = onPlace && tags.nearest( x, y ); if ( k && k !== 'car' ) onPlace( k ); } } );
 	} catch ( e ) {
