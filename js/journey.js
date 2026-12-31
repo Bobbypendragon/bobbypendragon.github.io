@@ -7,14 +7,14 @@ import {
 	Color, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
 	Texture, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { openModel } from './open-model.js?v=c17414c9';
-import { picture, sharpen } from './picture.js?v=c17414c9';
-import { createLife } from './life.js?v=c17414c9';
-import { createWeather } from './weather.js?v=c17414c9';
-import { createSky } from './sky.js?v=c17414c9';
-import { createLink } from './link.js?v=c17414c9';
-import { createPost, markGlow } from './post.js?v=c17414c9';
-import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=c17414c9';
+import { openModel } from './open-model.js?v=8c1e8682';
+import { picture, sharpen } from './picture.js?v=8c1e8682';
+import { createLife } from './life.js?v=8c1e8682';
+import { createWeather } from './weather.js?v=8c1e8682';
+import { createSky } from './sky.js?v=8c1e8682';
+import { createLink } from './link.js?v=8c1e8682';
+import { createPost, markGlow } from './post.js?v=8c1e8682';
+import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=8c1e8682';
 
 const root = document.documentElement;
 const canvas = document.querySelector( '.scene' );

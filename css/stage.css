@@ -42,7 +42,8 @@ h2 a { display: inline-block; min-height: 45px; padding: .12em 0; margin: -.12em
 .btn, .act { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.3rem; border: 2px solid var(--gold); background: var(--gold); color: #0B1222; font: 650 1rem/1.1 var(--sans); text-decoration: none; cursor: pointer; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 .btn.line, .act { background: rgb(5 7 15 / .6); color: #fff; border-color: #8C99B8; }
 .act[hidden] { display: none; }
-.act:hover { border-color: #fff; } .btn:hover { transform: translateY(-2px); }
+.act:hover { border-color: #fff; }
+.cue { margin-top: .6rem; } .cue a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; text-decoration: none; font-weight: 600; } .cue a::after { content: ""; width: .55rem; height: .55rem; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); } .btn:hover { transform: translateY(-2px); }
 .quick { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: 1.6rem; max-width: 36rem; }
 .quick a { min-width: 44px; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration-thickness: 1px; text-decoration-color: #7F8CAD; }
 .quick a:hover { text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
@@ -72,7 +73,7 @@ h2 a { display: inline-block; min-height: 45px; padding: .12em 0; margin: -.12em
 .is-pinned .finale .copy { transform: translateY(var(--lift, 0)); }
 .is-pinned .copy.is-off { pointer-events: none; }
 .is-pinned .copy > * { transform: translateY(calc(var(--p, 0) * var(--go, 5rem) * -1)); }
-.copy > :nth-child(2) { --go: 7rem; } .copy > :nth-child(3) { --go: 9rem; } .copy > :nth-child(n+4) { --go: 11rem; }
+.copy > :nth-child(2) { --go: 5.5rem; } .copy > :nth-child(3) { --go: 6rem; } .copy > :nth-child(n+4) { --go: 6.5rem; }
 .is-pinned .panel { z-index: 2; }
 .bar { position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: 0 0; }
 .facts, .open .say { max-width: 27rem; }
