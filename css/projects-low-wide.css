@@ -1,0 +1,8 @@
+/* A big phone held sideways (900 px and up, but very short): the opening fits one screen. */
+.hero { min-height: 20.5rem; }
+.card { bottom: 0; width: 25rem; padding: .75rem 1.25rem; border-bottom: 0; }
+.card h1 { margin: .375rem 0 .625rem; font-size: 1.375rem; }
+.card .switch label { min-height: 2.75rem; }
+.card .ev, .card .ai { margin-top: .5rem; }
+.card .ev p, .card .ai .note-line { padding-bottom: .25rem; }
+.card .btn { min-height: 2.75rem; margin-top: .375rem; }

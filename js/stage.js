@@ -1,5 +1,5 @@
 /* Ties the page to the lights: the section in view picks the scene, buttons change it. */
-import {lights} from './stage-lights.js?v=f497dd3a'; import {build} from './stage-scenes.js?v=f497dd3a';
+import {lights} from './stage-lights.js?v=18c04d5d'; import {build} from './stage-scenes.js?v=18c04d5d';
 const canvas=document.querySelector('.stage'), root=document.documentElement, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const parts=[...document.querySelectorAll('[data-scene]')], rail=[...document.querySelectorAll('.rail a')];
 const flight=!calm&&window.flight||null; // set when this page was opened by flying into it (js/arrive.js)
@@ -47,7 +47,7 @@ function begin(intro){ aim=goal(); pos=Math.round(aim); const i=pos; near(i); ro
 let dir=1, lastY=scrollY, sent=false;
 for(const [n,v] of [['touchstart',true],['touchend',false],['touchcancel',false]]) addEventListener(n,()=>{ touch=v; if(!v&&L&&pinned) follow(); },{passive:true});
 // Stopped part way: move the page itself on to the scene it was heading for, so the scroll bar and the picture agree.
-function land(){ const f=aim%1; if(sent||touch||f<.02||f>.98) return; const a=Math.floor(aim); if(stops[a+1].solid) return; sent=true; scrollTo({top:stops[a+(dir>0?+(f>.12):+(f>.88))].y,behavior:'smooth'}); }
+function land(){ const f=aim%1; if(sent||touch||f<.02||f>.98||(dir>0?f<=.12:f>=.88)) return; const a=Math.floor(aim); if(stops[a+1].solid) return; sent=true; scrollTo({top:stops[a+(dir>0?+(f>.12):+(f>.88))].y,behavior:'smooth'}); }
 function follow(){ if(scrollY!==lastY){ dir=scrollY>lastY?1:-1; lastY=scrollY; } lift(); aim=goal(); quiet=performance.now(); run(); }
 function run(){ if(!raf){ then=performance.now(); raf=requestAnimationFrame(step); } }
 function step(now){ raf=0; if(!L||!pinned||leaving) return; const dt=Math.min(.05,(now-then)/1000); then=now;

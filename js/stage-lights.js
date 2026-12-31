@@ -222,7 +222,7 @@ export function lights(canvas, build, opt={}) {
   // scenes are built off the page's own thread, so a scroll never waits for one unless it gets there first
   let maker=null; const asked={};
   function prep(name,then=()=>{}){ if(made[name]||asked[name]) return then(); asked[name]=1;
-    try { if(!maker){ maker=new Worker(new URL('./stage-build.js?v=f497dd3a',import.meta.url),{type:'module'}); maker.calls={}; maker.onmessage=e=>{ const {name,s}=e.data, f=maker.calls[name]; if(s&&!made[name]&&!gl.isContextLost()) get(name,s); f?.(); }; maker.onerror=()=>{ const all=Object.values(maker.calls); maker.calls={}; all.forEach(f=>f()); }; } maker.calls[name]=then; maker.postMessage({name,N,Q}); } catch { then(); } }
+    try { if(!maker){ maker=new Worker(new URL('./stage-build.js?v=18c04d5d',import.meta.url),{type:'module'}); maker.calls={}; maker.onmessage=e=>{ const {name,s}=e.data, f=maker.calls[name]; if(s&&!made[name]&&!gl.isContextLost()) get(name,s); f?.(); }; maker.onerror=()=>{ const all=Object.values(maker.calls); maker.calls={}; all.forEach(f=>f()); }; } maker.calls[name]=then; maker.postMessage({name,N,Q}); } catch { then(); } }
   function get(name,ready){ if(made[name]) return made[name];
     const s=ready||build(name,N,Q,phone); gl.bindVertexArray(null); const m={...s,name,pb:buf(s.pts)};
     m.sv=gl.createVertexArray(); gl.bindVertexArray(m.sv); buf(s.solid); solidAt(); m.sn=s.solid.length/14;
