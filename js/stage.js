@@ -1,5 +1,5 @@
 /* Ties the page to the lights: the section in view picks the scene, buttons change it. */
-import {lights} from './stage-lights.js?v=56b871b9'; import {build} from './stage-scenes.js?v=56b871b9';
+import {lights} from './stage-lights.js?v=c17414c9'; import {build} from './stage-scenes.js?v=c17414c9';
 const canvas=document.querySelector('.stage'), root=document.documentElement, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const parts=[...document.querySelectorAll('[data-scene]')], rail=[...document.querySelectorAll('.rail a')];
 let L=null, cur=null, dwell=0;
@@ -19,7 +19,8 @@ const words=parts.map(s=>s.querySelector('.copy')), veil=document.querySelector(
 const scene=i=>{ const s=parts[i], d=s.dataset, o={...stops[i].o}; if(d.x) o.x=+d.x; if(d.py) o.py=+d.py; return [s.on?d.alt:d.scene,(s.on&&d.altCam)||d.cam||'main',o]; };
 function unpin(){ if(!pinned) return; pinned=false; root.classList.remove('is-pinned'); cancelAnimationFrame(raf); raf=0; for(const c of words){ c.style.opacity=''; c.inert=false; c.style.removeProperty('--p'); } veil.style.opacity=''; }
 function pin(){ root.classList.add('is-pinned'); pinned=true; const H=innerHeight; upright=innerWidth/H<.8;
-  if(words.some(c=>c.scrollHeight>c.clientHeight+4)) return unpin(); // larger text than fits: let the page scroll as usual
+  const fits=c=>c.firstElementChild.offsetTop>=48&&[...c.children].every(e=>e.offsetTop+e.offsetHeight<=c.clientHeight+4); // offsets, because words part way through a move would look too tall
+  if(!words.every(fits)) return unpin(); // larger text than fits: let the page scroll as usual
   if(!bar){ bar=document.createElement('div'); bar.className='bar'; bar.setAttribute('aria-hidden','true'); document.querySelector('.top').append(bar); }
   stops=parts.map((s,i)=>{ const cut=words[i].firstElementChild.offsetTop, room=cut-64, o=upright?{py:1-(64+cut)/H,far:clamp(H*.42/Math.max(room,1),.92,1.5)}:{}; return {y:s.getBoundingClientRect().top+scrollY,cut,o}; });
   const h=words[0].clientHeight; stops.forEach((s,i)=>{ const b=stops[i-1]; if(!b) return; const panel=s.y-b.y-parts[i-1].offsetHeight; // a solid panel in between: change scenes behind it

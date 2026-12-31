@@ -7,7 +7,7 @@
 // little around its own, so the baked light and the palette stay as they were.
 
 import { DataTexture, NoColorSpace, RepeatWrapping, Texture, Vector3 } from './vendor/three/three.module.js';
-import { picture } from './picture.js?v=56b871b9';
+import { picture } from './picture.js?v=c17414c9';
 
 // wall texture, floor texture, metres per tile on walls and on floors, strength
 const KINDS = {

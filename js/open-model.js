@@ -5,14 +5,14 @@ import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 
 const waiting = new Map();
 let worker = null, nextId = 0;
-const here = async ( m ) => { if ( ! globalThis.unpackModel ) await import( './unpack.js?v=56b871b9' ); return globalThis.unpackModel( m.gltf, globalThis.modelBytes( m.mesh ) ); };
+const here = async ( m ) => { if ( ! globalThis.unpackModel ) await import( './unpack.js?v=c17414c9' ); return globalThis.unpackModel( m.gltf, globalThis.modelBytes( m.mesh ) ); };
 function giveUp() {
 	worker = null;
 	for ( const { model, resolve, reject } of waiting.values() ) here( model ).then( resolve, reject );
 	waiting.clear();
 }
 try {
-	worker = new Worker( new URL( './unpack.js?v=56b871b9', import.meta.url ) );
+	worker = new Worker( new URL( './unpack.js?v=c17414c9', import.meta.url ) );
 	worker.onmessage = ( { data } ) => {
 		const task = waiting.get( data.id );
 		waiting.delete( data.id );
