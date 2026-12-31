@@ -1,5 +1,5 @@
 /* Ties the page to the lights: the section in view picks the scene, buttons change it. */
-import {lights} from './stage-lights.js?v=869a8ba0'; import {build} from './stage-scenes.js?v=869a8ba0';
+import {lights} from './stage-lights.js?v=f497dd3a'; import {build} from './stage-scenes.js?v=f497dd3a';
 const canvas=document.querySelector('.stage'), root=document.documentElement, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const parts=[...document.querySelectorAll('[data-scene]')], rail=[...document.querySelectorAll('.rail a')];
 const flight=!calm&&window.flight||null; // set when this page was opened by flying into it (js/arrive.js)

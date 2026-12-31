@@ -7,6 +7,8 @@ inter-600-800.woff2           Inter (variable, weights 600 to 800)
                               Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 eb-garamond-500-italic.woff2  EB Garamond Medium Italic
                               Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
+fraunces-600.woff2            Fraunces SemiBold (Latin), added December 2026 from an open-font package
+                              Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
 
 These Font Software files are licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
