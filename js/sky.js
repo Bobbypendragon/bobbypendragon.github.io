@@ -25,7 +25,7 @@ const FRAGMENT = `
 uniform vec3 c0; uniform vec3 c1; uniform vec3 c2; uniform vec3 haze;
 uniform sampler2D noise;
 uniform vec2 size;   // in CSS pixels, so stars and wisps keep their size on every screen
-uniform float stars; uniform float moon; uniform float time; uniform float drift; uniform float clear;
+uniform float stars; uniform float moon; uniform float time; uniform float drift; uniform float moonX; uniform float moonT; uniform float clear;
 varying vec2 vUv;
 float hash( vec2 p ) { p = fract( p * vec2( 123.34, 345.45 ) ); p += dot( p, p + 34.345 ); return fract( p.x * p.y ); }
 void main() {
@@ -55,7 +55,7 @@ void main() {
 		}
 	}
 	if ( moon * clear > 0.01 ) {
-		vec2 m = px - vec2( size.x * ( size.x > size.y ? 0.44 : 0.2 ), size.y * ( size.x > size.y ? 0.835 : 0.87 ) );
+		vec2 m = px - vec2( size.x * ( size.x > size.y ? moonX : moonT ), size.y * ( size.x > size.y ? 0.835 : 0.87 ) );
 		float R = clamp( size.y * 0.032, 19.0, 34.0 ), d = length( m );
 		float disc = smoothstep( R + 0.8, R - 0.8, d );
 		float seas = texture2D( noise, m / 260.0 + 0.2 ).r;
@@ -99,7 +99,7 @@ export function createSky( scene ) {
 	const u = {
 		c0: { value: new Color() }, c1: { value: new Color() }, c2: { value: new Color() }, haze: { value: new Color() },
 		noise: { value: noiseTexture() }, size: { value: new Vector2( 1, 1 ) },
-		stars: { value: 0 }, moon: { value: 0 }, time: { value: 0 }, drift: { value: 0 }, clear: { value: 1 },
+		stars: { value: 0 }, moon: { value: 0 }, moonX: { value: 0.44 }, moonT: { value: 0.2 }, time: { value: 0 }, drift: { value: 0 }, clear: { value: 1 },
 	};
 	const geometry = new BufferGeometry();
 	geometry.setAttribute( 'position', new Float32BufferAttribute( [ - 1, - 1, 0, 3, - 1, 0, - 1, 3, 0 ], 3 ) );
@@ -112,6 +112,7 @@ export function createSky( scene ) {
 	const slots = [ u.c0, u.c1, u.c2, u.haze ];
 	return {
 		hours: HOURS,
+		moonAt( wide, tall ) { u.moonX.value = wide; u.moonT.value = tall; }, // across a wide and an upright screen, 0 to 1
 		// hour: 0 Singapore, 1 Sydney, 2 Toronto, and between them on the way
 		update( hour, rain, time, x, width, height ) {
 			const i = Math.min( HOURS.length - 2, Math.floor( hour ) ), k = hour - i, a = HOURS[ i ], b = HOURS[ i + 1 ];

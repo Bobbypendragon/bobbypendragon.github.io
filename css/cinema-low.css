@@ -1,0 +1,5 @@
+/* A phone held sideways. */
+:root { --foot: 2.75rem; } .sub h1, .sub h2, .sub p { font-size: 1.125rem; } .sub .note { margin-top: 0; font-size: .8125rem; } .live .sub { bottom: calc(var(--foot) + .25rem); }
+.live .film .sub:not(.two) h2, .live .film .sub:not(.two) p:not(.note) { display: inline; } .live .film .sub:not(.two) h2::after { content: ". "; }
+.top { padding-block: 0; } .player { inset: auto .5rem 0; height: 2.75rem; } .player nav { pointer-events: none; } .player li a { height: 2.75rem; padding: 0; font-size: 0; } .player li a::before, .player li a::after { top: 1.3125rem; }
+.roll h3 { margin-top: 3rem; } .bye { margin-top: 12vh; padding-bottom: 6vh; }

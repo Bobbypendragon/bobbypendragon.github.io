@@ -7,14 +7,14 @@ import {
 	Color, MeshBasicMaterial, OrthographicCamera, Scene, SRGBColorSpace,
 	Texture, Vector2, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.js';
-import { openModel } from './open-model.js?v=18c04d5d';
-import { picture, sharpen } from './picture.js?v=18c04d5d';
-import { createLife } from './life.js?v=18c04d5d';
-import { createWeather } from './weather.js?v=18c04d5d';
-import { createSky } from './sky.js?v=18c04d5d';
-import { createLink } from './link.js?v=18c04d5d';
-import { createPost, markGlow } from './post.js?v=18c04d5d';
-import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=18c04d5d';
+import { openModel } from './open-model.js?v=7a9295bb';
+import { picture, sharpen } from './picture.js?v=7a9295bb';
+import { createLife } from './life.js?v=7a9295bb';
+import { createWeather } from './weather.js?v=7a9295bb';
+import { createSky } from './sky.js?v=7a9295bb';
+import { createLink } from './link.js?v=7a9295bb';
+import { createPost, markGlow } from './post.js?v=7a9295bb';
+import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=7a9295bb';
 
 const root = document.documentElement;
 const canvas = document.querySelector( '.scene' );
@@ -105,7 +105,7 @@ async function start() {
 
 	// Load a station's board, put it in its place along the line, and bring it to life.
 	async function addBoard( name ) {
-		const mod = await import( `../models/${ name }.model.js?v=cdd138b2` );
+		const mod = await import( `../models/${ name }.model.js?v=6fcebc75` );
 		const [ model, lightMap ] = await Promise.all( [ openModel( mod ), loadLightMap( mod, sizes( name )[ 0 ] ) ] );
 		lightMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
 		const tintable = [];

@@ -1,0 +1,2 @@
+/* Short laptop screens: the title and its line share one row, clear of the film. */
+.live .film .sub:not(.two) h2, .live .film .sub:not(.two) p:not(.note) { display: inline; } .live .film .sub:not(.two) h2::after { content: ". "; } .live .sub { bottom: calc(var(--foot) + .5rem); }

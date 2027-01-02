@@ -1,3 +1,0 @@
-/* Linked with media="(min-width: 48em)" */
-.stage-folds .habit-cards, .stage-folds .vet-list { grid-template-columns: 1fr 1fr; }
-.show .copy { width: min(26vw, 23rem); } .show h2 { font-size: clamp(2rem, 3.4vw, 3.5rem); }

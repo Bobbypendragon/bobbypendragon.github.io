@@ -1,0 +1,60 @@
+/* The picture house. Every word is a subtitle or an end credit. */
+:root { --ivory: #FBF4E4; --soft: #CDD3E2; --night: #0E1629; --amber: #F2B134; --pad: clamp(1rem, 3vw, 2.5rem); --foot: 4.25rem; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--night); -webkit-text-size-adjust: 100%; scrollbar-color: #46536B var(--night); }
+body { margin: 0; color: var(--ivory); font: 500 1.0625rem/1.5 Inter, system-ui, "Segoe UI", sans-serif; }
+h1, h2, h3, p, ol, dl, dd { margin: 0; padding: 0; } ol { list-style: none; }
+a { color: inherit; } ::selection { background: var(--amber); color: var(--night); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.skip { position: fixed; left: 1rem; top: -5rem; z-index: 30; padding: .75rem 1rem; background: var(--ivory); color: var(--night); } .skip:focus { top: .5rem; }
+
+.top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: .5rem var(--pad); }
+.mark { display: flex; align-items: center; gap: .75rem; min-width: 44px; min-height: 44px; text-decoration: none; } .mark span { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: var(--amber); color: #14213D; font-weight: 800; } .mark b { font-weight: 700; }
+.top nav { display: flex; gap: 1.75rem; } .top nav a { display: flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; text-underline-offset: .45em; text-decoration-thickness: 2px; } .top nav a:hover, .top nav [aria-current] { text-decoration-line: underline; } .top nav [aria-current] { text-decoration-color: var(--amber); }
+
+.stage { position: fixed; inset: 0; background: var(--night) url("../img/cinema-still.webp") 50% 50% / cover no-repeat; }
+.scene { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; } .ready .scene { opacity: 1; }
+/* the house lights: dark above for the menu, dark below for the subtitles */
+.stage::before, .stage::after { content: ""; position: absolute; inset: 0 0 auto; height: 7rem; z-index: 1; background: linear-gradient(rgb(14 22 41 / .72), transparent); }
+.stage::after { inset: auto 0 0; height: 42%; background: linear-gradient(transparent, rgb(14 22 41 / .5) 45%, rgb(14 22 41 / .9)); }
+.seat .stage::after { height: 29%; background: linear-gradient(transparent, rgb(14 22 41 / .84) 26%, rgb(14 22 41 / .88)); }
+.in-stars .stage::after { height: 100%; background: linear-gradient(rgb(14 22 41 / .3), rgb(14 22 41 / .55)); }
+.in-stars .top { background: linear-gradient(#141E38 62%, transparent); padding-bottom: 1.75rem; }
+.pins { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.pin { position: absolute; left: 0; top: 0; padding: .125rem .5rem; color: var(--ivory); background: rgb(14 22 41 / .78); font-weight: 650; font-size: .875rem; white-space: nowrap; opacity: 0; transition: opacity .4s; will-change: transform; }
+.pin.me { background: var(--amber); color: #14213D; } .pin.on { opacity: 1; }
+
+main { position: relative; z-index: 2; pointer-events: none; }
+main a, main button, main video { pointer-events: auto; }
+.sub { text-align: center; text-wrap: balance; }
+.sub h1, .sub h2, .sub p { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 600; line-height: 1.32; letter-spacing: -.012em; }
+.sub h2 { color: var(--amber); font-weight: 700; } .sub .note, .note { font-size: .9375rem; font-weight: 500; line-height: 1.5; letter-spacing: 0; color: var(--soft); } .sub .note { margin-top: .375rem; }
+.live .act { height: 180vh; } .live .open { height: 130vh; } .live #events { height: 140vh; }
+.live .sub { position: fixed; inset: auto var(--pad) calc(var(--foot) + 1.25rem); opacity: 0; visibility: hidden; transform: translateY(.5rem); transition: opacity .25s, transform .5s cubic-bezier(.16, 1, .3, 1), visibility 0s .25s; }
+.live .is-now.beat-1 .sub:not(.two), .live .is-now.beat-2 .sub.two { opacity: 1; visibility: visible; transform: none; transition-delay: .2s, .2s, 0s; }
+.live .act video { position: absolute; width: 2px; height: 2px; opacity: .01; pointer-events: none; left: 50%; }
+.live.film-big .is-now video:not(:fullscreen) { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 1; object-fit: contain; background: #000; pointer-events: auto; } .film-big main { z-index: 20; }
+/* without the 3D: the films, one under another */
+html:not(.live) main { max-width: 62rem; margin: 0 auto; padding: 6rem var(--pad) 3rem; } html:not(.live) .act { margin-bottom: 5rem; display: flex; flex-direction: column; gap: 1rem; } html:not(.live) .film video { order: -1; } html:not(.live) .stage { opacity: .28; }
+video { display: block; width: 100%; height: auto; background: #000; }
+
+/* the end credits roll over the night sky */
+.live .last { height: auto; padding: 130vh var(--pad) 2rem; scroll-margin-top: -95vh; }
+.roll { width: 100%; max-width: 56rem; margin: 0 auto; text-align: center; }
+.roll h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.roll h3 { margin: 5rem 0 1.5rem; color: var(--amber); font-size: 1.25rem; font-weight: 700; } .roll h3:first-of-type { margin-top: 0; }
+.roll dl div { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; padding: .375rem 0; align-items: baseline; } .roll dt { text-align: right; color: var(--soft); text-wrap: balance; } .roll dd { text-align: left; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; }
+.bye { margin-top: 20vh; padding-bottom: 24vh; } .bye > p:first-child { font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 700; letter-spacing: -.025em; } .bye .note { max-width: 34rem; margin: 2rem auto 0; }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.5rem; border: 2px solid var(--ivory); color: var(--ivory); font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color .15s, color .15s; } .btn:hover { background: var(--ivory); color: var(--night); } .btn:active { translate: 0 1px; } .go { background: var(--amber); border-color: var(--amber); color: #14213D; }
+
+/* the player bar: pause, the evening's chapters, full screen */
+.player { position: fixed; inset: auto var(--pad) .5rem; z-index: 6; display: flex; align-items: center; gap: .75rem; height: 3.25rem; } .player[hidden] { display: none; } .player { transition: opacity .4s, visibility 0s; } .in-stars .player { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.player button { flex: 0 0 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--ivory); cursor: pointer; display: grid; place-items: center; } .player button:hover { color: var(--amber); }
+.hush::before { content: ""; width: .875rem; height: 1.125rem; border: solid currentColor; border-width: 0 .28rem; } .hush.is-still::before { width: 0; border-width: .5625rem 0 .5625rem .9375rem; border-color: transparent transparent transparent currentColor; }
+.full { visibility: hidden; } .in-film .full { visibility: visible; } .full::before { content: ""; width: 1.25rem; height: 1rem; background: linear-gradient(currentColor, currentColor) 0 0 / .4375rem 2px, linear-gradient(currentColor, currentColor) 0 0 / 2px .4375rem, linear-gradient(currentColor, currentColor) 100% 0 / .4375rem 2px, linear-gradient(currentColor, currentColor) 100% 0 / 2px .4375rem, linear-gradient(currentColor, currentColor) 0 100% / .4375rem 2px, linear-gradient(currentColor, currentColor) 0 100% / 2px .4375rem, linear-gradient(currentColor, currentColor) 100% 100% / .4375rem 2px, linear-gradient(currentColor, currentColor) 100% 100% / 2px .4375rem; background-repeat: no-repeat; }
+.player nav { flex: 1; } .player ol { display: flex; gap: .375rem; }
+.player li { flex: 1; } .player li a { position: relative; display: block; height: 3.25rem; padding-top: 1.625rem; font-size: .8125rem; font-weight: 600; line-height: 1.5; color: var(--soft); text-decoration: none; white-space: nowrap; }
+.player li a::before, .player li a::after { content: ""; position: absolute; left: 0; right: 0; top: 1rem; height: 3px; background: rgb(251 244 228 / .32); } .player li a::after { background: var(--amber); transform: scaleX(var(--k, 0)); transform-origin: 0 50%; }
+.player li a:hover, .player li [aria-current] { color: var(--ivory); } .player li a:hover::before { background: var(--ivory); }
+.shut { position: fixed; top: .75rem; right: .75rem; z-index: 21; background: var(--night); cursor: pointer; font: inherit; font-weight: 700; }

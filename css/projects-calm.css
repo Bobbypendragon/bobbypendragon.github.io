@@ -1,2 +1,0 @@
-/* For anyone who asked for less motion: the pictures swap, nothing moves. */
-*, *::before, *::after { transition: none !important; }
