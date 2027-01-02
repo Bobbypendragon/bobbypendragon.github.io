@@ -2,13 +2,13 @@
 // screen, lights the audience in its own colours, and then comes out into the square. The model and the numbers it shares
 // with this file are in journey/blender/cinema.py. Runs under the site's strict CSP: no fetch, no inline code.
 import { AdditiveBlending, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, Float32BufferAttribute, LinearFilter, Mesh, MeshBasicMaterial, OneFactor, PerspectiveCamera, Plane, PlaneGeometry, Points, PointsMaterial, SRGBColorSpace, Scene, ShaderMaterial, Texture, Vector2, Vector3, VideoTexture, WebGLRenderer, ZeroFactor } from './vendor/three/three.module.js';
-import { openModel } from './open-model.js?v=7a9295bb';
-import { picture } from './picture.js?v=7a9295bb';
-import { createLife } from './life.js?v=7a9295bb';
-import { createSky } from './sky.js?v=7a9295bb';
-import { createPost, markGlow } from './post.js?v=7a9295bb';
-import { B, crowd, light, relight, spills } from './cinema-cast.js?v=7a9295bb';
-import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=7a9295bb';
+import { openModel } from './open-model.js?v=841abbe6';
+import { picture } from './picture.js?v=841abbe6';
+import { createLife } from './life.js?v=841abbe6';
+import { createSky } from './sky.js?v=841abbe6';
+import { createPost, markGlow } from './post.js?v=841abbe6';
+import { B, crowd, light, relight, spills } from './cinema-cast.js?v=841abbe6';
+import { applySurface, initSurfaces, surfaceOf } from './surfaces.js?v=841abbe6';
 
 const root = document.documentElement, canvas = document.querySelector( '.scene' ), pinLayer = document.querySelector( '.pins' );
 const acts = [ ...document.querySelectorAll( '.act' ) ], links = [ ...document.querySelectorAll( '.player a' ) ], player = document.querySelector( '.player' ), hush = player.querySelector( '.hush' ), full = player.querySelector( '.full' );
@@ -42,7 +42,7 @@ const PINS = [ // where, words, the shots it belongs to
 	[ [ - 4.72, 1.1, 1.75 ], 'The theme: environmental design', [ 'clarke' ] ],
 	[ [ 8.8, - 1.6, 2.7 ], 'Check-in', [ 'house' ] ], [ [ - 8.6, 0.4, 3.6 ], 'Catering', [ 'house' ] ], [ [ 5, 1.2, 2.7 ], 'A/V', [ 'house' ] ],
 	[ [ - 2.2, 2.6, 1.6 ], 'Seating', [ 'house' ] ], [ [ - 0.6, - 5.2, 0.7 ], 'Guest flow', [ 'house' ] ],
-	[ [ - 3.42, 0.37, 1.7 ], 'Made-up partner, gone quiet', [ 'desk' ], false, 'quiet' ],
+	[ [ - 3.42, 0.37, 1.7 ], 'Gone quiet', [ 'desk' ], false, 'quiet' ], [ [ - 3.42, 0.37, 1.7 ], 'Time to call', [ 'desk' ], false, 'call' ], [ [ - 1.25, - 1.2, 1.75 ], 'Worth meeting', [ 'desk' ], false, 'fresh' ],
 ];
 
 let renderer;
@@ -209,8 +209,8 @@ async function start() {
 
 		// what comes out of each film
 		for ( const [ k, i ] of Object.entries( SPILL ) ) outs[ i ].step( calm.matches ? ( goal.shot === k ? 1 : 0 ) : goal.shot === k ? 1 : 0, dt, clock, quiet );
-		const said = { line: `Demo lift queue: ${ Math.round( 47 - 18 * outs[ 0 ].k ) }`, quiet: outs[ 3 ].words };
-		for ( const p of pins ) { if ( said[ p.id ] && p.words !== said[ p.id ] ) { p.el.textContent = p.words = said[ p.id ]; p.w = p.el.offsetWidth; } if ( p.id === 'other' ) p.el.classList.toggle( 'on', shot === 'planner' && outs[ 0 ].k > 0.5 ); if ( p.id === 'door' ) p.el.classList.toggle( 'on', shot === 'atlas' && outs[ 2 ].k > 0.95 ); }
+		const said = { line: `Demo lift queue: ${ Math.round( 47 - 18 * outs[ 0 ].k ) }` };
+		for ( const p of pins ) { if ( said[ p.id ] && p.words !== said[ p.id ] ) { p.el.textContent = p.words = said[ p.id ]; p.w = p.el.offsetWidth; } if ( p.id === 'other' ) p.el.classList.toggle( 'on', shot === 'planner' && outs[ 0 ].k > 0.5 ); if ( p.id === 'quiet' ) p.el.classList.toggle( 'on', shot === 'desk' && ! outs[ 3 ].call ); if ( p.id === 'call' ) p.el.classList.toggle( 'on', shot === 'desk' && outs[ 3 ].call ); if ( p.id === 'fresh' ) p.el.classList.toggle( 'on', shot === 'desk' && outs[ 3 ].fresh ); if ( p.id === 'door' ) p.el.classList.toggle( 'on', shot === 'atlas' && outs[ 2 ].k > 0.95 ); }
 		const stay = act === 0 || acts[ act ].id === 'events' ? - 6.6 : acts[ act ].id === 'credits' ? 30 : 30; if ( tram ) { if ( calm.matches ) tramX = act === 0 ? - 6.6 : 30; else { if ( stay < 0 && tramX > 26 ) tramX = - 30; tramX += clamp( ( stay - tramX ) * 0.9, - 9, 9 ) * dt * ( quiet ? 0 : 1 ); } tram.position.x = tramX; tram.visible = Math.abs( tramX ) < 19; }
 
 		life.update( clock, quiet ? 0 : dt, { rain: 0, wet: 0, target: 0 } );

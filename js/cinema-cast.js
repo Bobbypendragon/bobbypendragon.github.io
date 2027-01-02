@@ -366,41 +366,47 @@ export function spills( scene, part, many ) {
 		return me;
 	} )();
 
-	// Relationship Desk: the star map lifts off the screen and settles over the audience, one fine line from guest to guest. One is
-	// left out, in the dark, until a warm line from me reaches them.
+	// Relationship Desk: a network draws itself over the audience, one fine line from guest to guest. One partner is left in the dark
+	// until a warm line from me reaches them; then the network reaches someone new, standing outside it.
 	const desk = ( () => {
-		const LONE = [ - 3.42, 0.377 ], g = group(), at = ( [ r, k ] ) => { const x = ( k - 5.5 ) * 0.56 + ( k > 5 ? 0.34 : - 0.34 ); return [ x, 3.95 - r * 0.78 + 0.028 * x * x, 1.3 ]; };
+		const LONE = [ - 3.42, 0.377 ], FRESH = [ - 1.25, - 1.2 ], END = 3.6, g = group(), at = ( [ r, k ] ) => { const x = ( k - 5.5 ) * 0.56 + ( k > 5 ? 0.34 : - 0.34 ); return [ x, 3.95 - r * 0.78 + 0.028 * x * x, 1.3 ]; };
 		const S = [ [ 0, 1 ], [ 0, 4 ], [ 1, 3 ], [ 2, 2 ], [ 2, 4 ], [ 3, 2 ], [ 4, 5 ], [ 5, 2 ], [ 0, 7 ], [ 0, 11 ], [ 1, 8 ], [ 2, 7 ], [ 3, 10 ], [ 2, 11 ], [ 4, 7 ], [ 5, 9 ], [ 4, 11 ], [ 5, 0 ] ]; // row and seat; the last one is alone
-		const E = [ [ 0, 2 ], [ 1, 2 ], [ 2, 4 ], [ 3, 4 ], [ 3, 5 ], [ 4, 6 ], [ 6, 7 ], [ 1, 8 ], [ 8, 10 ], [ 9, 10 ], [ 4, 11 ], [ 10, 12 ], [ 11, 14 ], [ 12, 13 ], [ 12, 15 ], [ 13, 16 ], [ 7, 17 ] ];
-		const to = S.map( ( s ) => B( ...at( s ) ) ), from = S.map( ( s ) => { const [ x, y ] = at( s ); return B( 1.15 + x * 0.42, 6.84, 3.75 + ( y - 2.4 ) * 0.66 ); } ), late = S.map( ( s, i ) => i === 17 ? 9 : ( i * 0.618 % 1 ) * 0.16 );
-		const go = { value: new Vector3() }, data = { a0: [], a1: [], b0: [], b1: [], when: [] }, index = [];
-		const add = ( i, j, kind ) => { const n = data.when.length / 4; for ( const e of [ 0, 1 ] ) for ( const s of [ - 1, 1 ] ) { data.a0.push( ...from[ i ].toArray() ); data.a1.push( ...to[ i ].toArray() ); data.b0.push( ...from[ j ].toArray() ); data.b1.push( ...to[ j ].toArray() ); data.when.push( e, s, kind, 0 ); data.when[ data.when.length - 1 ] = kind === 2 || kind === 0 ? late[ i ] + 10 * Math.round( late[ j ] * 100 ) : 0; } index.push( n, n + 1, n + 2, n + 1, n + 3, n + 2 ); };
-		E.forEach( ( [ i, j ] ) => add( i, j, j === 17 ? 1 : 0 ) ); S.forEach( ( _, i ) => add( i, i, i === 17 ? 3 : 2 ) );
+		const E = [ [ 2, 0 ], [ 2, 1 ], [ 4, 2 ], [ 4, 3 ], [ 3, 5 ], [ 4, 6 ], [ 6, 7 ], [ 1, 8 ], [ 10, 8 ], [ 10, 9 ], [ 4, 11 ], [ 10, 12 ], [ 11, 14 ], [ 12, 13 ], [ 12, 15 ], [ 13, 16 ], [ 7, 17 ], [ 7, 18 ] ];
+		const to = S.map( ( s ) => B( ...at( s ) ) ); to.push( B( FRESH[ 0 ], FRESH[ 1 ], 1.42 ) );
+		const late = to.map( ( p ) => 0.15 + 0.17 * p.distanceTo( to[ 4 ] ) ); // it spreads from the middle
+		const go = { value: new Vector4() }, more = { value: new Vector2() }, data = { a1: [], b1: [], when: [] }, index = [];
+		const add = ( i, j, kind ) => { const n = data.when.length / 4; for ( const e of [ 0, 1 ] ) for ( const s of [ - 1, 1 ] ) { data.a1.push( ...to[ i ].toArray() ); data.b1.push( ...to[ j ].toArray() ); data.when.push( e, s, kind, late[ i ] ); } index.push( n, n + 1, n + 2, n + 1, n + 3, n + 2 ); };
+		E.forEach( ( [ i, j ] ) => add( i, j, j === 17 ? 1 : j === 18 ? 4 : 0 ) ); to.forEach( ( _, i ) => add( i, i, i === 17 ? 3 : i === 18 ? 5 : 2 ) );
 		const shape = new BufferGeometry(); for ( const [ k, a ] of Object.entries( data ) ) shape.setAttribute( k, new Float32BufferAttribute( a, k === 'when' ? 4 : 3 ) ); shape.setAttribute( 'position', shape.attributes.a1 ); shape.setIndex( index );
-		const map = new Mesh( shape, new ShaderMaterial( { ...BLEND, side: DoubleSide, uniforms: { go, time: light.uTime, warm: { value: new Color( AMBER ) } }, // kinds: 0 a line, 1 the last line, 2 a star, 3 the last star
-			vertexShader: `attribute vec3 a0; attribute vec3 a1; attribute vec3 b0; attribute vec3 b1; attribute vec4 when; uniform vec3 go; varying vec2 at; varying float kind; varying float seed;
-				vec3 fly( vec3 p, vec3 q, float d ) { float k = clamp( ( go.x - 0.08 - d ) / 0.8, 0.0, 1.0 ); k = 1.0 - pow( 1.0 - pow( k, 1.35 ), 3.0 ); vec3 r = mix( p, q, vec3( k, k * k, k ) ); r.y += sin( k * 3.1416 ) * 0.5; return r; }
+		const map = new Mesh( shape, new ShaderMaterial( { ...BLEND, side: DoubleSide, uniforms: { go, more, time: light.uTime, warm: { value: new Color( AMBER ) } }, // kinds: 0 a line, 1 the line to the quiet one, 2 a star, 3 their star, 4 the line to someone new, 5 their star
+			vertexShader: `attribute vec3 a1; attribute vec3 b1; attribute vec4 when; uniform vec4 go; uniform vec2 more; varying vec2 at; varying float kind; varying float seed; varying float up;
 				void main() {
-					float dA = mod( when.w, 10.0 ), dB = floor( when.w / 10.0 ) / 100.0; vec3 a = fly( a0, a1, dA ), b = fly( b0, b1, dB ); kind = when.z;
-					if ( kind == 1.0 ) { a = a1; b = mix( a1, b1, go.z ); } else if ( kind == 3.0 ) a = b = a1;
-					seed = fract( a1.x * 7.3 + a1.z * 3.1 ); at = vec2( when.y, when.x * 2.0 - 1.0 ); vec3 p = mix( a, b, when.x ), e = cameraPosition - p;
-					if ( kind < 2.0 ) p += normalize( cross( b - a + 1e-5, e ) ) * 0.04 * when.y;
-					else { vec3 x = normalize( cross( vec3( 0.0, 1.0, 0.0 ), e ) ), y = normalize( cross( e, x ) ); p += ( x * at.x + y * at.y ) * ( kind > 2.5 ? 0.42 * go.z : 0.26 ); }
+					kind = when.z; float k = smoothstep( 0.0, 1.0, ( go.x - when.w ) / 0.75 ), star = smoothstep( 0.0, 1.0, ( go.x - when.w ) / 0.5 );
+					float grow = kind < 0.5 ? k : kind < 1.5 ? go.z : kind < 2.5 ? star : kind < 3.5 ? go.z : kind < 4.5 ? more.x : more.y; up = kind == 0.0 || kind == 1.0 || kind == 4.0 ? step( 0.001, grow ) : grow;
+					vec3 a = a1, b = mix( a1, b1, grow ), p = mix( a, b, when.x ), e = cameraPosition - p; seed = fract( a1.x * 7.3 + a1.z * 3.1 ); at = vec2( when.y, when.x * 2.0 - 1.0 );
+					if ( kind < 1.5 || kind == 4.0 ) p += normalize( cross( b - a + 1e-5, e ) ) * ( kind > 0.5 ? 0.055 : 0.04 ) * when.y;
+					else { vec3 x = normalize( cross( vec3( 0.0, 1.0, 0.0 ), e ) ), y = normalize( cross( e, x ) ); p += ( x * at.x + y * at.y ) * ( kind > 2.5 ? 0.42 : 0.26 ) * ( 0.5 + 0.5 * grow ); }
 					gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 ); }`,
-			fragmentShader: `uniform vec3 go; uniform vec3 warm; uniform float time; varying vec2 at; varying float kind; varying float seed; void main() {
-				float a = min( abs( at.x ), 1.0 ), on = smoothstep( 0.0, 0.15, go.x ), w = fwidth( at.x ), glow, cover; vec3 tone = mix( vec3( 1.0, 0.88, 0.68 ), warm, step( 0.5, mod( kind, 2.0 ) ) );
-				if ( kind < 1.5 ) { float line = smoothstep( 0.3 + w, 0.3 - w, a ), ends = smoothstep( 1.0, 0.82, abs( at.y ) ); glow = ( line * 0.62 + pow( 1.0 - a, 2.0 ) * 0.1 ) * ends; cover = line * 0.5 * ends; }
-				else { float r = length( at ), core = smoothstep( 0.2, 0.12, r ), out_ = max( 0.0, 1.0 - r ), rays = max( 0.0, 1.0 - abs( at.x * at.y ) * 60.0 ) * out_ * out_; glow = ( core + rays * 0.7 + out_ * out_ * out_ * 0.5 ) * ( 0.86 + 0.14 * sin( time * 1.6 + seed * 40.0 ) ); cover = core * 0.9; }
+			fragmentShader: `uniform vec4 go; uniform vec3 warm; uniform float time; varying vec2 at; varying float kind; varying float seed; varying float up; void main() {
+				float a = min( abs( at.x ), 1.0 ), on = up * go.y, w = fwidth( at.x ), glow, cover; bool line = kind < 1.5 || ( kind > 3.5 && kind < 4.5 ); vec3 tone = kind > 2.5 || ( kind > 0.5 && kind < 1.5 ) ? warm : vec3( 1.0, 0.88, 0.68 );
+				if ( line ) { float l = smoothstep( 0.3 + w, 0.3 - w, a ), ends = smoothstep( 1.0, 0.82, abs( at.y ) ); glow = ( l * ( kind > 0.5 ? 0.95 : 0.62 ) + pow( 1.0 - a, 2.0 ) * 0.1 ) * ends; cover = l * 0.5 * ends; }
+				else { float r = length( at ), core = smoothstep( 0.2, 0.12, r ), out_ = max( 0.0, 1.0 - r ), rays = max( 0.0, 1.0 - abs( at.x * at.y ) * 60.0 ) * out_ * out_; glow = ( core + rays * 0.7 + out_ * out_ * out_ * 0.5 ) * ( 0.9 + 0.1 * sin( time * 1.1 + seed * 40.0 ) ); cover = core * 0.9; }
 				gl_FragColor = vec4( tone * glow * on, cover * on ); }` } ) );
 		map.frustumCulled = false; map.renderOrder = 7; g.add( map );
 		const a = B( 2.34, - 2.42, 1.2 ), b = to[ 17 ], m = a.clone().lerp( b, 0.5 ), bow = { P: [], L: [ 0.8 ] }; m.y += 2.3;
 		for ( let i = 0; i <= 40; i ++ ) { const t = i / 40; bow.P.push( a.clone().multiplyScalar( ( 1 - t ) ** 2 ).addScaledVector( m, 2 * t * ( 1 - t ) ).addScaledVector( b, t * t ) ); if ( i ) bow.L.push( bow.L[ i - 1 ] + bow.P[ i ].distanceTo( bow.P[ i - 1 ] ) ); }
 		bow.length = bow.L[ 40 ]; const call = ribbon( g, bow, 0.26, AMBER, { core: 0.17, air: true, pulse: 0.8 } );
-		const QUIET = 'Made-up partner, gone quiet', CALL = 'Made-up partner, time to call', tick = clock(), me = { words: QUIET, step( on, dt, time, still ) {
-			const t = tick( on, dt, still );
-			if ( ! t ) { if ( g.visible ) { g.visible = false; me.words = QUIET; many.guest( ...LONE, 1, 1, 1 ); many.seat( ...LONE, 1, 1, 1 ); } return; }
-			g.visible = true; const k = land( t, 0.5, 1.15 ), there = ease( t, 0.95, 1.4 ), dark = 1 - 0.78 * ease( t, 0, 0.3 ) * ( 1 - there ); call.go.x = k * call.length; go.value.set( t, 0, ease( t, 1, 1.6 ) ); me.words = k > 0.96 ? CALL : QUIET;
+		const fresh = many.copies( 'line3s', 1 ), under = shadows( g, 1 ); if ( fresh ) fresh.visible = false;
+		let t = 0, seen = 0;
+		const me = { call: false, fresh: false, step( on, dt, time, still ) {
+			// it plays once, and on the way out it only fades: nothing runs backwards
+			seen = still ? on : clamp( seen + ( on ? dt / 0.45 : - dt / 0.4 ) ); t = ! seen ? 0 : still ? END : on ? Math.min( END, t + dt ) : t;
+			if ( g.visible !== seen > 0 ) { g.visible = seen > 0; if ( fresh ) fresh.visible = g.visible; if ( ! seen ) { many.guest( ...LONE, 1, 1, 1 ); many.seat( ...LONE, 1, 1, 1 ); } }
+			me.call = me.fresh = false; if ( ! seen ) return;
+			const k = ease( t, 1, 2 ), there = ease( t, 1.8, 2.4 ) * seen, dark = 1 - 0.78 * ease( t, 0, 0.6 ) * seen * ( 1 - there ); me.call = t > 1.5; me.fresh = t > 2.7;
+			call.go.x = k * call.length; call.go.z = seen; go.value.set( t, smooth( seen ), ease( t, 1.8, 2.5 ), 0 ); more.value.set( ease( t, 2.1, 2.9 ), ease( t, 2.6, 3.2 ) );
 			many.guest( ...LONE, dark + there * 0.9, dark + there * 0.6, dark + there * 0.2 ); many.seat( ...LONE, dark + there * 0.4, dark + there * 0.25, dark );
+			if ( fresh ) { const z = Math.max( 0.001, smooth( seen ) ); many.place( fresh, 0, ...FRESH, 0.1, - 1.95, z ); fresh.instanceMatrix.needsUpdate = true; many.place( under, 0, ...FRESH, 0.13, 0, 0.62 * z ); under.instanceMatrix.needsUpdate = true; }
 		} };
 		return me;
 	} )();
